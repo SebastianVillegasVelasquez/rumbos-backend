@@ -67,7 +67,10 @@ A real (non-preview) closed attempt writes one row in `passback_outbox` in the
 same transaction. `python -m app.scripts.passback sync-run` signs each statement
 (ES256, `PASSBACK_SIGNING_KEY_PEM`, `PASSBACK_KEY_ID`) and sends it through the
 `MoodleResultPort`; `sync-reconcile` requeues what Moodle does not have; `status`
-counts the outbox. Transient failures retry forever with backoff (1 min to 6 h),
+counts the outbox. `PASSBACK_ONLY_COURSES`, a staging safeguard, limits the
+first two to those Moodle courses (see
+[TESTING-closing-flow.md](TESTING-closing-flow.md#sending-only-the-test-course-passback_only_courses);
+removing it makes the excluded results eligible again). Transient failures retry forever with backoff (1 min to 6 h),
 a refusal parks the row as `failed_permanent`, and `completion_audit` records
 every step. `Result.sync.state` is `not_required` (preview), `pending`, `synced`
 or `failed`. The real HTTP sender is **not written**: the plugin audit has not

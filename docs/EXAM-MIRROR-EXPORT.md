@@ -198,6 +198,8 @@ The plugin's fixtures were modelled on the B2 Form A. Check these first:
    changes nothing (a migration adds two tenant columns and one table).
 2. Give the plugin the contract and the signing vectors; it verifies ES256.
 3. Set `PASSBACK_SIGNING_KEY_PEM`, `PASSBACK_KEY_ID`, then
-   `PASSBACK_SENDER=http`.
+   `PASSBACK_SENDER=http`. On a tenant shared with real courses, such as
+   staging, first set the safeguard `PASSBACK_ONLY_COURSES` and check it
+   ([how](TESTING-closing-flow.md#sending-only-the-test-course-passback_only_courses)).
 4. `mirror configure --endpoint` for a pilot tenant, then `mirror sync --apply`.
 5. Only after legal review: `--written-text on`.

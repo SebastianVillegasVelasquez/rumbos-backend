@@ -34,6 +34,36 @@ frontend remembers in the browser, **per map and not per student**, that it
 already showed a congratulations or "attempts used" screen, and does not show it
 again.
 
+## Sending only the test course (`PASSBACK_ONLY_COURSES`)
+
+The mirror endpoint and the sender work per tenant. Where the test course shares
+its tenant with real courses, as on staging, `PASSBACK_SENDER=http` would also
+send the real students' results. `PASSBACK_ONLY_COURSES` is a **staging
+safeguard** against that: set it **before** the sender is turned on.
+
+* **Format:** positive Moodle course ids separated by commas (`12` or `12,13`).
+* **Unset:** no filter.
+* **Fails closed:** set but invalid (empty, spaces only, not a number, `0`,
+  negative, a decimal, a stray comma), the backend and its commands do not
+  start. To turn the filter off, remove the line; do not leave it empty. After a
+  bad value the container log shows `PASSBACK_ONLY_COURSES must be ...` first
+  under `Running migrations...` (the entrypoint goes on, printing
+  `Error running migrations` and then `Migrations completed.`), and again when
+  the application fails to start.
+* **What it limits:** `sync-run` and `sync-reconcile` leave the results of other
+  courses exactly as they are: not sent, no try counted, no audit row. Exam
+  definitions belong to no course and are still sent.
+* **Check it before turning the sender on.** Recreate the container, so it reads
+  the new environment, and run `python -m app.scripts.passback status`. It
+  works with `PASSBACK_SENDER=none`; the first line must be
+  `filter: courses [<ids>]`, and `pending excluded by filter: <n>` counts what is
+  held back. `sync-run` prints the same filter line first.
+
+> **Removing the filter makes every excluded result eligible again.** On staging
+> that includes the results of courses 10, 37 and 40 (15 pending on 2026-11-27,
+> and any newer ones), which belong to real students. Decide what to do with
+> them **before** removing it, or keep `PASSBACK_SENDER=none`.
+
 ## Setting the mode
 
 `CLOSING_GATE_MODE=off | observe | enforce` in the backend's environment, then
