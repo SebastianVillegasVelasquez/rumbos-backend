@@ -116,9 +116,12 @@ async def sync_run(
     out: Callable[[str], None] = print,
     limit: int = 100,
     tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
 ) -> dict[str, int]:
     """Sends what is due. `tenants` narrows the run to those tenants (the real
-    sender passes the ones that have an endpoint); None is every tenant."""
+    sender passes the ones that have an endpoint); None is every tenant.
+    `courses` narrows the results to those Moodle courses; None is every course.
+    It does not narrow the definitions, which belong to no course."""
     counts = {"sent": 0, "retry": 0, "failed": 0}
     await _send_definitions(session, port, key_pem, key_id, now, tenants, limit, counts)
     query = (
@@ -130,6 +133,10 @@ async def sync_run(
     )
     if tenants is not None:
         query = query.where(PassbackOutbox.tenant_id.in_(tenants))
+    if courses is not None:
+        # In the query, so excluded rows are never locked, touched or counted
+        # against the limit.
+        query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
     waiting = 0
     for row in (await session.scalars(query)).all():
         definition = await _definition_for(session, row)
@@ -177,20 +184,21 @@ async def sync_reconcile(
     port: MoodleResultPort,
     now: datetime,
     out: Callable[[str], None] = print,
+    courses: Collection[int] | None = None,
 ) -> int:
     """Puts back in the queue every statement Moodle says it does not have
     (reported as sent, or refused, but not recorded there). A receiver that
-    cannot list what it holds (`supports_reconcile` false) is left alone."""
+    cannot list what it holds (`supports_reconcile` false) is left alone.
+    `courses` narrows it to those Moodle courses, as in `sync_run`."""
     if not port.supports_reconcile:
         out("This sender cannot list what the receiver holds: nothing requeued")
         return 0
-    rows = (
-        await session.scalars(
-            select(PassbackOutbox).where(
-                PassbackOutbox.status.in_(("sent", "failed_permanent"))
-            )
-        )
-    ).all()
+    query = select(PassbackOutbox).where(
+        PassbackOutbox.status.in_(("sent", "failed_permanent"))
+    )
+    if courses is not None:
+        query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
+    rows = (await session.scalars(query)).all()
     known: dict[tuple[Any, int], set[str]] = {}
     requeued = 0
     for row in rows:
