@@ -1,3 +1,4 @@
+import re
 from functools import cached_property, lru_cache
 from typing import Annotated, Literal
 
@@ -122,6 +123,13 @@ class Settings(BaseSettings):
     passback_key_id: str = "passback-1"
     # EC P-256 private key in PEM; the public half goes to Moodle.
     passback_signing_key_pem: SecretStr | None = None
+    # Staging safeguard: the only Moodle course ids whose results may leave the
+    # outbox, comma-separated (`12` or `12,13`). Unset: no filter. Set but not a
+    # list of positive integers (empty included): the settings do not load, so it
+    # can never be read as "no filter". Excluded rows are left as they are and
+    # become eligible again when the filter is removed. Exam definitions belong
+    # to no course and are always sent.
+    passback_only_courses: Annotated[tuple[int, ...] | None, NoDecode] = None
     # Whether the final exam waits for the student to finish the SCORM content
     # shown on the map. `off` is the behaviour before the gate existed (nothing
     # is checked, the exam stays in the trainer list, and every start logs a
@@ -168,6 +176,24 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @field_validator("passback_only_courses", mode="before")
+    @classmethod
+    def _parse_courses(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        parts = [part.strip() for part in value.split(",")]
+        # ASCII digits only: `int()` would also take "+5", "1_000" and others.
+        if all(re.fullmatch(r"[0-9]{1,10}", part) for part in parts):
+            courses = {int(part) for part in parts}
+            # The upper bound is the one of the `moodle_course_id` column.
+            if all(0 < course <= 2**31 - 1 for course in courses):
+                return tuple(sorted(courses))
+        raise ValueError(
+            "PASSBACK_ONLY_COURSES must be positive Moodle course ids separated "
+            "by commas, such as 12 or 12,13. To turn the filter off, remove the "
+            "variable: do not leave it empty."
+        )
 
 
 @lru_cache

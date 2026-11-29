@@ -7,9 +7,15 @@
 `sync-run` signs and sends every statement that is due; a Moodle outage only
 delays them (retried with backoff, never dropped). `sync-reconcile` asks Moodle
 which statements it has and queues again the ones it lacks. `status` counts the
-outbox by state. The sender is `PASSBACK_SENDER`: `none` (default) leaves
-everything pending until the real HTTP sender exists (it waits for the plugin
-audit's decision on the receiving endpoint); `fake` is for development.
+outbox by state.
+
+`PASSBACK_ONLY_COURSES` (a staging safeguard) limits `sync-run` and
+`sync-reconcile` to the results of those Moodle courses; `sync-run` and
+`status` say which filter is active.
+
+The sender is `PASSBACK_SENDER`: `none` (default) leaves everything pending
+until the real HTTP sender exists (it waits for the plugin audit's decision on
+the receiving endpoint); `fake` is for development.
 """
 
 import argparse
@@ -21,7 +27,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
@@ -49,9 +55,16 @@ async def mirror_endpoints(session: AsyncSession) -> dict[uuid.UUID, str]:
     return {tenant_id: url for tenant_id, url in rows if url}
 
 
+def filter_line(courses: Sequence[int] | None) -> str:
+    return "filter: off" if courses is None else f"filter: courses {list(courses)}"
+
+
 async def status(
-    session: AsyncSession, out: Callable[[str], None] = print
+    session: AsyncSession,
+    out: Callable[[str], None] = print,
+    courses: Sequence[int] | None = None,
 ) -> Counter[str]:
+    out(filter_line(courses))
     counts: Counter[str] = Counter(
         (await session.scalars(select(PassbackOutbox.status))).all()
     )
@@ -62,6 +75,16 @@ async def status(
     )
     for key in sorted(definitions):
         out(f"definitions {key}: {definitions[key]}")
+    if courses is not None:
+        excluded = await session.scalar(
+            select(func.count())
+            .select_from(PassbackOutbox)
+            .where(
+                PassbackOutbox.status == "pending",
+                PassbackOutbox.moodle_course_id.not_in(courses),
+            )
+        )
+        out(f"pending excluded by filter: {excluded}")
     return counts
 
 
@@ -70,13 +93,16 @@ async def _main(argv: Sequence[str] | None) -> int:
     p.add_argument("command", choices=["sync-run", "sync-reconcile", "status"])
     args = p.parse_args(argv)
     settings = get_settings()
+    courses = settings.passback_only_courses
     engine = create_engine(settings.build_database_url)
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
             bind_scope(session, SYSTEM)
             if args.command == "status":
-                await status(session)
+                await status(session, courses=courses)
                 return 0
+            if args.command == "sync-run":
+                print(filter_line(courses))
             key = settings.passback_signing_key_pem
             tenants: set[uuid.UUID] | None = None
             client: httpx.AsyncClient | None = None
@@ -105,9 +131,10 @@ async def _main(argv: Sequence[str] | None) -> int:
                         settings.passback_key_id,
                         now,
                         tenants=tenants,
+                        courses=courses,
                     )
                 else:
-                    await sync_reconcile(session, port, now)
+                    await sync_reconcile(session, port, now, courses=courses)
             finally:
                 if client is not None:
                     await client.aclose()
