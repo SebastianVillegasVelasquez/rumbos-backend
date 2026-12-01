@@ -307,6 +307,15 @@ async def test_status_shows_the_filter_and_what_it_excludes_with_no_sender(
         "pending: 3",
         "sent: 1",
         "pending excluded by filter: 2",
+        (
+            "destinations: 0 tenant(s) with an endpoint "
+            "(no destination: no result can be sent)"
+        ),
+        (
+            "pending 3: excluded by course 2, tenant without endpoint 1, "
+            "held, mirror export off 0, not due yet 0, over limit 0, "
+            "locked or other 0, ready 0"
+        ),
     ]
     assert await snapshot(engine, 10, 12, 37, 40) == before
 
@@ -319,7 +328,19 @@ async def test_status_without_a_filter_says_it_is_off(
     await queue(env["engine"], 10)
     use(monkeypatch, env["engine"], passback_sender="none", passback_only_courses=None)
     await cli._main(["status"])
-    assert capsys.readouterr().out.splitlines() == ["filter: off", "pending: 1"]
+    assert capsys.readouterr().out.splitlines() == [
+        "filter: off",
+        "pending: 1",
+        (
+            "destinations: 0 tenant(s) with an endpoint "
+            "(no destination: no result can be sent)"
+        ),
+        (
+            "pending 1: excluded by course 0, tenant without endpoint 1, "
+            "held, mirror export off 0, not due yet 0, over limit 0, "
+            "locked or other 0, ready 0"
+        ),
+    ]
 
 
 @pytest.mark.parametrize(
