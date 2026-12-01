@@ -1,4 +1,4 @@
-"""The real sender: POSTs each signed statement to the plugin's mirror receiver.
+"""The real sender: POSTs each signed statement to the plugin's receiver.
 
 One endpoint per tenant (`tenants.mirror_endpoint`, set by `app.scripts.mirror`)
 takes every kind of statement (result, definition, attempt) as a compact JWS in

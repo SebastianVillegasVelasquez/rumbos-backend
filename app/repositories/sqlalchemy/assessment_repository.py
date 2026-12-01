@@ -290,16 +290,19 @@ class SqlAlchemyAssessmentRepository:
             raise
 
     async def mirror_config(self, tenant_id: uuid.UUID) -> MirrorConfig | None:
-        """The tenant's mirror settings, or None while its mirror is off."""
+        """The tenant's mirror settings, or None while its export is off. An
+        endpoint alone is only where results go."""
         row = (
             await self._session.execute(
-                select(Tenant.mirror_endpoint, Tenant.mirror_written_text).where(
-                    Tenant.id == tenant_id
-                )
+                select(
+                    Tenant.mirror_endpoint,
+                    Tenant.mirror_written_text,
+                    Tenant.mirror_export,
+                ).where(Tenant.id == tenant_id)
             )
         ).first()
         await self._session.rollback()
-        if row is None or not row[0]:
+        if row is None or not row[0] or not row[2]:
             return None
         return MirrorConfig(endpoint=row[0], written_text=bool(row[1]))
 
