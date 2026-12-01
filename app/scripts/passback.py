@@ -9,6 +9,9 @@ delays them (retried with backoff, never dropped). `sync-reconcile` asks Moodle
 which statements it has and queues again the ones it lacks. `status` counts the
 outbox by state.
 
+`sync-run` and `status` also say how many tenants have an endpoint, and account
+for every pending result by the reason that leaves it out (counts only).
+
 `PASSBACK_ONLY_COURSES` (a staging safeguard) limits `sync-run` and
 `sync-reconcile` to the results of those Moodle courses; `sync-run` and
 `status` say which filter is active.
@@ -35,7 +38,12 @@ from app.core.database import create_engine
 from app.models import MirrorDefinition, PassbackOutbox, Tenant
 from app.passback.http import HttpMirrorPort
 from app.passback.port import FakeMoodleResultPort, MoodleResultPort
-from app.passback.worker import sync_reconcile, sync_run
+from app.passback.worker import (
+    breakdown,
+    held_definitions,
+    sync_reconcile,
+    sync_run,
+)
 from app.tenancy.scope import SYSTEM, bind_scope
 
 
@@ -59,10 +67,19 @@ def filter_line(courses: Sequence[int] | None) -> str:
     return "filter: off" if courses is None else f"filter: courses {list(courses)}"
 
 
+def destinations_line(endpoints: dict[uuid.UUID, str], needed: bool) -> str:
+    """`needed`: the sender posts to endpoints, so with none nothing can go."""
+    line = f"destinations: {len(endpoints)} tenant(s) with an endpoint"
+    if needed and not endpoints:
+        line += " (no destination: no result can be sent)"
+    return line
+
+
 async def status(
     session: AsyncSession,
     out: Callable[[str], None] = print,
     courses: Sequence[int] | None = None,
+    sender: str = "http",
 ) -> Counter[str]:
     out(filter_line(courses))
     counts: Counter[str] = Counter(
@@ -85,6 +102,16 @@ async def status(
             )
         )
         out(f"pending excluded by filter: {excluded}")
+    # What the real sender would do, also while the sender is still `none`; the
+    # fake one needs no endpoint.
+    needed = sender != "fake"
+    endpoints = await mirror_endpoints(session)
+    out(destinations_line(endpoints, needed))
+    tenants = set(endpoints) if needed else None
+    out(await breakdown(session, datetime.now(UTC), tenants, courses))
+    held = await held_definitions(session)
+    if held:
+        out(f"definitions held, mirror export off: {held}")
     return counts
 
 
@@ -99,10 +126,16 @@ async def _main(argv: Sequence[str] | None) -> int:
         async with AsyncSession(engine, expire_on_commit=False) as session:
             bind_scope(session, SYSTEM)
             if args.command == "status":
-                await status(session, courses=courses)
+                await status(session, courses=courses, sender=settings.passback_sender)
                 return 0
             if args.command == "sync-run":
                 print(filter_line(courses))
+                print(
+                    destinations_line(
+                        await mirror_endpoints(session),
+                        settings.passback_sender != "fake",
+                    )
+                )
             key = settings.passback_signing_key_pem
             tenants: set[uuid.UUID] | None = None
             client: httpx.AsyncClient | None = None
