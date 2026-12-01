@@ -12,6 +12,10 @@ Two kinds of row are sent, definitions first. An exam definition
 an attempt whose definition is not `sent` yet simply waits (it is not counted
 as a try), and one the plugin answers `unknown_definition` to puts its
 definition back in the queue and is retried: it is never dropped.
+
+Mirror data leaves only while the tenant's `mirror_export` is on. With it off,
+its pending definitions and schema 2 attempts (queued while it was on) are held
+as they are; its plain results are sent as usual.
 """
 
 import uuid
@@ -19,10 +23,11 @@ from collections.abc import Callable, Collection
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
-from app.models import CompletionAudit, MirrorDefinition, PassbackOutbox
+from app.models import CompletionAudit, MirrorDefinition, PassbackOutbox, Tenant
 from app.passback.port import MoodleResultPort, Outcome
 from app.passback.statement import sign
 
@@ -50,6 +55,84 @@ def _audit(
     )
 
 
+def _exporting(tenant_id: InstrumentedAttribute[uuid.UUID]) -> ColumnElement[bool]:
+    return tenant_id.in_(select(Tenant.id).where(Tenant.mirror_export))
+
+
+def _may_leave() -> ColumnElement[bool]:
+    """A plain result always may; a mirror record only with the export on."""
+    return or_(
+        PassbackOutbox.statement["schema"].as_string().is_distinct_from("2"),
+        _exporting(PassbackOutbox.tenant_id),
+    )
+
+
+def _conditions(
+    now: datetime,
+    tenants: Collection[uuid.UUID] | None,
+    courses: Collection[int] | None,
+) -> list[tuple[str, ColumnElement[bool]]]:
+    """What a pending result must meet to be taken, each under the name of the
+    reason it is left out. The run and its breakdown both read this list."""
+    return [
+        (
+            "excluded by course",
+            true() if courses is None else PassbackOutbox.moodle_course_id.in_(courses),
+        ),
+        (
+            "tenant without endpoint",
+            true() if tenants is None else PassbackOutbox.tenant_id.in_(tenants),
+        ),
+        ("held, mirror export off", _may_leave()),
+        ("not due yet", PassbackOutbox.next_try_at <= now),
+    ]
+
+
+async def breakdown(
+    session: AsyncSession,
+    now: datetime,
+    tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
+    limit: int = 100,
+    taken: int | None = None,
+) -> str:
+    """One line that accounts for every pending result: each is counted under the
+    first reason that leaves it out. Counts only; it changes nothing. `taken` is
+    how many rows a run did take. Without it the line says what a run would take
+    (`ready`), which cannot foresee rows another worker holds."""
+    passed: list[ColumnElement[bool]] = [PassbackOutbox.status == "pending"]
+
+    async def count(*where: ColumnElement[bool]) -> int:
+        query = select(func.count()).select_from(PassbackOutbox).where(*where)
+        return await session.scalar(query) or 0
+
+    pending = await count(*passed)
+    parts = []
+    for reason, condition in _conditions(now, tenants, courses):
+        parts.append(f"{reason} {await count(*passed, not_(condition))}")
+        passed.append(condition)
+    eligible = await count(*passed)
+    over = max(eligible - limit, 0)
+    ready = eligible - over if taken is None else taken
+    parts.append(f"over limit {over}")
+    parts.append(f"locked or other {max(eligible - over - ready, 0)}")
+    parts.append(f"ready {ready}")
+    return f"pending {pending}: {', '.join(parts)}"
+
+
+async def held_definitions(session: AsyncSession) -> int:
+    """Pending definitions that wait because their tenant's export is off."""
+    query = (
+        select(func.count())
+        .select_from(MirrorDefinition)
+        .where(
+            MirrorDefinition.status == "pending",
+            not_(_exporting(MirrorDefinition.tenant_id)),
+        )
+    )
+    return await session.scalar(query) or 0
+
+
 async def _send_definitions(
     session: AsyncSession,
     port: MoodleResultPort,
@@ -63,7 +146,9 @@ async def _send_definitions(
     query = (
         select(MirrorDefinition)
         .where(
-            MirrorDefinition.status == "pending", MirrorDefinition.next_try_at <= now
+            MirrorDefinition.status == "pending",
+            MirrorDefinition.next_try_at <= now,
+            _exporting(MirrorDefinition.tenant_id),
         )
         .order_by(MirrorDefinition.next_try_at)
         .limit(limit)
@@ -121,24 +206,27 @@ async def sync_run(
     """Sends what is due. `tenants` narrows the run to those tenants (the real
     sender passes the ones that have an endpoint); None is every tenant.
     `courses` narrows the results to those Moodle courses; None is every course.
-    It does not narrow the definitions, which belong to no course."""
+    It does not narrow the definitions, which belong to no course. Before its
+    summary it writes the `breakdown` of what was pending."""
     counts = {"sent": 0, "retry": 0, "failed": 0}
     await _send_definitions(session, port, key_pem, key_id, now, tenants, limit, counts)
+    # Every condition is in the query, so rows that are left out are never
+    # locked, touched or counted against the limit.
     query = (
         select(PassbackOutbox)
-        .where(PassbackOutbox.status == "pending", PassbackOutbox.next_try_at <= now)
+        .where(
+            PassbackOutbox.status == "pending",
+            *(condition for _, condition in _conditions(now, tenants, courses)),
+        )
         .order_by(PassbackOutbox.next_try_at)
         .limit(limit)
         .with_for_update(skip_locked=True)
     )
-    if tenants is not None:
-        query = query.where(PassbackOutbox.tenant_id.in_(tenants))
-    if courses is not None:
-        # In the query, so excluded rows are never locked, touched or counted
-        # against the limit.
-        query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
+    rows = (await session.scalars(query)).all()
+    # Before any row changes, so the line describes what the run found.
+    out(await breakdown(session, now, tenants, courses, limit, taken=len(rows)))
     waiting = 0
-    for row in (await session.scalars(query)).all():
+    for row in rows:
         definition = await _definition_for(session, row)
         if row.statement.get("schema") == 2 and (
             definition is None or definition.status != "sent"
@@ -194,7 +282,10 @@ async def sync_reconcile(
         out("This sender cannot list what the receiver holds: nothing requeued")
         return 0
     query = select(PassbackOutbox).where(
-        PassbackOutbox.status.in_(("sent", "failed_permanent"))
+        PassbackOutbox.status.in_(("sent", "failed_permanent")),
+        # A mirror record of a tenant whose export is off is left as it is: it
+        # could not be sent again.
+        _may_leave(),
     )
     if courses is not None:
         query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
