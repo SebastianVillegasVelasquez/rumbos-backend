@@ -1033,3 +1033,21 @@ The vectors already existed (result passed, definition, attempt).
 - **Documented, not changed:** `completes_course` is false for a passed final
   whose exemption setting was off.
 
+## D74. The results endpoint and the exam mirror are two switches
+
+`tenants.mirror_endpoint` both said where results go and turned the mirror on, so
+a tenant could not receive results without exporting exams, which waits for legal
+review. `tenants.mirror_export` (off by default) is now the mirror's switch.
+
+* The migration turns it on for the tenants that had an endpoint: they were
+  mirroring, and a deploy must not change that.
+* Turning it off also **holds** mirror data already queued, instead of sending
+  it: the switch is what allows that data to leave. The price is that the
+  results of those attempts wait too. The rows are not touched or rewritten.
+* `--written-text on` is refused with the export off, and turning the export off
+  clears it, so it cannot come back unnoticed.
+* The downgrade refuses to leave a tenant with an endpoint and the export off,
+  because the previous code would start mirroring it.
+* This replaces "off by default" for the endpoint in D55: the default that
+  protects exam content is now the export switch.
+
