@@ -25,27 +25,75 @@ Machine-readable parts, for the plugin agent: `contracts/README.md` (index),
 | Void attempts: "leave out" | Left out; only closed attempts are exported (D57) |
 | Signing | Unchanged algorithm (ES256); golden vectors and a verification guide added |
 
-## Switch: off by default
+## Switches: all off by default
 
-A tenant has `mirror_endpoint` (null) and `mirror_written_text` (false). With no
-endpoint **nothing is built, queued or sent for the tenant**, and the attempt
-statement is the plain result one (schema 1), byte for byte as before. A deploy
-changes nothing until an operator runs:
+A tenant has three settings, set only by an operator:
+
+| Setting | Column (default) | What it does |
+|---|---|---|
+| `--endpoint` | `mirror_endpoint` (null) | Where the plugin receives the tenant's statements. Alone it sends **plain results** (schema 1) |
+| `--export on\|off` | `mirror_export` (false) | The exam mirror: definitions are queued and attempts become schema 2 records. Needs an endpoint |
+| `--written-text on\|off` | `mirror_written_text` (false) | Whether a record may carry the text the student wrote. `on` needs the export on |
+
+(`mirror_endpoint` keeps its name from when it was the only switch.)
 
 ```
-python -m app.scripts.mirror configure --tenant <id|issuer> --endpoint https://moodle.example/local/rumbos/mirror.php
-python -m app.scripts.mirror configure --tenant <id|issuer> --written-text on   # only after legal review
+# Results only
+python -m app.scripts.mirror configure --tenant <id|issuer> --endpoint https://moodle.example/course/format/rumbos/passback.php
+# The mirror, only after legal review
+python -m app.scripts.mirror configure --tenant <id|issuer> --export on
 python -m app.scripts.mirror sync --tenant <id|issuer> [--form <id>] [--apply]   # dry run unless --apply
+# The written text, only if the legal review covers it
+python -m app.scripts.mirror configure --tenant <id|issuer> --written-text on
 ```
+
+With no endpoint nothing is sent for the tenant. With the export off nothing of
+the mirror is built or queued, the attempt statement is the plain result one,
+byte for byte as before the mirror existed, and `mirror sync` is refused.
+
+* `--endpoint` never changes the export: on a tenant that is exporting, it moves
+  the mirror to the new address too.
+* `--export off` also sets the written text back to off, so turning the export on
+  again never brings the text with it. Mirror data queued while the export was
+  on is **held**: its pending definitions and schema 2 attempts stay as they are
+  and are not sent, so **those attempts' results do not arrive either**. They go
+  when the export is on again. A held record is never rewritten into a plain
+  result. Plain results keep flowing.
+* `--written-text off` applies to attempts closed from then on. A statement
+  already queued is frozen and keeps what it was built with.
+* `--off` removes the endpoint and turns the export and the written text off.
+  Nothing more is sent for the tenant; pending rows stay as they are.
+* The switch is read when an attempt starts (definition) and when it closes
+  (record), and again by the worker before anything of the mirror leaves.
+
+A tenant that already had an endpoint when the column was added keeps
+exporting: the migration turns its switch on.
 
 Only **published** forms are mirrored. A draft or reviewed form gives the plain
 result statement and no definition. Preview attempts are never exported.
 
 `PASSBACK_SENDER=http` makes the worker POST. The existing setting had only
 `none` and `fake` and no endpoint (D13): the endpoint is now per tenant, and
-`http` skips tenants that have none. Result statements (schema 1) of a tenant
-with a mirror go to the same endpoint, so the receiver must accept a statement
-with no `schema` claim as schema 1.
+`http` skips tenants that have none. Plain results and the mirror share the
+endpoint, so the receiver must accept a statement with no `schema` claim as
+schema 1.
+
+### Why a result has not left
+
+`passback status` and `passback sync-run` print how many tenants have an endpoint
+and account for every pending result under the **first** reason that leaves it
+out (counts only):
+
+```
+destinations: 1 tenant(s) with an endpoint
+pending 20: excluded by course 16, tenant without endpoint 0, held, mirror export off 0, not due yet 0, over limit 0, locked or other 0, ready 4
+```
+
+`ready` is what the run takes; in `status` it is what a run would take, since it
+cannot see rows another worker holds. An attempt waiting for its definition is
+among the `ready` ones, and the summary of `sync-run` counts it apart. With no
+endpoint anywhere the destinations line says that no result can be sent.
+`status` also counts the definitions the switch holds, when there are any.
 
 ## Delivery
 
@@ -189,17 +237,40 @@ The plugin's fixtures were modelled on the B2 Form A. Check these first:
 6. A schema 1 result statement has no `schema` claim; an attempt has `schema: 2`.
 7. The HTTP contract in Delivery (content type, status codes, the
    `unknown_definition` body) is the backend's proposal: confirm it against
-   `mirror.php`.
+   the plugin's `passback.php`.
 8. There is no `exp`; do not refuse an old `iat`.
 
 ## Deploy order
 
 1. **Backend first**, with `PASSBACK_SENDER=none` and no tenant endpoint: it
-   changes nothing (a migration adds two tenant columns and one table).
+   changes nothing (the migrations are additive).
 2. Give the plugin the contract and the signing vectors; it verifies ES256.
 3. Set `PASSBACK_SIGNING_KEY_PEM`, `PASSBACK_KEY_ID`, then
    `PASSBACK_SENDER=http`. On a tenant shared with real courses, such as
    staging, first set the safeguard `PASSBACK_ONLY_COURSES` and check it
    ([how](TESTING-closing-flow.md#sending-only-the-test-course-passback_only_courses)).
-4. `mirror configure --endpoint` for a pilot tenant, then `mirror sync --apply`.
-5. Only after legal review: `--written-text on`.
+4. **Results:** `mirror configure --endpoint` for a pilot tenant. Results flow;
+   the mirror stays off. `passback status` says what the next run takes. A
+   scheduled `sync-run` sends it at once, so check the filter **before** this.
+5. **Mirror, only after legal review:** `mirror configure --export on`, then
+   `mirror sync --apply`. In the plugin, turn the mirror on **first**: while it
+   is off it answers 503 to definitions, and the attempts that wait for them
+   send no result either.
+6. Only if the legal review covers it: `--written-text on`.
+
+## Rollback
+
+From the smallest step to the largest:
+
+1. **Stop sending:** `PASSBACK_SENDER=none` and restart. It does not stop the
+   building and queuing of mirror data for a tenant that is exporting.
+2. **Stop the mirror:** `mirror configure --export off`. Plain results keep
+   flowing; what the mirror had queued is held (see above).
+3. **Stop a tenant:** `mirror configure --off`.
+4. **Go back to a version without the switch:** that version reads **any**
+   endpoint as "mirror on". With the new version still running, run
+   `mirror configure --off` for every tenant that has an endpoint and the export
+   off, then `alembic downgrade c7a3f9e1d542`, and only then start the old
+   image. The downgrade refuses while such a tenant remains. Do not start the
+   old image without these steps: it would ignore the new column and start
+   mirroring that tenant.

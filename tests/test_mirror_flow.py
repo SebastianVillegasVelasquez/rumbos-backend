@@ -88,12 +88,17 @@ async def configure(
     *,
     endpoint: str | None = "https://moodle.test/mirror.php",
     written_text: bool = False,
+    export: bool = True,
 ) -> None:
     async with engine.begin() as conn:
         await conn.execute(
             update(Tenant)
             .where(Tenant.id == LEGACY_TENANT_ID)
-            .values(mirror_endpoint=endpoint, mirror_written_text=written_text)
+            .values(
+                mirror_endpoint=endpoint,
+                mirror_export=export,
+                mirror_written_text=written_text,
+            )
         )
 
 

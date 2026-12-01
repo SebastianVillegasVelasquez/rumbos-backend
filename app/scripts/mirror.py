@@ -1,13 +1,25 @@
-"""Operator commands for the exam mirror (see `docs/EXAM-MIRROR-EXPORT.md`).
+"""Operator commands for results and the exam mirror
+(see `docs/EXAM-MIRROR-EXPORT.md`).
 
     python -m app.scripts.mirror configure --tenant <id|issuer> \\
-        --endpoint https://moodle.uni.edu/local/rumbos/mirror.php [--written-text on|off]
+        --endpoint https://moodle.uni.edu/course/format/rumbos/passback.php
+    python -m app.scripts.mirror configure --tenant <id|issuer> --export on|off
+    python -m app.scripts.mirror configure --tenant <id|issuer> --written-text on|off
     python -m app.scripts.mirror configure --tenant <id|issuer> --off
     python -m app.scripts.mirror sync --tenant <id|issuer> [--form <form id>] [--apply]
 
-`configure` sets where a tenant's plugin receives definitions and attempts (or
-turns the mirror off) and whether the text a student wrote may be sent. Both
-are off for every tenant until this is run, so a deploy changes nothing.
+`configure` has three settings, all unset for a new tenant:
+
+* `--endpoint`: where the tenant's plugin receives its statements. Alone it
+  sends plain results only; it does not change the export.
+* `--export`: the exam mirror (exam definitions and per-question attempt
+  records). `on` needs an endpoint. `off` also sets the written text back to
+  off, and holds whatever mirror data is still pending.
+* `--written-text`: whether the text a student wrote may be part of an attempt
+  record. `on` needs the export on.
+
+`--off` removes the endpoint and turns the export and the written text off:
+nothing more is sent for the tenant, and pending rows stay as they are.
 
 `sync` queues again the definition of every published form (or just `--form`)
 for the tenant. It only reports what it would do unless `--apply` is given, and
@@ -80,23 +92,42 @@ async def configure(
     endpoint: str | None,
     off: bool,
     written_text: bool | None,
+    export: bool | None = None,
     out: Out = print,
 ) -> None:
     if off and endpoint is not None:
         raise MirrorCommandError("Give either --endpoint or --off, not both")
-    if not off and endpoint is None and written_text is None:
+    if off and (export or written_text):
+        raise MirrorCommandError("--off cannot turn the export or the student text on")
+    if not off and endpoint is None and written_text is None and export is None:
         raise MirrorCommandError(
-            "Nothing to change: give --endpoint, --off or --written-text"
+            "Nothing to change: give --endpoint, --export, --off or --written-text"
         )
     tenant = await find_tenant(session, ref)
+    new_endpoint = tenant.mirror_endpoint
     if off:
-        tenant.mirror_endpoint = None
+        new_endpoint = None
     elif endpoint is not None:
-        tenant.mirror_endpoint = check_endpoint(endpoint)
+        new_endpoint = check_endpoint(endpoint)
+    new_export = tenant.mirror_export if export is None else export
+    if off:
+        new_export = False
+    if new_export and not new_endpoint:
+        raise MirrorCommandError("The mirror export needs an endpoint: give --endpoint")
+    if written_text and not new_export:
+        raise MirrorCommandError(
+            "Student text needs the mirror export on: add --export on"
+        )
+    tenant.mirror_endpoint = new_endpoint
+    tenant.mirror_export = new_export
     if written_text is not None:
         tenant.mirror_written_text = written_text
+    if not new_export:
+        # So that turning the export on again never brings the text with it.
+        tenant.mirror_written_text = False
     summary = (
-        f"{tenant.name}: mirror {'on' if tenant.mirror_endpoint else 'off'}, "
+        f"{tenant.name}: results endpoint {'set' if new_endpoint else 'not set'}, "
+        f"mirror export {'on' if new_export else 'off'}, "
         f"student text {'may' if tenant.mirror_written_text else 'may not'} be sent"
     )
     await session.commit()
@@ -117,8 +148,13 @@ async def resync(
     """Queues again the definitions of the published forms. Returns how many
     were created, queued again, already waiting."""
     tenant = await find_tenant(session, ref)
+    if not tenant.mirror_export:
+        raise MirrorCommandError(
+            "The tenant's mirror export is off, so no definition may be queued. "
+            "After legal review, turn it on with `mirror configure --export on`"
+        )
     if not tenant.mirror_endpoint:
-        raise MirrorCommandError("The tenant's mirror is off: configure it first")
+        raise MirrorCommandError("The tenant has no endpoint: configure it first")
     counts = {"created": 0, "requeued": 0, "waiting": 0}
     wanted = [
         (pack, form)
@@ -185,6 +221,7 @@ async def _main(argv: Sequence[str] | None) -> int:
     conf.add_argument("--tenant", required=True)
     conf.add_argument("--endpoint")
     conf.add_argument("--off", action="store_true")
+    conf.add_argument("--export", choices=["on", "off"])
     conf.add_argument("--written-text", choices=["on", "off"])
     sync = sub.add_parser("sync")
     sync.add_argument("--tenant", required=True)
@@ -198,13 +235,14 @@ async def _main(argv: Sequence[str] | None) -> int:
             bind_scope(session, SYSTEM)
             try:
                 if args.command == "configure":
-                    text = args.written_text
+                    text, export = args.written_text, args.export
                     await configure(
                         session,
                         args.tenant,
                         endpoint=args.endpoint,
                         off=args.off,
                         written_text=None if text is None else text == "on",
+                        export=None if export is None else export == "on",
                     )
                 else:
                     await resync(

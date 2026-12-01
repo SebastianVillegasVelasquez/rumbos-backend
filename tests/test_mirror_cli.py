@@ -70,6 +70,7 @@ async def enable(engine: AsyncEngine) -> None:
             endpoint=URL,
             off=False,
             written_text=None,
+            export=True,
             out=lambda _: None,
         )
 
