@@ -19,6 +19,7 @@ from app.assessment.access import (
 )
 from app.assessment.service import AssessmentService
 from app.auth.dependencies import ScopedSession, editor_route, student_route
+from app.closing.eligibility_service import EligibilityService
 from app.closing.providers import CompletionProvider, get_completion_provider
 from app.closing.service import ClosingService, has_final_step
 from app.core.config import Settings, get_settings
@@ -32,6 +33,7 @@ from app.schemas.assessment import (
     AssessmentFormEntry,
     AssessmentList,
     AttemptStarted,
+    ClosingEligibility,
     ClosingStatus,
     Result,
     SaveAck,
@@ -107,6 +109,19 @@ def get_closing_service(
 ClosingDep = Annotated[ClosingService, Depends(get_closing_service)]
 
 
+def get_eligibility_service(
+    context: CourseContextDep,
+    caller: CallerDep,
+    service: ServiceDep,
+    contents: Annotated[CourseContentsProvider, Depends(get_contents_provider)],
+    completion: Annotated[CompletionProvider, Depends(get_completion_provider)],
+) -> EligibilityService:
+    return EligibilityService(context, caller, service, contents, completion)
+
+
+EligibilityDep = Annotated[EligibilityService, Depends(get_eligibility_service)]
+
+
 @editor_router.get("/assessments/forms", response_model=list[AssessmentFormEntry])
 async def list_forms(catalog: CatalogDep) -> Any:
     """Editors only, read-only: every exam form in the deployed content with its
@@ -154,6 +169,26 @@ async def closing_status(closing: ClosingDep) -> Response:
         body.model_dump(
             mode="json", exclude=None if body.outcome is not None else {"outcome"}
         )
+    )
+
+
+@router.get("/closing/eligibility", response_model=ClosingEligibility)
+async def closing_eligibility(
+    eligibility: EligibilityDep, clock: ClockDep, fresh: bool = False
+) -> Response:
+    """Whether to offer the student the closing flow now. Derived on every call
+    (see `ClosingEligibility`), whatever `CLOSING_GATE_MODE` is, and read-only.
+    It is a separate route from `/closing` because it asks Moodle, which the
+    `observe` and `off` answers of `/closing` must never do. Never cached by
+    the browser."""
+    result = await eligibility.evaluate(fresh=fresh)
+    body = ClosingEligibility(
+        state=result.state,
+        remaining_count=result.remaining_count,
+        evaluated_at=clock(),
+    )
+    return JSONResponse(
+        body.model_dump(mode="json"), headers={"Cache-Control": "no-store"}
     )
 
 
