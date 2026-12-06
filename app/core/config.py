@@ -138,6 +138,11 @@ class Settings(BaseSettings):
     # `observe` (interim) reports the journey from the attempts and keeps the
     # attempt rules, but never checks the content: see docs/CLOSING-GATE.md.
     closing_gate_mode: Literal["off", "observe", "enforce"] = "off"
+    # How long one student's Moodle completion snapshot may be reused (closing
+    # eligibility), and the least time between two forced re-reads of it. See
+    # `app.closing.providers` for the reasoning. Per process.
+    closing_completion_ttl_seconds: float = Field(default=15.0, ge=0)
+    closing_refresh_min_interval_seconds: float = Field(default=5.0, ge=0)
     # Practice attempts older than this many days are purged by the CLI.
     trainer_retention_days: int = Field(default=90, ge=1)
 

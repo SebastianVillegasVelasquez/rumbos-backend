@@ -57,8 +57,8 @@ class HttpMoodleClient:
         self, course_id: int, moodle_user_id: int
     ) -> MoodleCompletionStatuses:
         """One user's completion in one course, as the service account may read
-        it. Moodle leaves out the activities that account cannot see. Used by
-        the operator's check only: the gate has no completion provider yet."""
+        it. Moodle leaves out the activities that account cannot see. Read-only;
+        used by `MoodleCompletionProvider` and the operator's check."""
         data = await self._call(
             "core_completion_get_activities_completion_status",
             courseid=course_id,
