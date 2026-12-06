@@ -2678,6 +2678,66 @@
         }
       }
     },
+    "/api/v1/trainer/closing/eligibility": {
+      "get": {
+        "tags": [
+          "trainer"
+        ],
+        "summary": "Closing Eligibility",
+        "description": "Whether to offer the student the closing flow now. Derived on every call\n(see `ClosingEligibility`), whatever `CLOSING_GATE_MODE` is, and read-only.\nIt is a separate route from `/closing` because it asks Moodle, which the\n`observe` and `off` answers of `/closing` must never do. Never cached by\nthe browser.",
+        "operationId": "closing_eligibility_api_v1_trainer_closing_eligibility_get",
+        "parameters": [
+          {
+            "name": "fresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Fresh"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingEligibility"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/trainer/assessments/{purpose}/attempts": {
       "post": {
         "tags": [
@@ -6297,6 +6357,47 @@
           "audio"
         ],
         "title": "Clip"
+      },
+      "ClosingEligibility": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_configured",
+              "content_incomplete",
+              "eligible",
+              "in_progress",
+              "finished",
+              "exhausted",
+              "unknown"
+            ],
+            "title": "State"
+          },
+          "remaining_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Count"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "remaining_count",
+          "evaluated_at"
+        ],
+        "title": "ClosingEligibility",
+        "description": "Whether to offer the student the closing flow now (\"Continuar al cierre\").\n\nDerived on every call from Moodle completion, read server-side with the\nservice account, and from the student's exam attempts; nothing is stored, so\nasking twice gives the same answer and a student who finished the content\nbefore the closing existed is `eligible` too.\n\nShow the card while `state` is `eligible` or `in_progress`; never open the\nclosing over the map by itself. `content_incomplete` carries how many\nrequired activities remain, never which. `unknown` means Moodle could not be\nread: do not prompt and ask again later (it is neither \"not eligible\" nor\n\"eligible\"). `evaluated_at` is when this answer was computed; the Moodle read\nbehind it may be up to `CLOSING_COMPLETION_TTL_SECONDS` older.\n\n`fresh=true` asks for a new Moodle read (use it once when the student comes\nback from an activity). It is rate limited per student: asked too soon, the\nlast snapshot answers, never an error."
       },
       "ClosingFlow": {
         "properties": {

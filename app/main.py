@@ -29,6 +29,7 @@ from app.assets.fingerprint import (
     StorageUnwritableError,
     check_storage,
 )
+from app.closing.providers import MoodleCompletionProvider
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
 from app.core.paths import API_PREFIX
@@ -102,13 +103,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     moodle_http = httpx.AsyncClient(timeout=timeout)
     app.state.moodle_http = moodle_http
+    live_moodle = HttpMoodleClient(
+        moodle_http, settings.moodle_base_url, settings.moodle_service_token
+    )
     # One cache for the whole process, shared by every request.
     app.state.moodle_client = CachedMoodleClient(
-        HttpMoodleClient(
-            moodle_http, settings.moodle_base_url, settings.moodle_service_token
-        ),
+        live_moodle,
         ttl_seconds=settings.moodle_contents_ttl_seconds,
         stale_max_seconds=settings.moodle_stale_max_seconds,
+    )
+    # Read-only: a student's completion, with the service account (C4: nothing
+    # here writes to Moodle).
+    app.state.completion_provider = MoodleCompletionProvider(
+        live_moodle,
+        ttl_seconds=settings.closing_completion_ttl_seconds,
+        refresh_min_interval_seconds=settings.closing_refresh_min_interval_seconds,
     )
     try:
         yield
