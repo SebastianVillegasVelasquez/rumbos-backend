@@ -12,6 +12,7 @@ from app.moodle.exceptions import (
 )
 from app.moodle.schemas import (
     MoodleCompletionStatuses,
+    MoodleEnrolledUser,
     MoodleSection,
     MoodleSiteInfo,
 )
@@ -28,6 +29,7 @@ _NOT_FOUND_CODES = frozenset({"dml_missing_record_exception", "invalidcourseid"}
 _SITE_INFO = TypeAdapter(MoodleSiteInfo)
 _SECTIONS = TypeAdapter(list[MoodleSection])
 _COMPLETION = TypeAdapter(MoodleCompletionStatuses)
+_ENROLLED = TypeAdapter(list[MoodleEnrolledUser])
 
 
 class HttpMoodleClient:
@@ -65,6 +67,12 @@ class HttpMoodleClient:
             userid=moodle_user_id,
         )
         return self._parse(_COMPLETION, data)
+
+    async def get_enrolled_users(self, course_id: int) -> list[MoodleEnrolledUser]:
+        """The users enrolled in a course, with their roles. Read-only; for the
+        operator's eligibility report."""
+        data = await self._call("core_enrol_get_enrolled_users", courseid=course_id)
+        return self._parse(_ENROLLED, data)
 
     async def _call(self, wsfunction: str, **params: Any) -> Any:
         form = {

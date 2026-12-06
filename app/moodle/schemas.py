@@ -101,3 +101,18 @@ class MoodleWarning(_MoodleModel):
 class MoodleCompletionStatuses(_MoodleModel):
     statuses: list[MoodleActivityCompletion]
     warnings: list[MoodleWarning] = Field(default_factory=list)
+
+
+class MoodleRole(_MoodleModel):
+    shortname: str = ""
+
+
+class MoodleEnrolledUser(_MoodleModel):
+    """One user of `core_enrol_get_enrolled_users`: the id and the roles in the
+    course. Names and emails are not declared, so they are dropped at parse time."""
+
+    id: int
+    roles: list[MoodleRole] = Field(default_factory=list)
+
+    def is_student(self) -> bool:
+        return any(r.shortname == "student" for r in self.roles)

@@ -10,7 +10,7 @@ from fastapi import Depends, Request
 from app.assessment.service import Caller, Clock
 from app.auth.dependencies import PrincipalDep, ScopedSession
 from app.auth.rate_limit import FixedWindowLimiter
-from app.closing.service import CourseContext
+from app.closing.service import CourseContext, choose_context, context_of_snapshot
 from app.core.config import Settings, get_settings
 from app.enums import Role
 from app.exceptions import TrainerNotFoundError, TrainerRateLimitedError
@@ -73,24 +73,8 @@ async def course_context(session: ScopedSession, caller: CallerDep) -> CourseCon
         rows, _ = await SqlAlchemyPublicationRepository(session).list_published(
             caller.course_id, 100, 0
         )
-        found = [
-            CourseContext(
-                MapSettings.model_validate(r.snapshot["settings"]),
-                tuple(
-                    b["activityId"]
-                    for b in r.snapshot["bubbles"]
-                    if b.get("activityId") is not None
-                ),
-            )
-            for r in rows
-        ]
-    for context in found:
-        if context.settings.assessments.enabled:
-            return context
-    for context in found:
-        if context.settings.trainer.enabled:
-            return context
-    return CourseContext(MapSettings(), ())
+        found = [context_of_snapshot(r.snapshot) for r in rows]
+    return choose_context(found)
 
 
 CourseContextDep = Annotated[CourseContext, Depends(course_context)]
