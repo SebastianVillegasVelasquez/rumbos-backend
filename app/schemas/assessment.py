@@ -360,3 +360,39 @@ class ClosingStatus(_Out):
     # absent, so the answer is exactly what it was before. `checkin` is null when
     # the map has no check-in.
     outcome: ClosingOutcome | None = None
+
+
+ClosingEligibilityState = Literal[
+    "not_configured",
+    "content_incomplete",
+    "eligible",
+    "in_progress",
+    "finished",
+    "exhausted",
+    "unknown",
+]
+
+
+class ClosingEligibility(_Out):
+    """Whether to offer the student the closing flow now ("Continuar al cierre").
+
+    Derived on every call from Moodle completion, read server-side with the
+    service account, and from the student's exam attempts; nothing is stored, so
+    asking twice gives the same answer and a student who finished the content
+    before the closing existed is `eligible` too.
+
+    Show the card while `state` is `eligible` or `in_progress`; never open the
+    closing over the map by itself. `content_incomplete` carries how many
+    required activities remain, never which. `unknown` means Moodle could not be
+    read: do not prompt and ask again later (it is neither "not eligible" nor
+    "eligible"). `evaluated_at` is when this answer was computed; the Moodle read
+    behind it may be up to `CLOSING_COMPLETION_TTL_SECONDS` older.
+
+    `fresh=true` asks for a new Moodle read (use it once when the student comes
+    back from an activity). It is rate limited per student: asked too soon, the
+    last snapshot answers, never an error."""
+
+    state: ClosingEligibilityState
+    # Required activities still pending. Null only with `unknown` (not countable).
+    remaining_count: int | None
+    evaluated_at: datetime

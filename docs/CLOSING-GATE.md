@@ -5,10 +5,12 @@ not an entry of the trainer. A student reaches it only after completing the
 SCORM content shown on the map. The rule is enforced by the backend, so calling
 the API directly gets the same answer as the screen.
 
-Status: **phase 1 + the user id.** The rule, the endpoint, the guard, the
-editor's trial run and the signed Moodle user id (`uid`) are built and tested
-against a fake completion provider. The real read of Moodle's completion is
-**not** built (see "Before the real provider").
+Status: **phase 1 + the user id + derived eligibility.** The rule, the endpoint,
+the guard, the editor's trial run and the signed Moodle user id (`uid`) are built
+and tested against a fake completion provider. The real read of Moodle's
+completion is built (`MoodleCompletionProvider`) and **has not been run against a
+real Moodle** (see "Closing eligibility" and "Before the real provider").
+`GET /trainer/closing/eligibility` says whether to offer the closing flow.
 
 To put a test student in each state, and to reset one, see
 `TESTING-closing-flow.md`.
@@ -406,7 +408,127 @@ student's attempt, nor the reverse.
   revoked completion closes the exam on the next call.
 * If either read fails the exam stays closed (`progress_unavailable`, retry).
 
-## Before the real provider (not built)
+## Closing eligibility: when to offer "Continuar al cierre"
+
+`GET /trainer/closing/eligibility` (students, and editors in preview) answers
+`{state, remaining_count, evaluated_at}`. It is **derived on every call** from
+Moodle completion (read server-side with the service account, never from the
+browser) and from the student's exam attempts. Nothing about it is stored, so
+asking twice gives the same answer, and a student who finished the content before
+the closing existed is `eligible` the first time anybody asks: there is nothing to
+backfill. It is read-only (C4) and does not depend on `CLOSING_GATE_MODE` or any
+mirror, passback or `uid` switch.
+
+It is a separate route from `GET /trainer/closing` on purpose: it asks Moodle,
+which `/closing` must never do in `observe` or `off` (tests pin that), and it has
+its own failure meaning (`unknown`). `/closing` is unchanged, byte for byte.
+
+### What was wrong (audit, from code; not reproduced on a real site)
+
+* **(a) confirmed.** The backend had no read of a student's Moodle completion in
+  any deployed environment: `app.state.completion_provider` was set only by tests,
+  so `get_completion_provider` always returned the refusing provider
+  (`UnavailableCompletionProvider`). In `enforce` every student with required
+  SCORM got `progress_unavailable`; in `observe` Moodle was never asked
+  (`scorm_gate: {satisfied: null, reason: not_checked}`).
+* The backend also had **no "all content done" signal at all** (D29): the
+  `Continuar al cierre` decision (U31 L2/L3) lived outside this repository, in the
+  frontend, from the host state the plugin sends it. That is a code prediction,
+  not something this repository can confirm or refute.
+* **(b) cannot be answered here.** No backend state exists that "only appears if
+  the student completed the last activity in this session". The only per-student
+  state is the exam attempts. Whether the frontend or the plugin has such a
+  dependency has to be checked in those repositories.
+* **(c) partly.** The course contents are cached in process for
+  `MOODLE_CONTENTS_TTL_SECONDS` (60 s): a map edited in Moodle is seen up to that
+  late. "Required" was and is the same single rule (`required_scorm_cmids`); the
+  eligibility uses the same facts and a test pins that they agree.
+
+### The states a student can be in
+
+| Situation | `GET /trainer/closing` before this change | `GET /trainer/closing/eligibility` |
+|---|---|---|
+| Course has no closing steps | `available: false, reason: not_enabled` | `not_configured` |
+| Closing, required SCORM pending | `observe`: not checked, `scorm_gate.satisfied: null`; `enforce`: `progress_unavailable` (no provider) | `content_incomplete`, `remaining_count: n` |
+| All required SCORM done, no attempt | `observe`: `required` (no content check); `enforce`: `progress_unavailable` | `eligible` |
+| Check-in passed (exemption on) | `not_required_passed_checkin` | `eligible` (content not asked), or `finished` if the flow is only the final step |
+| Final attempt started or failed, attempts left | `required` | `in_progress` (content done) or `content_incomplete` |
+| Final passed | `passed` | `finished` |
+| Every final attempt used, not passed | `exhausted` | `exhausted` |
+| Moodle completion or contents unreadable | `enforce`: `progress_unavailable`; `observe`: not asked | `unknown`, `remaining_count: null` |
+| Launch without a Moodle user id | `enforce`: `user_unlinked` | `unknown` |
+
+### The decision table (`app/closing/eligibility.py`)
+
+`evaluate_closing_eligibility(course_config, completion_snapshot, closing_progress)`
+is pure. The first row that applies wins.
+
+| # | Facts | State |
+|---|---|---|
+| 1 | no closing steps | `not_configured` |
+| 2 | the final is passed, or the plugin says the flow is finished | `finished` |
+| 3 | check-in exempts and the flow is only the final exam step | `finished` |
+| 4 | final step in the flow, check-in does not exempt, no attempts left | `exhausted` |
+| 5 | check-in exempts: the content is not asked | go to 8 |
+| 6 | course contents unreadable | `unknown` (`contents_unreadable`) |
+| 7a | required content exists and completion is unreadable, or the launch has no `uid` | `unknown` (`completion_unreadable`, `user_unlinked`) |
+| 7b | required content pending | `content_incomplete` |
+| 8 | a final attempt exists and the final is in the flow | `in_progress` |
+| 9 | otherwise | `eligible` |
+
+**Required** is the exam gate's rule: an activity bubble of the map that is SCORM,
+openable, visible to students and tracked for completion, and not a step of the
+closing flow itself. A restricted one counts and is flagged for operators. A
+Moodle state of 1 or 2 is complete; 3 (complete, failed) is not.
+
+**`unknown`** is "do not prompt, ask again later". It is neither "not eligible"
+nor "eligible". The app should retry after about 5 s, then back off to 15 s, and
+stop after a few tries; the next time the student opens the map it asks again.
+Each answer is counted per process (`app.closing.eligibility_service.METRICS`,
+`state.<state>` and `unknown.<cause>`) and logged.
+
+**What the backend cannot know.** Which non-exam steps of the closing flow the
+student finished lives in Moodle (D29). Until the plugin signs a statement for it,
+`finished` means "the final passed, or nothing is left but a final the check-in
+exempts", and a course whose closing has no final exam step never leaves
+`eligible`. The app must keep hiding the card from its own host state in that
+case. The pure rule has the seam (`flow_finished`, `None` today).
+
+### Freshness: Moodle lag
+
+Completion can appear a moment after a SCORM closes. The student's snapshot is
+reused for `CLOSING_COMPLETION_TTL_SECONDS` (15 s). Why 15: it absorbs a burst of
+polls (many tabs, a retry loop) into one Moodle call, and is short enough that the
+next ordinary poll shows the truth. After an activity closes, the app calls
+`GET /trainer/closing/eligibility?fresh=true` once; a forced read happens at most
+every `CLOSING_REFRESH_MIN_INTERVAL_SECONDS` (5 s) per student, and asked sooner
+the cached snapshot answers (never an error). If it still says
+`content_incomplete`, retry the same way after 5 s and 10 s. A failed Moodle read
+is never cached and never served stale. Caches are per process, like the contents
+cache. `evaluated_at` is when the answer was computed, not when Moodle was read.
+
+### Operator commands (read-only; keep the output to operators)
+
+```bash
+# Why is this student (not) offered the closing? Prints the blocking activities.
+python -m app.scripts.closing eligibility \
+  --tenant <tenant id> --uid <Moodle user id> --course <course id>
+
+# How many enrolled students are eligible / content_incomplete, per course.
+python -m app.scripts.closing eligibility-report \
+  --tenant <tenant id> --course <course id>
+```
+
+The blocking list (cmid, name, reason, restriction kinds) exists only there and in
+the INFO log line `closing_eligibility` (state, count, blocking as JSON, no student
+identity). Students get the state and the count. The `eligibility` command cannot
+see exam attempts (a launch `sub` cannot be derived from a Moodle user id): a
+student who passed the final is `finished` in the app and may show `eligible`
+there. The report cannot join attempts to the enrolled list either, so it prints
+`finished` as separate counts of distinct launch subjects with a passed final and a
+passed check-in in the course.
+
+## Before the real provider (built, not yet run against a real Moodle)
 
 `CompletionProvider.completed_cmids(course_id, sub)` is the port
 (`app/closing/providers.py`). The real implementation needs two things that do

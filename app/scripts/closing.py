@@ -3,6 +3,10 @@
     python -m app.scripts.closing restricted --course <moodle course id>
     python -m app.scripts.closing check-service-account --tenant <tenant id> \\
         --uid <moodle user id> --course <moodle course id>
+    python -m app.scripts.closing eligibility --tenant <tenant id> \\
+        --uid <moodle user id> --course <moodle course id>
+    python -m app.scripts.closing eligibility-report --tenant <tenant id> \\
+        --course <moodle course id>
 
 `restricted` lists the SCORM activities the gate would require that carry an access
 restriction in Moodle (group, grouping, date, completion, ...). The gate counts
@@ -20,6 +24,23 @@ that means for the gate. It writes nothing, here or in Moodle, and prints
 neither the token, the user id, a name nor Moodle's error texts, so the output
 can be shared with whoever builds the completion provider. Exit status 0:
 completion was read; 1: it was not; 2: no such tenant.
+
+`eligibility` says why one student is or is not offered the closing flow: the
+state the app would get, and the required activities that block it (cmid, name,
+reason). It reads Moodle live and writes nothing. It prints the blocking list
+the student never sees, so keep the output to operators. Exam attempts are
+keyed by the launch subject, which cannot be derived from a Moodle user id, so
+the command judges the content side only (no attempts); a student who already
+passed the final is `finished` in the app and may show `eligible` here. Exit
+status 0: a decision was made; 1: Moodle could not be read (`unknown`); 2: no
+such tenant.
+
+`eligibility-report` counts, for one course, the enrolled students by the state
+their Moodle completion gives (`eligible`, `content_incomplete`, `unknown`),
+read live, a few at a time. It also counts, from the database, the students who
+passed the final or the check-in (by launch subject, which is not joined to the
+enrolled list: that is why `finished` is not a column of the table). Use it to
+see what publishing a closing does before students open the app.
 """
 
 import argparse
@@ -27,25 +48,48 @@ import asyncio
 import re
 import sys
 import uuid
+from collections import Counter
 from collections.abc import Callable, Sequence
 from typing import Protocol
 
 import httpx
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.closing.eligibility import (
+    ClosingCourseConfig,
+    ClosingProgress,
+    CompletionSnapshot,
+    CompletionUnreadable,
+    Eligibility,
+    evaluate_closing_eligibility,
+)
+from app.closing.eligibility_service import (
+    activity_facts,
+    closing_cmids,
+    closing_step_count,
+    final_in_flow,
+)
 from app.closing.gate import (
     REQUIRED_MODNAMES,
     required_scorm_cmids,
     restriction_kinds,
 )
+from app.closing.providers import snapshot_of
+from app.closing.service import CourseContext, choose_context, context_of_snapshot
 from app.core.config import get_settings
 from app.core.database import create_engine
-from app.models import Tenant
+from app.models import AssessmentAttempt, Tenant
 from app.moodle.cache import CachedMoodleClient
 from app.moodle.client import HttpMoodleClient
 from app.moodle.exceptions import MoodleError
 from app.moodle.protocols import CourseContentsProvider
-from app.moodle.schemas import MoodleCompletionStatuses, MoodleModule, MoodleSection
+from app.moodle.schemas import (
+    MoodleCompletionStatuses,
+    MoodleEnrolledUser,
+    MoodleModule,
+    MoodleSection,
+)
 from app.repositories.sqlalchemy.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
@@ -295,6 +339,182 @@ async def check_service_account(
     return 0
 
 
+class EligibilityReads(Protocol):
+    """The Moodle reads the eligibility commands make."""
+
+    async def get_course_contents(self, course_id: int) -> list[MoodleSection]: ...
+
+    async def get_activities_completion_status(
+        self, course_id: int, moodle_user_id: int
+    ) -> MoodleCompletionStatuses: ...
+
+    async def get_enrolled_users(self, course_id: int) -> list[MoodleEnrolledUser]: ...
+
+
+async def _published_context(session: AsyncSession, course_id: int) -> CourseContext:
+    """What a student of the course is served: the published maps, by the one
+    rule the API uses."""
+    rows, _ = await SqlAlchemyPublicationRepository(session).list_published(
+        course_id, 100, 0
+    )
+    return choose_context([context_of_snapshot(r.snapshot) for r in rows])
+
+
+def _decide(
+    context: CourseContext,
+    sections: list[MoodleSection] | None,
+    completion: CompletionSnapshot | CompletionUnreadable,
+) -> Eligibility:
+    """The rule, on the content side only: no exam attempts (see the docstring)."""
+    settings = context.settings
+    config = ClosingCourseConfig(
+        closing_steps=closing_step_count(settings),
+        has_final_step=final_in_flow(settings),
+        activities=(
+            None
+            if sections is None
+            else activity_facts(sections, context.activity_ids, closing_cmids(settings))
+        ),
+    )
+    return evaluate_closing_eligibility(config, completion, ClosingProgress())
+
+
+async def eligibility_for_user(
+    session: AsyncSession,
+    moodle: EligibilityReads,
+    tenant_id: uuid.UUID,
+    course_id: int,
+    moodle_user_id: int,
+    *,
+    out: Out = print,
+) -> int:
+    """Prints why one student is or is not eligible. The session must be scoped
+    to the tenant. Returns the exit status."""
+    if await session.get(Tenant, tenant_id) is None:
+        out("There is no tenant with this id")
+        return 2
+    context = await _published_context(session, course_id)
+    settings = context.settings
+    out(
+        f"closing steps: {closing_step_count(settings)}; "
+        f"final exam step in the flow: {'yes' if final_in_flow(settings) else 'no'}"
+    )
+    sections: list[MoodleSection] | None = None
+    completion: CompletionSnapshot | CompletionUnreadable
+    try:
+        sections = await moodle.get_course_contents(course_id)
+    except MoodleError as exc:
+        _failure("course contents", exc, out)
+    try:
+        completion = snapshot_of(
+            await moodle.get_activities_completion_status(course_id, moodle_user_id)
+        )
+    except MoodleError as exc:
+        _failure("completion", exc, out)
+        completion = CompletionUnreadable("completion_unreadable")
+
+    result = _decide(context, sections, completion)
+    out(f"state: {result.state}")
+    out(
+        f"remaining required activities: "
+        f"{'unknown' if result.remaining_count is None else result.remaining_count}"
+    )
+    if result.cause:
+        out(f"cause: {result.cause}")
+    modules = {m.id: m for s in sections or [] for m in s.modules}
+    for blocker in result.blocking:
+        restricted = ",".join(blocker.restricted_by) or "-"
+        out(
+            f"  blocking cmid={blocker.cmid} name={blocker.name!r} "
+            f"reason={blocker.reason} restricted_by={restricted} "
+            f"modname={modules[blocker.cmid].modname}"
+        )
+    out(
+        "Exam attempts were NOT considered (their subject cannot be derived from a "
+        "Moodle user id): a student who passed the final is `finished` in the app. "
+        "Nothing was written."
+    )
+    return 1 if result.state == "unknown" else 0
+
+
+async def eligibility_report(
+    session: AsyncSession,
+    moodle: EligibilityReads,
+    tenant_id: uuid.UUID,
+    course_id: int,
+    *,
+    out: Out = print,
+    concurrency: int = 5,
+) -> int:
+    """Counts the enrolled students of a course by the eligibility their
+    completion gives. The session must be scoped to the tenant."""
+    if await session.get(Tenant, tenant_id) is None:
+        out("There is no tenant with this id")
+        return 2
+    context = await _published_context(session, course_id)
+    settings = context.settings
+    steps = closing_step_count(settings)
+    out(f"course {course_id}: {steps} closing step(s)")
+    if steps == 0:
+        out("This course has no closing flow: every student is `not_configured`.")
+        return 0
+    try:
+        students = [
+            u for u in await moodle.get_enrolled_users(course_id) if u.is_student()
+        ]
+        sections: list[MoodleSection] | None = await moodle.get_course_contents(
+            course_id
+        )
+    except MoodleError as exc:
+        _failure("enrolment or course contents", exc, out)
+        out("RESULT: nothing could be counted. Nothing was written.")
+        return 1
+    gate = asyncio.Semaphore(concurrency)
+
+    async def one(user: MoodleEnrolledUser) -> str:
+        async with gate:
+            try:
+                snapshot = snapshot_of(
+                    await moodle.get_activities_completion_status(course_id, user.id)
+                )
+            except MoodleError:
+                return "unknown (completion_unreadable)"
+        return _decide(context, sections, snapshot).state
+
+    counts = Counter(await asyncio.gather(*(one(u) for u in students)))
+    out(f"enrolled students: {len(students)}")
+    for state in ("eligible", "content_incomplete"):
+        out(f"  {state}: {counts.pop(state, 0)}")
+    for state, n in sorted(counts.items()):
+        out(f"  {state}: {n}")
+    passed_final = await _distinct_subs(session, course_id, "final")
+    passed_checkin = await _distinct_subs(session, course_id, "check_in")
+    out(
+        "finished is not counted per enrolled student: exam attempts are keyed by "
+        "the launch subject, which is not a Moodle user id."
+    )
+    out(f"  students with a passed final exam (by launch subject): {passed_final}")
+    out(f"  students with a passed check-in (by launch subject): {passed_checkin}")
+    out(
+        "  Those who passed the final are `finished` in the app, whatever their "
+        "row above says; those who passed the check-in are `eligible`."
+    )
+    out("RESULT: completion was read for each enrolled student. Nothing was written.")
+    return 0
+
+
+async def _distinct_subs(session: AsyncSession, course_id: int, purpose: str) -> int:
+    count = await session.scalar(
+        select(func.count(distinct(AssessmentAttempt.sub))).where(
+            AssessmentAttempt.moodle_course_id == course_id,
+            AssessmentAttempt.purpose == purpose,
+            AssessmentAttempt.preview.is_(False),
+            AssessmentAttempt.result["passed"].as_boolean().is_(True),
+        )
+    )
+    return int(count or 0)
+
+
 def _moodle_user_id(text: str) -> int:
     value = int(text)
     if not 0 < value <= 2147483647:
@@ -311,6 +531,13 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--tenant", type=uuid.UUID, required=True)
     c.add_argument("--uid", type=_moodle_user_id, required=True)
     c.add_argument("--course", type=int, required=True)
+    e = sub.add_parser("eligibility")
+    e.add_argument("--tenant", type=uuid.UUID, required=True)
+    e.add_argument("--uid", type=_moodle_user_id, required=True)
+    e.add_argument("--course", type=int, required=True)
+    g = sub.add_parser("eligibility-report")
+    g.add_argument("--tenant", type=uuid.UUID, required=True)
+    g.add_argument("--course", type=int, required=True)
     return p
 
 
@@ -336,6 +563,14 @@ async def _main(argv: Sequence[str] | None) -> int:
                     args.uid,
                     moodle_base_url=settings.moodle_base_url,
                 )
+            if args.command == "eligibility":
+                bind_scope(session, Scope(args.tenant))
+                return await eligibility_for_user(
+                    session, live, args.tenant, args.course, args.uid
+                )
+            if args.command == "eligibility-report":
+                bind_scope(session, Scope(args.tenant))
+                return await eligibility_report(session, live, args.tenant, args.course)
             bind_scope(session, SYSTEM)
             # A single live read: no cache in a one-shot report.
             client = CachedMoodleClient(live, ttl_seconds=0, stale_max_seconds=0)

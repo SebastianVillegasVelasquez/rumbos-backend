@@ -1051,3 +1051,51 @@ review. `tenants.mirror_export` (off by default) is now the mirror's switch.
 * This replaces "off by default" for the endpoint in D55: the default that
   protects exam content is now the export switch.
 
+## D75. Closing eligibility is derived, read on demand, and its own route
+
+Reported: students who finished all the content are not shown the closing. Audit
+(`docs/CLOSING-GATE.md`, "Closing eligibility"): the backend had no read of a
+student's Moodle completion in any deployed environment (the completion port had
+only its refusing default, set by nothing but tests), and no "all content done"
+signal at all.
+
+- **Derived, not an event (decided before the work).** An event or observer would
+  miss every student who finished before it existed and cannot open a screen. The
+  rule is pure (`evaluate_closing_eligibility`), the adapter only gathers facts, so
+  asking twice gives the same answer and a student with all content done and no
+  row of any kind is `eligible` (a test pins it, in every gate mode).
+- **A separate route, not a field of `/closing`.** `/closing` must not ask Moodle in
+  `observe` or `off` (tests pin that and the `off` bytes), the new read costs a
+  Moodle call, and its failure has its own meaning. So
+  `GET /trainer/closing/eligibility`; `/closing` is unchanged.
+- **`unknown` is a seventh state**, added to the six proposed. A Moodle read that
+  fails must be neither "not eligible" nor "eligible", and `remaining_count` is
+  null then (the proposal said integer).
+- **Required is the exam gate's rule, minus the closing flow's own activities**, so
+  the card and the exam never disagree; a test compares both on a matrix. A Moodle
+  state of 3 (complete, failed) is not complete, as the gate already read it.
+- **The check-in exemption skips the content**, as `scorm_gate` already says: the
+  plugin completes the content from the signed statement.
+- **`finished` is only what the backend can know** (a passed final, or nothing left
+  but a final the exemption removes). The closing flow's other steps live in Moodle
+  (D29). A course whose closing has no final exam step therefore stays `eligible`:
+  the app must keep hiding the card from its host state there. Reported, not
+  resolved; it needs the plugin to sign the flow's completion (a new contract).
+- **TTL 15 s, forced refresh floor 5 s per student** (settings). Reasoning in
+  `app/closing/providers.py`. Errors are never cached or served stale.
+- **The real provider is wired in the app lifespan.** This does not change
+  `CLOSING_GATE_MODE`, but it does mean `enforce` would now read Moodle instead of
+  always closing the exam. Nothing was switched; do not turn `enforce` on before
+  `check-service-account` has been run on the real site.
+- **The student never gets the blocking list.** It goes to an INFO log line and to
+  the operator commands. No student identity is logged. The operator commands
+  cannot see attempts (the launch `sub` is opaque), so they judge the content side
+  and the report counts passed finals and check-ins by subject, separately.
+- **Editors in preview** get `eligible` when a closing is configured, without
+  reading Moodle, as the exam gate skips every student-only condition for them.
+
+Not verified without a real Moodle: that the service account may read other users'
+completion (D72), that `core_enrol_get_enrolled_users` returns the roles used to
+tell students from teachers, that a SCORM's completion appears in
+`core_completion_get_activities_completion_status` within seconds of closing, and
+the real latency of that call.

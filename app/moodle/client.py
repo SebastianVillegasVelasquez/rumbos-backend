@@ -12,6 +12,7 @@ from app.moodle.exceptions import (
 )
 from app.moodle.schemas import (
     MoodleCompletionStatuses,
+    MoodleEnrolledUser,
     MoodleSection,
     MoodleSiteInfo,
 )
@@ -28,6 +29,7 @@ _NOT_FOUND_CODES = frozenset({"dml_missing_record_exception", "invalidcourseid"}
 _SITE_INFO = TypeAdapter(MoodleSiteInfo)
 _SECTIONS = TypeAdapter(list[MoodleSection])
 _COMPLETION = TypeAdapter(MoodleCompletionStatuses)
+_ENROLLED = TypeAdapter(list[MoodleEnrolledUser])
 
 
 class HttpMoodleClient:
@@ -57,14 +59,20 @@ class HttpMoodleClient:
         self, course_id: int, moodle_user_id: int
     ) -> MoodleCompletionStatuses:
         """One user's completion in one course, as the service account may read
-        it. Moodle leaves out the activities that account cannot see. Used by
-        the operator's check only: the gate has no completion provider yet."""
+        it. Moodle leaves out the activities that account cannot see. Read-only;
+        used by `MoodleCompletionProvider` and the operator's check."""
         data = await self._call(
             "core_completion_get_activities_completion_status",
             courseid=course_id,
             userid=moodle_user_id,
         )
         return self._parse(_COMPLETION, data)
+
+    async def get_enrolled_users(self, course_id: int) -> list[MoodleEnrolledUser]:
+        """The users enrolled in a course, with their roles. Read-only; for the
+        operator's eligibility report."""
+        data = await self._call("core_enrol_get_enrolled_users", courseid=course_id)
+        return self._parse(_ENROLLED, data)
 
     async def _call(self, wsfunction: str, **params: Any) -> Any:
         form = {
