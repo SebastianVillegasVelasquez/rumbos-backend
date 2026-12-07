@@ -2,8 +2,8 @@
 wait for the next `sync-run`.
 
 It is only a head start on the outbox: the row is already committed, the same
-conditions apply (`PASSBACK_SENDER`, `PASSBACK_ONLY_COURSES`, the tenant's
-endpoint, the mirror export), and whatever is not delivered here stays pending
+conditions apply (`PASSBACK_SENDER`, `PASSBACK_ONLY_COURSES`, the course
+allowlist, the tenant's endpoint, the mirror export), and whatever is not delivered here stays pending
 for the cron. Nothing here may fail the submission.
 
 The request waits at most `PASSBACK_INLINE_TIMEOUT_SECONDS` for Moodle (0 turns
@@ -105,6 +105,7 @@ async def deliver_now(
                     if settings.passback_sender == "http"
                     else None,
                     courses=settings.passback_only_courses,
+                    allowlist=settings.passback_course_allowlist,
                 )
     except Exception:
         log.exception("immediate_passback_failed attempt=%s", attempt_id)

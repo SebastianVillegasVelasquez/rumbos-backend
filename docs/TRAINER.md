@@ -84,6 +84,21 @@ or `failed`. `PASSBACK_SENDER=http` posts to each tenant's endpoint
 change `PASSBACK_KEY_ID` and the key, restart; pending rows are signed at send
 time with the new key.
 
+What a refusal means is read from the plugin's `{"applied", "reason"}` body: an
+answer without it (a maintenance page, a proxy) is retried, never taken as a
+delivery or as a final refusal.
+
+**Per course.** With `PASSBACK_COURSE_ALLOWLIST=true`, only the (tenant, course)
+pairs enabled with `passback courses enable` send, with no restart. `--from now`
+holds what was already pending; `--from all` releases it. `courses disable` holds
+the course again. `PASSBACK_ONLY_COURSES`, if also set, still applies.
+
+**Keeping the queue moving.** `passback run` is `sync-run` every 15 seconds, for a
+supervised process of its own (override the image's entrypoint, which would start
+the API). `passback check` exits 1 when a result that may be sent has waited over
+5 minutes or one is `failed_permanent`. `passback requeue --tenant --course
+[--failed] --apply` makes them due now after the cause was fixed.
+
 ## Saving the settings
 
 `PUT /course-maps/{id}/appearance` checks the trainer and exam settings against
@@ -117,6 +132,7 @@ Leitner boxes 1 to 5, due after 1, 2, 4, 8, 16 days), `POST /reports` (students)
 | `app.scripts.assessments list / export / stats` | one user's attempts / Writing and Speaking text for review / counts |
 | `app.scripts.assessments erase` | erase one user's exam data (written request only) |
 | `app.scripts.passback sync-run / sync-reconcile / status` | the passback |
+| `app.scripts.passback run / check / requeue / courses` | continuous sending, alert, retry now, per-course switch |
 | `app.scripts.practice purge` | delete practice sessions older than `TRAINER_RETENTION_DAYS` (90) |
 | `app.scripts.practice reports / erase` | flagged content / erase one user's practice data |
 | `app.scripts.content publish` | publish reviewed content (dry run unless `--confirm`) |
