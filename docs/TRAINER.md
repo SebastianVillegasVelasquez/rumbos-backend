@@ -64,7 +64,13 @@ with `Retry-After`.
 ## Passback to Moodle
 
 A real (non-preview) closed attempt writes one row in `passback_outbox` in the
-same transaction. `python -m app.scripts.passback sync-run` signs each statement
+same transaction. `POST /trainer/attempts/{id}/submit` then tries to send that
+row before it answers, so a student does not wait for the cron: at most
+`PASSBACK_INLINE_TIMEOUT_SECONDS` (default 5; 0 turns it off), under the same
+sender, course filter, endpoint and mirror conditions as a run, and never
+failing the submission. `python -m app.scripts.passback sync-run`, run every
+minute, sends whatever that did not deliver (and the attempts closed without a
+submission, such as the expired ones the sweeper closes). It signs each statement
 (ES256, `PASSBACK_SIGNING_KEY_PEM`, `PASSBACK_KEY_ID`) and sends it through the
 `MoodleResultPort`; `sync-reconcile` requeues what Moodle does not have; `status`
 counts the outbox. `PASSBACK_ONLY_COURSES`, a staging safeguard, limits the
@@ -73,8 +79,8 @@ first two to those Moodle courses (see
 removing it makes the excluded results eligible again). Transient failures retry forever with backoff (1 min to 6 h),
 a refusal parks the row as `failed_permanent`, and `completion_audit` records
 every step. `Result.sync.state` is `not_required` (preview), `pending`, `synced`
-or `failed`. The real HTTP sender is **not written**: the plugin audit has not
-fixed the receiving endpoint. Key rotation: add the new public key to Moodle,
+or `failed`. `PASSBACK_SENDER=http` posts to each tenant's endpoint
+(`app.passback.http`). Key rotation: add the new public key to Moodle,
 change `PASSBACK_KEY_ID` and the key, restart; pending rows are signed at send
 time with the new key.
 
