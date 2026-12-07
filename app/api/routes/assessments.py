@@ -5,9 +5,10 @@ the caller's own course, and 404 when the feature is off there.
 """
 
 import uuid
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import JSONResponse
 
 from app.assessment.access import (
@@ -26,6 +27,7 @@ from app.core.config import Settings, get_settings
 from app.core.paths import API_PREFIX
 from app.moodle.dependencies import get_contents_provider
 from app.moodle.protocols import CourseContentsProvider
+from app.passback.immediate import PortOpener, deliver_now, open_port
 from app.repositories.sqlalchemy.assessment_repository import (
     SqlAlchemyAssessmentRepository,
 )
@@ -86,6 +88,28 @@ def get_service(
 
 
 ServiceDep = Annotated[AssessmentService, Depends(get_service)]
+
+
+def get_port_opener() -> PortOpener:
+    """How a submission reaches Moodle. Tests override it."""
+    return open_port
+
+
+def get_delivery(
+    request: Request,
+    clock: ClockDep,
+    app_settings: Annotated[Settings, Depends(get_settings)],
+    opener: Annotated[PortOpener, Depends(get_port_opener)],
+) -> Callable[[uuid.UUID], Awaitable[None]]:
+    async def deliver(attempt_id: uuid.UUID) -> None:
+        await deliver_now(
+            request.app.state.db_engine, app_settings, attempt_id, clock(), opener
+        )
+
+    return deliver
+
+
+DeliveryDep = Annotated[Callable[[uuid.UUID], Awaitable[None]], Depends(get_delivery)]
 
 
 def get_closing_service(
@@ -229,8 +253,15 @@ async def save_answers(
 
 
 @router.post("/attempts/{attempt_id}/submit", response_model=Result)
-async def submit_attempt(attempt_id: uuid.UUID, service: ServiceDep) -> Any:
-    return await service.submit(attempt_id)
+async def submit_attempt(
+    attempt_id: uuid.UUID, service: ServiceDep, deliver: DeliveryDep
+) -> Any:
+    result = await service.submit(attempt_id)
+    if result["sync"]["state"] != "pending":
+        return result
+    # Moodle is told before the student is answered, so `sync` can already say so.
+    await deliver(attempt_id)
+    return await service.result(attempt_id)
 
 
 @router.get("/attempts/{attempt_id}/result", response_model=Result)

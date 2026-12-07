@@ -119,6 +119,9 @@ class Settings(BaseSettings):
     # `python -m app.scripts.mirror`); a tenant without one is skipped.
     passback_sender: Literal["none", "fake", "http"] = "none"
     passback_http_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    # How long a submission waits for Moodle when it sends its result at once
+    # (see `app.passback.immediate`). 0: leave every result to `sync-run`.
+    passback_inline_timeout_seconds: float = Field(default=5.0, ge=0, le=30)
     passback_issuer: str = "rumbos-backend"
     passback_key_id: str = "passback-1"
     # EC P-256 private key in PEM; the public half goes to Moodle.
