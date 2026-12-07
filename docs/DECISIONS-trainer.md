@@ -1099,3 +1099,16 @@ completion (D72), that `core_enrol_get_enrolled_users` returns the roles used to
 tell students from teachers, that a SCORM's completion appears in
 `core_completion_get_activities_completion_status` within seconds of closing, and
 the real latency of that call.
+
+## D76. Sending is enabled per course, in the database **(ASK: before it is turned on)**
+
+- **A table and a setting, not a longer `PASSBACK_ONLY_COURSES`.** The variable
+  needs a restart for every change and names course ids without their tenant. The
+  setting is off by default, so deploying changes nothing, and the old variable
+  stays as the quick way back.
+- **No row means held.** Enabling takes an explicit `--from now|all`, so old
+  results of real students are never released as a side effect.
+- **No retry limit.** A transient failure still retries forever: a cap would turn
+  an outage into lost results. `passback check` alerts on age instead.
+- **A 2xx or 4xx without the plugin's body is transient.** A wrong endpoint then
+  retries until `check` reports it, in place of parking every result.

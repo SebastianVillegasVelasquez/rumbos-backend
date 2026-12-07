@@ -10,7 +10,12 @@ from app.models.auth import AccessToken, AuthORM, UsedJti
 from app.models.base import BaseORM
 from app.models.bubble import Bubble
 from app.models.course_map import CourseMap
-from app.models.passback import CompletionAudit, MirrorDefinition, PassbackOutbox
+from app.models.passback import (
+    CompletionAudit,
+    MirrorDefinition,
+    PassbackCourse,
+    PassbackOutbox,
+)
 from app.models.practice import (
     PracticeAnswer,
     PracticeReport,
@@ -37,6 +42,7 @@ __all__ = [
     "CourseMapSkinRule",
     "CourseMapView3dBinding",
     "MirrorDefinition",
+    "PassbackCourse",
     "PassbackOutbox",
     "PracticeAnswer",
     "PracticeReport",
