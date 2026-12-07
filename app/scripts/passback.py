@@ -35,12 +35,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
-from app.models import MirrorDefinition, PassbackOutbox, Tenant
+from app.models import MirrorDefinition, PassbackOutbox
 from app.passback.http import HttpMirrorPort
 from app.passback.port import FakeMoodleResultPort, MoodleResultPort
 from app.passback.worker import (
     breakdown,
     held_definitions,
+    mirror_endpoints,
     sync_reconcile,
     sync_run,
 )
@@ -51,16 +52,6 @@ def port_for(settings: Settings) -> MoodleResultPort | None:
     if settings.passback_sender == "fake":
         return FakeMoodleResultPort()
     return None
-
-
-async def mirror_endpoints(session: AsyncSession) -> dict[uuid.UUID, str]:
-    """The tenants that have a mirror endpoint, and where it is."""
-    rows = await session.execute(
-        select(Tenant.id, Tenant.mirror_endpoint).where(
-            Tenant.mirror_endpoint.is_not(None)
-        )
-    )
-    return {tenant_id: url for tenant_id, url in rows if url}
 
 
 def filter_line(courses: Sequence[int] | None) -> str:
