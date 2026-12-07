@@ -12,6 +12,8 @@ does next:
     408, 425, 429, 5xx, no answer   transient: retry later with backoff
     any other 4xx, 3xx       permanent: parked for an operator
 
+The plugin names why it refused in `reason`; it is kept in the row's `last_error`.
+
 Redirects are not followed (a statement is never replayed to another host). The
 receiver has no listing of what it holds, so reconciliation is off for it.
 """
@@ -72,7 +74,7 @@ def classify(response: httpx.Response) -> SendResult:
     if 200 <= code < 300:
         duplicate = body.get("status") == "duplicate"
         return SendResult(Outcome.DUPLICATE if duplicate else Outcome.ACCEPTED)
-    reason = str(body.get("error") or body.get("code") or "")
+    reason = str(body.get("error") or body.get("code") or body.get("reason") or "")
     if code in (409, 422) and reason == "unknown_definition":
         return SendResult(Outcome.UNKNOWN_DEFINITION, reason)
     detail = f"http {code}" + (f" {reason[:100]}" if reason else "")
