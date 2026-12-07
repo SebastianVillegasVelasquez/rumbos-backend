@@ -417,6 +417,24 @@ def test_the_answer_of_the_plugin_decides_what_the_outbox_does(
     assert classify(response).outcome is outcome
 
 
+@pytest.mark.parametrize(
+    ("status", "reason", "outcome"),
+    [
+        (422, "role_not_allowed", Outcome.PERMANENT),
+        (503, "course_not_configured", Outcome.TRANSIENT),
+        (409, "unknown_definition", Outcome.UNKNOWN_DEFINITION),
+    ],
+)
+def test_the_reason_the_plugin_gives_is_kept(
+    status: int, reason: str, outcome: Outcome
+) -> None:
+    # The plugin's refusal is {"applied": false, "reason": ...}: it becomes the
+    # row's `last_error`, which is all an operator sees on this side.
+    result = classify(reply(status, {"applied": False, "reason": reason}))
+    assert result.outcome is outcome
+    assert reason in result.detail
+
+
 async def test_the_sender_posts_the_jws_and_treats_a_network_error_as_transient() -> (
     None
 ):
