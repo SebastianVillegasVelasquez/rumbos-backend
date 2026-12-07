@@ -400,12 +400,25 @@ def reply(status: int, body: Any = None) -> httpx.Response:
     [
         (reply(200, {"status": "accepted"}), Outcome.ACCEPTED),
         (reply(200, {"status": "duplicate"}), Outcome.DUPLICATE),
-        (reply(201), Outcome.ACCEPTED),
+        (reply(200, {"applied": True, "reason": "completed"}), Outcome.ACCEPTED),
+        (reply(200, {"applied": True, "reason": "recorded"}), Outcome.ACCEPTED),
+        (
+            reply(200, {"applied": False, "reason": "already_applied"}),
+            Outcome.DUPLICATE,
+        ),
+        # Not the plugin: nothing was applied, so the result must stay queued.
+        (reply(200), Outcome.TRANSIENT),
+        (httpx.Response(200, text="<html>maintenance</html>"), Outcome.TRANSIENT),
         (reply(409, {"error": "unknown_definition"}), Outcome.UNKNOWN_DEFINITION),
         (reply(422, {"error": "unknown_definition"}), Outcome.UNKNOWN_DEFINITION),
         (reply(409, {"error": "other"}), Outcome.PERMANENT),
         (reply(400, {"error": "bad_signature"}), Outcome.PERMANENT),
-        (reply(401), Outcome.PERMANENT),
+        (reply(401, {"applied": False, "reason": "unknown_key"}), Outcome.PERMANENT),
+        (reply(401, {"applied": False, "reason": "not_yet_valid"}), Outcome.TRANSIENT),
+        (reply(422, {"applied": False, "reason": "unknown_course"}), Outcome.PERMANENT),
+        (reply(401), Outcome.TRANSIENT),
+        (httpx.Response(404, text="<html>not found</html>"), Outcome.TRANSIENT),
+        (reply(500, {"applied": False, "reason": "internal_error"}), Outcome.TRANSIENT),
         (reply(302), Outcome.PERMANENT),
         (reply(429), Outcome.TRANSIENT),
         (reply(503), Outcome.TRANSIENT),
@@ -445,6 +458,8 @@ async def test_the_sender_posts_the_jws_and_treats_a_network_error_as_transient(
         calls.append(request)
         if request.url.path.endswith("/down"):
             raise httpx.ConnectError("refused")
+        if request.url.path.endswith("/slow"):
+            raise httpx.ReadTimeout("slow")
         return httpx.Response(200, json={"status": "accepted"})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
@@ -460,6 +475,12 @@ async def test_the_sender_posts_the_jws_and_treats_a_network_error_as_transient(
         assert none.outcome is Outcome.TRANSIENT
         down = HttpMirrorPort(client, {tenant: "https://m.test/down"})
         assert (await down.send(tenant, 7, "x")).outcome is Outcome.TRANSIENT
+        slow = HttpMirrorPort(client, {tenant: "https://m.test/slow"})
+        timed_out = await slow.send(tenant, 7, "x")
+        assert (timed_out.outcome, timed_out.detail) == (
+            Outcome.TRANSIENT,
+            "ReadTimeout",
+        )
 
 
 async def test_reconcile_leaves_a_sender_that_cannot_list_alone(
