@@ -18,6 +18,9 @@ definition back in the queue and is retried: it is never dropped.
 Mirror data leaves only while the tenant's `mirror_export` is on. With it off,
 its pending definitions and schema 2 attempts (queued while it was on) are held
 as they are; its plain results are sent as usual.
+
+Which courses' results may go: `courses` (`PASSBACK_ONLY_COURSES`) and, with
+`allowlist` (`PASSBACK_COURSE_ALLOWLIST`), the rows of `passback_courses`.
 """
 
 import uuid
@@ -25,11 +28,17 @@ from collections.abc import Callable, Collection
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, not_, or_, select, true
+from sqlalchemy import ColumnElement, exists, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.models import CompletionAudit, MirrorDefinition, PassbackOutbox, Tenant
+from app.models import (
+    CompletionAudit,
+    MirrorDefinition,
+    PassbackCourse,
+    PassbackOutbox,
+    Tenant,
+)
 from app.passback.port import MoodleResultPort, Outcome
 from app.passback.statement import sign
 
@@ -79,10 +88,22 @@ def _may_leave() -> ColumnElement[bool]:
     )
 
 
+def _course_enabled() -> ColumnElement[bool]:
+    return exists().where(
+        PassbackCourse.tenant_id == PassbackOutbox.tenant_id,
+        PassbackCourse.moodle_course_id == PassbackOutbox.moodle_course_id,
+        or_(
+            PassbackCourse.send_from.is_(None),
+            PassbackOutbox.created_at >= PassbackCourse.send_from,
+        ),
+    )
+
+
 def _conditions(
     now: datetime,
     tenants: Collection[uuid.UUID] | None,
     courses: Collection[int] | None,
+    allowlist: bool,
 ) -> list[tuple[str, ColumnElement[bool]]]:
     """What a pending result must meet to be taken, each under the name of the
     reason it is left out. The run and its breakdown both read this list."""
@@ -91,6 +112,8 @@ def _conditions(
             "excluded by course",
             true() if courses is None else PassbackOutbox.moodle_course_id.in_(courses),
         ),
+        # Listed only when it applies: the breakdown reads the same without it.
+        *([("course not enabled", _course_enabled())] if allowlist else []),
         (
             "tenant without endpoint",
             true() if tenants is None else PassbackOutbox.tenant_id.in_(tenants),
@@ -107,6 +130,7 @@ async def breakdown(
     courses: Collection[int] | None = None,
     limit: int = 100,
     taken: int | None = None,
+    allowlist: bool = False,
 ) -> str:
     """One line that accounts for every pending result: each is counted under the
     first reason that leaves it out. Counts only; it changes nothing. `taken` is
@@ -120,7 +144,7 @@ async def breakdown(
 
     pending = await count(*passed)
     parts = []
-    for reason, condition in _conditions(now, tenants, courses):
+    for reason, condition in _conditions(now, tenants, courses, allowlist):
         parts.append(f"{reason} {await count(*passed, not_(condition))}")
         passed.append(condition)
     eligible = await count(*passed)
@@ -257,16 +281,17 @@ async def send_one(
     attempt_id: uuid.UUID,
     tenants: Collection[uuid.UUID] | None = None,
     courses: Collection[int] | None = None,
+    allowlist: bool = False,
 ) -> None:
     """Sends the result of one attempt now, under the same conditions as a run
-    (`tenants`, `courses`, due, mirror export). A row another worker holds, or
+    (`tenants`, `courses`, `allowlist`, due, mirror export). A row another worker holds, or
     one that does not meet them, is left to the next run."""
     row = await session.scalar(
         select(PassbackOutbox)
         .where(
             PassbackOutbox.attempt_id == attempt_id,
             PassbackOutbox.status == "pending",
-            *(condition for _, condition in _conditions(now, tenants, courses)),
+            *(c for _, c in _conditions(now, tenants, courses, allowlist)),
         )
         .with_for_update(skip_locked=True)
     )
@@ -286,6 +311,7 @@ async def sync_run(
     limit: int = 100,
     tenants: Collection[uuid.UUID] | None = None,
     courses: Collection[int] | None = None,
+    allowlist: bool = False,
 ) -> dict[str, int]:
     """Sends what is due. `tenants` narrows the run to those tenants (the real
     sender passes the ones that have an endpoint); None is every tenant.
@@ -300,7 +326,7 @@ async def sync_run(
         select(PassbackOutbox)
         .where(
             PassbackOutbox.status == "pending",
-            *(condition for _, condition in _conditions(now, tenants, courses)),
+            *(c for _, c in _conditions(now, tenants, courses, allowlist)),
         )
         .order_by(PassbackOutbox.next_try_at)
         .limit(limit)
@@ -308,7 +334,11 @@ async def sync_run(
     )
     rows = (await session.scalars(query)).all()
     # Before any row changes, so the line describes what the run found.
-    out(await breakdown(session, now, tenants, courses, limit, taken=len(rows)))
+    out(
+        await breakdown(
+            session, now, tenants, courses, limit, len(rows), allowlist=allowlist
+        )
+    )
     waiting = 0
     for row in rows:
         if not await _send_row(session, port, row, key_pem, key_id, now, counts):
@@ -328,11 +358,12 @@ async def sync_reconcile(
     now: datetime,
     out: Callable[[str], None] = print,
     courses: Collection[int] | None = None,
+    allowlist: bool = False,
 ) -> int:
     """Puts back in the queue every statement Moodle says it does not have
     (reported as sent, or refused, but not recorded there). A receiver that
     cannot list what it holds (`supports_reconcile` false) is left alone.
-    `courses` narrows it to those Moodle courses, as in `sync_run`."""
+    `courses` and `allowlist` narrow it, as in `sync_run`."""
     if not port.supports_reconcile:
         out("This sender cannot list what the receiver holds: nothing requeued")
         return 0
@@ -344,6 +375,8 @@ async def sync_reconcile(
     )
     if courses is not None:
         query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
+    if allowlist:
+        query = query.where(_course_enabled())
     rows = (await session.scalars(query)).all()
     known: dict[tuple[Any, int], set[str]] = {}
     requeued = 0

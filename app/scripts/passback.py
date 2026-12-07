@@ -16,6 +16,17 @@ for every pending result by the reason that leaves it out (counts only).
 `sync-reconcile` to the results of those Moodle courses; `sync-run` and
 `status` say which filter is active.
 
+With `PASSBACK_COURSE_ALLOWLIST` on, results leave only for the courses enabled
+here. Changes apply to the next send, with no restart:
+
+    python -m app.scripts.passback courses list
+    python -m app.scripts.passback courses enable --tenant <id|issuer> \\
+        --course <id> --from now|all [--apply]
+    python -m app.scripts.passback courses disable --tenant <id|issuer> --course <id>
+
+`--from now` leaves what is already pending where it is; `--from all` releases
+it. `enable` only says what it would do unless `--apply` is given.
+
 The sender is `PASSBACK_SENDER`: `none` (default) leaves everything pending
 until the real HTTP sender exists (it waits for the plugin audit's decision on
 the receiving endpoint); `fake` is for development.
@@ -35,7 +46,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
-from app.models import MirrorDefinition, PassbackOutbox
+from app.models import MirrorDefinition, PassbackCourse, PassbackOutbox, Tenant
 from app.passback.http import HttpMirrorPort
 from app.passback.port import FakeMoodleResultPort, MoodleResultPort
 from app.passback.worker import (
@@ -45,6 +56,7 @@ from app.passback.worker import (
     sync_reconcile,
     sync_run,
 )
+from app.scripts.mirror import MirrorCommandError, find_tenant
 from app.tenancy.scope import SYSTEM, bind_scope
 
 
@@ -71,8 +83,11 @@ async def status(
     out: Callable[[str], None] = print,
     courses: Sequence[int] | None = None,
     sender: str = "http",
+    allowlist: bool = False,
 ) -> Counter[str]:
     out(filter_line(courses))
+    if allowlist:
+        await list_courses(session, out)
     counts: Counter[str] = Counter(
         (await session.scalars(select(PassbackOutbox.status))).all()
     )
@@ -99,25 +114,163 @@ async def status(
     endpoints = await mirror_endpoints(session)
     out(destinations_line(endpoints, needed))
     tenants = set(endpoints) if needed else None
-    out(await breakdown(session, datetime.now(UTC), tenants, courses))
+    out(
+        await breakdown(
+            session, datetime.now(UTC), tenants, courses, allowlist=allowlist
+        )
+    )
     held = await held_definitions(session)
     if held:
         out(f"definitions held, mirror export off: {held}")
     return counts
 
 
-async def _main(argv: Sequence[str] | None) -> int:
+async def list_courses(
+    session: AsyncSession, out: Callable[[str], None] = print
+) -> None:
+    rows = (
+        await session.execute(
+            select(PassbackCourse, Tenant.name)
+            .join(Tenant, Tenant.id == PassbackCourse.tenant_id)
+            .order_by(Tenant.name, PassbackCourse.moodle_course_id)
+        )
+    ).all()
+    out(f"enabled courses: {len(rows)}")
+    for course, tenant in rows:
+        since = course.send_from.isoformat() if course.send_from else "all"
+        out(f"  {tenant}: course {course.moodle_course_id}, results from {since}")
+
+
+async def _course_row(
+    session: AsyncSession, tenant_id: uuid.UUID, course_id: int
+) -> PassbackCourse | None:
+    return await session.scalar(
+        select(PassbackCourse).where(
+            PassbackCourse.tenant_id == tenant_id,
+            PassbackCourse.moodle_course_id == course_id,
+        )
+    )
+
+
+async def enable_course(
+    session: AsyncSession,
+    ref: str,
+    course_id: int,
+    *,
+    send_all: bool,
+    apply: bool,
+    now: datetime,
+    out: Callable[[str], None] = print,
+) -> None:
+    tenant = await find_tenant(session, ref)
+    # Read now: a commit expires the row.
+    name = tenant.name
+    pending = await session.scalar(
+        select(func.count())
+        .select_from(PassbackOutbox)
+        .where(
+            PassbackOutbox.tenant_id == tenant.id,
+            PassbackOutbox.moodle_course_id == course_id,
+            PassbackOutbox.status == "pending",
+        )
+    )
+    send_from = None if send_all else now
+    row = await _course_row(session, tenant.id, course_id)
+    out(
+        f"{name}: course {course_id} has {pending} pending result(s); "
+        f"they {'WILL be sent' if send_all else 'stay held'}"
+    )
+    if not apply:
+        out("Dry run: nothing changed. Add --apply to do it.")
+        return
+    if row is None:
+        session.add(
+            PassbackCourse(
+                tenant_id=tenant.id, moodle_course_id=course_id, send_from=send_from
+            )
+        )
+    else:
+        row.send_from = send_from
+    await session.commit()
+    out(f"{name}: course {course_id} enabled")
+
+
+async def disable_course(
+    session: AsyncSession,
+    ref: str,
+    course_id: int,
+    out: Callable[[str], None] = print,
+) -> None:
+    tenant = await find_tenant(session, ref)
+    # Read now: a commit expires the row.
+    name = tenant.name
+    row = await _course_row(session, tenant.id, course_id)
+    if row is None:
+        out(f"{name}: course {course_id} was not enabled")
+        return
+    await session.delete(row)
+    await session.commit()
+    out(f"{name}: course {course_id} disabled; its results stay pending")
+
+
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m app.scripts.passback")
-    p.add_argument("command", choices=["sync-run", "sync-reconcile", "status"])
-    args = p.parse_args(argv)
+    sub = p.add_subparsers(dest="command", required=True)
+    for name in ("sync-run", "sync-reconcile", "status"):
+        sub.add_parser(name)
+    courses = sub.add_parser("courses").add_subparsers(dest="action", required=True)
+    courses.add_parser("list")
+    for name in ("enable", "disable"):
+        command = courses.add_parser(name)
+        command.add_argument("--tenant", required=True)
+        command.add_argument("--course", type=int, required=True)
+        if name == "enable":
+            command.add_argument(
+                "--from", dest="since", choices=["now", "all"], required=True
+            )
+            command.add_argument("--apply", action="store_true")
+    return p
+
+
+async def _courses(session: AsyncSession, args: argparse.Namespace) -> int:
+    try:
+        if args.action == "list":
+            await list_courses(session)
+        elif args.action == "disable":
+            await disable_course(session, args.tenant, args.course)
+        else:
+            await enable_course(
+                session,
+                args.tenant,
+                args.course,
+                send_all=args.since == "all",
+                apply=args.apply,
+                now=datetime.now(UTC),
+            )
+    except MirrorCommandError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+async def _main(argv: Sequence[str] | None) -> int:
+    args = build_parser().parse_args(argv)
     settings = get_settings()
     courses = settings.passback_only_courses
+    allowlist = settings.passback_course_allowlist
     engine = create_engine(settings.build_database_url)
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
             bind_scope(session, SYSTEM)
+            if args.command == "courses":
+                return await _courses(session, args)
             if args.command == "status":
-                await status(session, courses=courses, sender=settings.passback_sender)
+                await status(
+                    session,
+                    courses=courses,
+                    sender=settings.passback_sender,
+                    allowlist=allowlist,
+                )
                 return 0
             if args.command == "sync-run":
                 print(filter_line(courses))
@@ -156,9 +309,12 @@ async def _main(argv: Sequence[str] | None) -> int:
                         now,
                         tenants=tenants,
                         courses=courses,
+                        allowlist=allowlist,
                     )
                 else:
-                    await sync_reconcile(session, port, now, courses=courses)
+                    await sync_reconcile(
+                        session, port, now, courses=courses, allowlist=allowlist
+                    )
             finally:
                 if client is not None:
                     await client.aclose()

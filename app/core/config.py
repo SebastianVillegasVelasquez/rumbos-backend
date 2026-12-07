@@ -133,6 +133,11 @@ class Settings(BaseSettings):
     # become eligible again when the filter is removed. Exam definitions belong
     # to no course and are always sent.
     passback_only_courses: Annotated[tuple[int, ...] | None, NoDecode] = None
+    # On: a result is sent only if its (tenant, course) was enabled with
+    # `python -m app.scripts.passback courses`, read from the database at every
+    # send, so a course is turned on or off without a restart. With
+    # `passback_only_courses` also set, a result must pass both.
+    passback_course_allowlist: bool = False
     # Whether the final exam waits for the student to finish the SCORM content
     # shown on the map. `off` is the behaviour before the gate existed (nothing
     # is checked, the exam stays in the trainer list, and every start logs a
