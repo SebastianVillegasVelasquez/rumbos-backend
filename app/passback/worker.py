@@ -1,5 +1,7 @@
 """Sends the outbox to Moodle and reconciles it. Run from cron (`sync-run`
 every minute or so, `sync-reconcile` daily) through `app.scripts.passback`.
+A submitted exam also sends its own result at once (`app.passback.immediate`);
+the cron then only picks up what that did not deliver.
 
 A transient answer retries later with exponential backoff (1 min doubling to
 6 h, forever: an outage must not lose a result); a permanent refusal parks the
@@ -53,6 +55,16 @@ def _audit(
         detail=detail,
         at=at,
     )
+
+
+async def mirror_endpoints(session: AsyncSession) -> dict[uuid.UUID, str]:
+    """The tenants that have a mirror endpoint, and where it is."""
+    rows = await session.execute(
+        select(Tenant.id, Tenant.mirror_endpoint).where(
+            Tenant.mirror_endpoint.is_not(None)
+        )
+    )
+    return {tenant_id: url for tenant_id, url in rows if url}
 
 
 def _exporting(tenant_id: InstrumentedAttribute[uuid.UUID]) -> ColumnElement[bool]:
@@ -192,6 +204,78 @@ async def _definition_for(
     )
 
 
+async def _send_row(
+    session: AsyncSession,
+    port: MoodleResultPort,
+    row: PassbackOutbox,
+    key_pem: str,
+    key_id: str,
+    now: datetime,
+    counts: dict[str, int],
+) -> bool:
+    """Sends one locked row and records the answer. False, with nothing
+    changed, when its definition has to go first."""
+    definition = await _definition_for(session, row)
+    if row.statement.get("schema") == 2 and (
+        definition is None or definition.status != "sent"
+    ):
+        return False
+    token = sign(row.statement, key_pem, key_id)
+    result = await port.send(row.tenant_id, row.moodle_course_id, token)
+    row.attempts += 1
+    if result.outcome in (Outcome.ACCEPTED, Outcome.DUPLICATE):
+        row.status, row.sent_at, row.last_error = "sent", now, None
+        session.add(_audit(row, "sent", now, outcome=result.outcome.value))
+        counts["sent"] += 1
+    elif result.outcome is Outcome.UNKNOWN_DEFINITION:
+        if definition is not None:
+            # Send the definition again before the attempt is retried.
+            definition.status, definition.next_try_at = "pending", now
+            session.add(_audit(definition, "definition_requeued", now))
+        row.next_try_at = now + backoff(row.attempts)
+        row.last_error = result.detail[:500]
+        session.add(_audit(row, "unknown_definition", now))
+        counts["retry"] += 1
+    elif result.outcome is Outcome.TRANSIENT:
+        row.next_try_at = now + backoff(row.attempts)
+        row.last_error = result.detail[:500]
+        session.add(_audit(row, "retry", now, error=result.detail[:200]))
+        counts["retry"] += 1
+    else:
+        row.status, row.last_error = "failed_permanent", result.detail[:500]
+        session.add(_audit(row, "failed_permanent", now, error=result.detail[:200]))
+        counts["failed"] += 1
+    return True
+
+
+async def send_one(
+    session: AsyncSession,
+    port: MoodleResultPort,
+    key_pem: str,
+    key_id: str,
+    now: datetime,
+    attempt_id: uuid.UUID,
+    tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
+) -> None:
+    """Sends the result of one attempt now, under the same conditions as a run
+    (`tenants`, `courses`, due, mirror export). A row another worker holds, or
+    one that does not meet them, is left to the next run."""
+    row = await session.scalar(
+        select(PassbackOutbox)
+        .where(
+            PassbackOutbox.attempt_id == attempt_id,
+            PassbackOutbox.status == "pending",
+            *(condition for _, condition in _conditions(now, tenants, courses)),
+        )
+        .with_for_update(skip_locked=True)
+    )
+    if row is not None:
+        counts = {"sent": 0, "retry": 0, "failed": 0}
+        await _send_row(session, port, row, key_pem, key_id, now, counts)
+    await session.commit()
+
+
 async def sync_run(
     session: AsyncSession,
     port: MoodleResultPort,
@@ -227,37 +311,8 @@ async def sync_run(
     out(await breakdown(session, now, tenants, courses, limit, taken=len(rows)))
     waiting = 0
     for row in rows:
-        definition = await _definition_for(session, row)
-        if row.statement.get("schema") == 2 and (
-            definition is None or definition.status != "sent"
-        ):
+        if not await _send_row(session, port, row, key_pem, key_id, now, counts):
             waiting += 1  # its definition goes first; not a try
-            continue
-        token = sign(row.statement, key_pem, key_id)
-        result = await port.send(row.tenant_id, row.moodle_course_id, token)
-        row.attempts += 1
-        if result.outcome in (Outcome.ACCEPTED, Outcome.DUPLICATE):
-            row.status, row.sent_at, row.last_error = "sent", now, None
-            session.add(_audit(row, "sent", now, outcome=result.outcome.value))
-            counts["sent"] += 1
-        elif result.outcome is Outcome.UNKNOWN_DEFINITION:
-            if definition is not None:
-                # Send the definition again before the attempt is retried.
-                definition.status, definition.next_try_at = "pending", now
-                session.add(_audit(definition, "definition_requeued", now))
-            row.next_try_at = now + backoff(row.attempts)
-            row.last_error = result.detail[:500]
-            session.add(_audit(row, "unknown_definition", now))
-            counts["retry"] += 1
-        elif result.outcome is Outcome.TRANSIENT:
-            row.next_try_at = now + backoff(row.attempts)
-            row.last_error = result.detail[:500]
-            session.add(_audit(row, "retry", now, error=result.detail[:200]))
-            counts["retry"] += 1
-        else:
-            row.status, row.last_error = "failed_permanent", result.detail[:500]
-            session.add(_audit(row, "failed_permanent", now, error=result.detail[:200]))
-            counts["failed"] += 1
     await session.commit()
     extra = f", waiting for a definition {waiting}" if waiting else ""
     out(
