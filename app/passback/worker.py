@@ -393,3 +393,60 @@ async def sync_reconcile(
     await session.commit()
     out(f"Requeued {requeued} statement(s) Moodle does not have")
     return requeued
+
+
+async def requeue(
+    session: AsyncSession,
+    now: datetime,
+    tenant_id: uuid.UUID,
+    course_id: int,
+    *,
+    failed: bool = False,
+    apply: bool = False,
+) -> int:
+    """Makes a course's pending results due now, with the backoff started over;
+    `failed` also takes back the ones refused for good. For after the cause was
+    fixed. It sends nothing: the next run does, under its usual conditions.
+    Returns how many rows it did (or, without `apply`, would) change."""
+    states = ("pending", "failed_permanent") if failed else ("pending",)
+    query = select(PassbackOutbox).where(
+        PassbackOutbox.tenant_id == tenant_id,
+        PassbackOutbox.moodle_course_id == course_id,
+        PassbackOutbox.status.in_(states),
+    )
+    rows = (await session.scalars(query.with_for_update(skip_locked=True))).all()
+    if apply:
+        for row in rows:
+            session.add(_audit(row, "requeued", now, was=row.status))
+            row.status, row.attempts, row.next_try_at = "pending", 0, now
+        await session.commit()
+    return len(rows)
+
+
+async def stuck(
+    session: AsyncSession,
+    older_than: datetime,
+    tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
+    allowlist: bool = False,
+) -> tuple[int, int]:
+    """What an operator must hear about: results that may be sent and are still
+    pending though queued before `older_than`, and results refused for good.
+    One held on purpose (course, endpoint, export) is not stuck; one waiting for
+    its next try is."""
+    held_on_purpose = [
+        condition
+        for reason, condition in _conditions(older_than, tenants, courses, allowlist)
+        if reason != "not due yet"
+    ]
+
+    async def count(*where: ColumnElement[bool]) -> int:
+        query = select(func.count()).select_from(PassbackOutbox).where(*where)
+        return await session.scalar(query) or 0
+
+    late = await count(
+        PassbackOutbox.status == "pending",
+        PassbackOutbox.created_at < older_than,
+        *held_on_purpose,
+    )
+    return late, await count(PassbackOutbox.status == "failed_permanent")

@@ -27,6 +27,17 @@ here. Changes apply to the next send, with no restart:
 `--from now` leaves what is already pending where it is; `--from all` releases
 it. `enable` only says what it would do unless `--apply` is given.
 
+    python -m app.scripts.passback run [--interval 15]
+    python -m app.scripts.passback check [--max-pending-minutes 5]
+    python -m app.scripts.passback requeue --tenant <id|issuer> --course <id> \\
+        [--failed] [--apply]
+
+`run` is `sync-run` in a loop, for a supervised process; it stops cleanly on
+SIGTERM and a failed pass does not end it. `check` exits 1 when a result that may
+be sent has waited too long, or one was refused for good: hook it to the alerting
+of the host. `requeue` makes a course's pending results due now (with `--failed`
+also the refused ones), once the cause is fixed.
+
 The sender is `PASSBACK_SENDER`: `none` (default) leaves everything pending
 until the real HTTP sender exists (it waits for the plugin audit's decision on
 the receiving endpoint); `fake` is for development.
@@ -34,15 +45,17 @@ the receiving endpoint); `fake` is for development.
 
 import argparse
 import asyncio
+import logging
+import signal
 import sys
 import uuid
 from collections import Counter
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
@@ -53,11 +66,15 @@ from app.passback.worker import (
     breakdown,
     held_definitions,
     mirror_endpoints,
+    requeue,
+    stuck,
     sync_reconcile,
     sync_run,
 )
 from app.scripts.mirror import MirrorCommandError, find_tenant
 from app.tenancy.scope import SYSTEM, bind_scope
+
+log = logging.getLogger("rumbos.passback")
 
 
 def port_for(settings: Settings) -> MoodleResultPort | None:
@@ -213,11 +230,109 @@ async def disable_course(
     out(f"{name}: course {course_id} disabled; its results stay pending")
 
 
+async def send_pass(
+    engine: AsyncEngine, settings: Settings, out: Callable[[str], None] = print
+) -> bool:
+    """One `sync-run`. False when the sender or the key is not configured."""
+    key = settings.passback_signing_key_pem
+    async with AsyncSession(engine, expire_on_commit=False) as session:
+        bind_scope(session, SYSTEM)
+        tenants: set[uuid.UUID] | None = None
+        client: httpx.AsyncClient | None = None
+        port: MoodleResultPort | None
+        if settings.passback_sender == "http":
+            endpoints = await mirror_endpoints(session)
+            client = httpx.AsyncClient(timeout=settings.passback_http_timeout_seconds)
+            port, tenants = HttpMirrorPort(client, endpoints), set(endpoints)
+        else:
+            port = port_for(settings)
+        if port is None or key is None:
+            return False
+        try:
+            await sync_run(
+                session,
+                port,
+                key.get_secret_value(),
+                settings.passback_key_id,
+                datetime.now(UTC),
+                out,
+                tenants=tenants,
+                courses=settings.passback_only_courses,
+                allowlist=settings.passback_course_allowlist,
+            )
+        finally:
+            if client is not None:
+                await client.aclose()
+    return True
+
+
+async def run_loop(
+    engine: AsyncEngine,
+    settings: Settings,
+    interval: float,
+    stop: asyncio.Event,
+    out: Callable[[str], None] = print,
+) -> None:
+    """Passes every `interval` seconds until `stop`. A pass that fails (database
+    restarting) is logged and tried again. Only passes that did something are
+    reported, so an idle loop writes nothing."""
+    while not stop.is_set():
+        lines: list[str] = []
+        try:
+            if not await send_pass(engine, settings, lines.append):
+                log.warning("passback sender or signing key not configured")
+            elif lines and not lines[-1].startswith("Sent 0, to retry 0, failed 0"):
+                for line in lines:
+                    out(line)
+        except Exception:
+            log.exception("passback_pass_failed")
+        try:
+            await asyncio.wait_for(stop.wait(), interval)
+        except TimeoutError:
+            pass
+
+
+async def check(
+    session: AsyncSession,
+    settings: Settings,
+    max_minutes: float,
+    now: datetime,
+    out: Callable[[str], None] = print,
+) -> int:
+    tenants = (
+        set(await mirror_endpoints(session))
+        if settings.passback_sender != "fake"
+        else None
+    )
+    late, failed = await stuck(
+        session,
+        now - timedelta(minutes=max_minutes),
+        tenants,
+        settings.passback_only_courses,
+        settings.passback_course_allowlist,
+    )
+    bad = bool(late or failed)
+    out(
+        f"{'ALERT' if bad else 'OK'}: pending over {max_minutes:g} min {late}, "
+        f"failed_permanent {failed}"
+    )
+    return int(bad)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m app.scripts.passback")
     sub = p.add_subparsers(dest="command", required=True)
     for name in ("sync-run", "sync-reconcile", "status"):
         sub.add_parser(name)
+    sub.add_parser("run").add_argument("--interval", type=float, default=15.0)
+    sub.add_parser("check").add_argument(
+        "--max-pending-minutes", type=float, default=5.0
+    )
+    again = sub.add_parser("requeue")
+    again.add_argument("--tenant", required=True)
+    again.add_argument("--course", type=int, required=True)
+    again.add_argument("--failed", action="store_true")
+    again.add_argument("--apply", action="store_true")
     courses = sub.add_parser("courses").add_subparsers(dest="action", required=True)
     courses.add_parser("list")
     for name in ("enable", "disable"):
@@ -264,6 +379,36 @@ async def _main(argv: Sequence[str] | None) -> int:
             bind_scope(session, SYSTEM)
             if args.command == "courses":
                 return await _courses(session, args)
+            if args.command == "check":
+                return await check(
+                    session, settings, args.max_pending_minutes, datetime.now(UTC)
+                )
+            if args.command == "requeue":
+                try:
+                    tenant = await find_tenant(session, args.tenant)
+                except MirrorCommandError as exc:
+                    print(f"Error: {exc}", file=sys.stderr)
+                    return 1
+                count = await requeue(
+                    session,
+                    datetime.now(UTC),
+                    tenant.id,
+                    args.course,
+                    failed=args.failed,
+                    apply=args.apply,
+                )
+                verb = "Requeued" if args.apply else "Dry run: would requeue"
+                print(f"{verb} {count} result(s)")
+                return 0
+            if args.command == "run":
+                stop = asyncio.Event()
+                loop = asyncio.get_running_loop()
+                # Not available on Windows; the supervisor there just kills it.
+                if sys.platform != "win32":
+                    for number in (signal.SIGTERM, signal.SIGINT):
+                        loop.add_signal_handler(number, stop.set)
+                await run_loop(engine, settings, args.interval, stop)
+                return 0
             if args.command == "status":
                 await status(
                     session,
