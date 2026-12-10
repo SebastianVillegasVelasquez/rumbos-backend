@@ -92,6 +92,7 @@ async def test_the_list_contract_and_live_counts(client: httpx.AsyncClient) -> N
         "completeCount",
         "publicationNumber",
         "publishedAt",
+        "theme",
     }
     assert item["id"] == created["id"] and item["title"] == "Mapa"
     assert (item["bubbleCount"], item["completeCount"]) == (3, 1)
