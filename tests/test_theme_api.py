@@ -1,15 +1,21 @@
 """Uploading fonts and giving a level its theme."""
 
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.enums import Role
 from tests import fonts
+from tests.conftest import Box
+from tests.editor_client import EditorClient
+from tests.tenant_helpers import insert_tenant, insert_token
 
 FONT = fonts.woff2()
+MakeClient = Callable[[str | None], EditorClient]
 
 
 async def upload_font(
@@ -39,8 +45,11 @@ def code(response: httpx.Response) -> str:
 
 
 async def test_a_font_is_stored_and_served_safely(
-    client: httpx.AsyncClient, engine: AsyncEngine
+    engine: AsyncEngine, make_client: MakeClient, box: Box, storage: object
 ) -> None:
+    tenant = await insert_tenant(engine, "alpha")
+    client = make_client(await insert_token(engine, tenant, 7, Role.EDITOR))
+
     r = await upload_font(client)
 
     assert r.status_code == 201, r.text
@@ -57,7 +66,8 @@ async def test_a_font_is_stored_and_served_safely(
                 text("SELECT uploaded_by_sub, rights_declared_at FROM assets")
             )
         ).one()
-    assert row.uploaded_by_sub and row.rights_declared_at
+    assert row.uploaded_by_sub == "b" * 32
+    assert row.rights_declared_at is not None
 
 
 async def test_a_bad_font_is_refused_and_not_kept(client: httpx.AsyncClient) -> None:
