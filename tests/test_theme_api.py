@@ -100,3 +100,11 @@ async def test_a_font_in_use_cannot_be_deleted(client: httpx.AsyncClient) -> Non
     r = await client.delete(f"/assets/{asset_id}")
 
     assert r.status_code == 409
+
+
+async def test_the_level_list_carries_each_theme(client: httpx.AsyncClient) -> None:
+    await create_map(client, theme={"preset": "fontur"})
+
+    items = (await client.get("/course-maps?moodleCourseId=10")).json()["items"]
+
+    assert items[0]["theme"]["preset"] == "fontur"

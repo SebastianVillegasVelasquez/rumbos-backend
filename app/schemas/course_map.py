@@ -123,6 +123,8 @@ class CourseMapSummary(CourseMapCore):
 
     bubble_count: int
     complete_count: int  # bubbles whose status is `complete`
+    # The level's look, so a course's level list can share it; null: the original.
+    theme: LevelTheme | None = None
     # Filled in by the service for a whole page; repositories leave the default.
     publication: PublicationInfo = Field(default_factory=PublicationInfo)
 
