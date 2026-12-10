@@ -63,6 +63,9 @@ class AssetKind(StrEnum):
     # A PDF a welcome-flow step shows. Tenant-owned, never in the library, no
     # thumbnail; its bytes are stored exactly as uploaded.
     DOCUMENT = "document"
+    # A WOFF2 a level's theme uses. Tenant-owned, no dimensions, no thumbnail;
+    # its bytes are stored exactly as uploaded.
+    FONT = "font"
 
     @property
     def has_thumbnail(self) -> bool:

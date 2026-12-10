@@ -41,6 +41,9 @@ from app.exceptions import (
     DocumentRightsDeclarationRequiredError,
     DraftChangedSinceReviewError,
     DuplicateSkinRuleError,
+    FontInvalidError,
+    FontQuarantinedError,
+    FontRightsDeclarationRequiredError,
     ForbiddenError,
     InvalidAssetMetadataError,
     InvalidIfMatchError,
@@ -563,6 +566,32 @@ def register_exception_handlers(app: FastAPI) -> None:
             422,
             "document_rights_declaration_required",
             "Declare that you have the right to share this document",
+        ),
+    )
+    app.add_exception_handler(
+        FontInvalidError,
+        _coded(
+            422,
+            "font_invalid",
+            "The file is not a font this site can use",
+            lambda exc: {"reason": exc.reason},
+        ),
+    )
+    app.add_exception_handler(
+        FontRightsDeclarationRequiredError,
+        _coded(
+            422,
+            "font_rights_declaration_required",
+            "Declare that you have a web licence for this font",
+        ),
+    )
+    app.add_exception_handler(
+        FontQuarantinedError,
+        _coded(
+            409,
+            "font_quarantined",
+            "This font was taken down",
+            lambda exc: {"assetId": str(exc.asset_id)},
         ),
     )
     app.add_exception_handler(
