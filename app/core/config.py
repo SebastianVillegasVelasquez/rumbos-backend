@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     # PDF documents for welcome-flow steps (see `app.assets.document`): the
     # largest accepted file, and how long inspecting one may take before it is
     # refused as corrupt. They count against the same storage quota.
+    # A WOFF2 for a level's theme (see `app.assets.font`); same storage quota.
+    assets_max_font_bytes: int = Field(default=300 * 1024, ge=1)
     document_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     document_scan_timeout_seconds: float = Field(default=10.0, gt=0)
 
