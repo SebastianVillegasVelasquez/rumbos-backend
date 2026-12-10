@@ -100,9 +100,9 @@ class SqlAlchemyCourseMapRepository:
                 )
             )
             course_map = CourseMap(
-                **data.model_dump(),
+                **data.model_dump(exclude={"theme"}),
                 position=0 if last is None else last + 1,
-                settings=MapSettings().to_stored(),
+                settings=MapSettings(theme=data.theme).to_stored(),
             )
             self._session.add(course_map)
             await self._session.commit()

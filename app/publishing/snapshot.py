@@ -42,6 +42,7 @@ from app.schemas.content import image_asset_ids, to_stored
 from app.schemas.course_map import SkinRule
 from app.schemas.map_settings import AudioInfo, MapSettings
 from app.schemas.skin import SkinRead, dump_config
+from app.schemas.theme import LevelTheme
 from app.schemas.view3d import LocalizedText, View3d
 from app.welcome_flow.flow import stored_settings_asset_ids
 
@@ -225,6 +226,9 @@ def collect_asset_ids(snapshot: Mapping[str, Any]) -> list[uuid.UUID]:
     for bubble in snapshot["bubbles"]:
         found.update(image_asset_ids(bubble.get("content")))
     found.update(stored_settings_asset_ids(snapshot["settings"]))
+    theme = snapshot["settings"].get("theme")
+    if theme:
+        found.update(LevelTheme.model_validate(theme).font_asset_ids())
     return sorted(found, key=str)
 
 

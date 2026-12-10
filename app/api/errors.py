@@ -68,6 +68,7 @@ from app.exceptions import (
     SkinReferenceNotFoundError,
     StorageUnavailableError,
     TenantDisabledError,
+    ThemeFontUnavailableError,
     TrainerNotFoundError,
     TrainerRateLimitedError,
     TrainerSettingsInvalidError,
@@ -591,6 +592,15 @@ def register_exception_handlers(app: FastAPI) -> None:
             409,
             "font_quarantined",
             "This font was taken down",
+            lambda exc: {"assetId": str(exc.asset_id)},
+        ),
+    )
+    app.add_exception_handler(
+        ThemeFontUnavailableError,
+        _coded(
+            422,
+            "theme_font_unavailable",
+            "A font of the theme is not available",
             lambda exc: {"assetId": str(exc.asset_id)},
         ),
     )
