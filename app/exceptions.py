@@ -258,6 +258,14 @@ class FontQuarantinedError(DomainError):
         self.asset_id = asset_id
 
 
+class ThemeFontUnavailableError(DomainError):
+    """A level's theme names a font that is not available."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("theme font unavailable")
+        self.asset_id = asset_id
+
+
 class DocumentRightsDeclarationRequiredError(DomainError):
     """A document upload came without `rightsDeclared=true`."""
 
