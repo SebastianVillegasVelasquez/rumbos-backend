@@ -7041,6 +7041,16 @@
             "type": "integer",
             "title": "Completecount"
           },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "publication": {
             "$ref": "#/components/schemas/PublicationInfo"
           }
@@ -7850,7 +7860,7 @@
                 "type": "string",
                 "maxLength": 40,
                 "minLength": 1,
-                "pattern": "^[^\\x00-\\x1f\\x7f‎‏‪-‮⁦-⁩]+$"
+                "pattern": "^[^\\x00-\\x1f\\x7f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]+$"
               },
               {
                 "type": "null"
@@ -9105,6 +9115,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Publishedat"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

@@ -15,6 +15,7 @@ from app.schemas.base import ApiModel
 from app.schemas.content import BlocksContent, WidgetContent
 from app.schemas.course_map import SkinRule
 from app.schemas.map_settings import AudioInfo, MapSettings
+from app.schemas.theme import LevelTheme
 from app.schemas.view3d import View3d
 from app.schemas.welcome import WelcomeDocument
 
@@ -42,6 +43,7 @@ class PublishedMapSummary(ApiModel):
     complete_count: int
     publication_number: int
     published_at: datetime
+    theme: LevelTheme | None = None  # as published
 
 
 class PublishedMapList(ApiModel):

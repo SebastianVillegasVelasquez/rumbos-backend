@@ -86,6 +86,7 @@ class SqlAlchemyCourseMapRepository:
                 **CourseMapCore.model_validate(course_map).model_dump(),
                 bubble_count=bubble_count,
                 complete_count=complete_count,
+                theme=MapSettings.model_validate(course_map.settings or {}).theme,
             )
             for course_map, bubble_count, complete_count in rows
         ]

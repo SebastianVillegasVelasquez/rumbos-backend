@@ -77,6 +77,7 @@ class PublishedMapService:
                     ),
                     publication_number=row.number,
                     published_at=row.published_at,
+                    theme=row.snapshot["settings"].get("theme"),
                 )
             )
         return PublishedMapList(items=items, total=total, limit=limit, offset=offset)
