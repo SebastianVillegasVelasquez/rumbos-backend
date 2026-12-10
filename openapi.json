@@ -10879,7 +10879,7 @@
           "type"
         ],
         "title": "WelcomeStep",
-        "description": "The greeting. At most one, and only as the first step."
+        "description": "The greeting. At most one, anywhere in the flow."
       },
       "WelcomeVideo": {
         "properties": {

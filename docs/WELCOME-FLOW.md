@@ -39,7 +39,7 @@ Every step has:
 
 | type | fields | rules |
 | --- | --- | --- |
-| `welcome` | `message` (<=300), `buttonLabel` (<=40) | first step only, at most one (`welcome_step_position`); `{curso}` is the only placeholder |
+| `welcome` | `message` (<=300), `buttonLabel` (<=40) | anywhere in the flow, at most one (`welcome_step_position`); `{curso}` is the only placeholder |
 | `video` | `video {provider: youtube\|vimeo, videoId}`, `allowFallback` (default true) | same video rules as a content bubble (`video_invalid`) |
 | `html` | `html` (<=100 KB), `css` (<=50 KB or null), `ack {label 1..160}` or null, `minSeconds` 0..600 | see "HTML and CSS" |
 | `pdf` | `assetId`, `ack`, `minSeconds` | the asset must be a usable document (`document_unavailable`) |
