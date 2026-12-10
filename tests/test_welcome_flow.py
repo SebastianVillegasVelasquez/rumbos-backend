@@ -385,10 +385,19 @@ def test_a_key_may_not_repeat() -> None:
     assert codes({"steps": steps}) == [("welcome.steps[2].key", "step_key_duplicate")]
 
 
-def test_the_welcome_step_can_only_be_first() -> None:
-    steps = [step("html", "lectura01"), step("welcome", "bienvenida")]
+@pytest.mark.parametrize(
+    "order",
+    [
+        ["welcome", "html"],
+        ["html", "welcome"],
+        ["html", "welcome", "html"],
+        ["html", "html", "welcome"],
+    ],
+)
+def test_the_welcome_step_may_be_anywhere(order: list[str]) -> None:
+    steps = [step(kind, f"paso{i:05d}") for i, kind in enumerate(order)]
 
-    assert codes({"steps": steps}) == [("welcome.steps[1]", "welcome_step_position")]
+    assert codes({"steps": steps}) == []
 
 
 def test_there_can_be_only_one_welcome_step() -> None:
@@ -412,7 +421,6 @@ def test_every_problem_is_listed_not_just_the_first() -> None:
 
     assert codes({"steps": steps}) == [
         ("welcome.steps[1].key", "step_key_duplicate"),
-        ("welcome.steps[2]", "welcome_step_position"),
         ("welcome.steps[0].html", "html_forbidden_markup"),
         ("welcome.steps[1].css", "css_forbidden"),
     ]
