@@ -5,7 +5,9 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.0",
     "asyncpg>=0.31.0",
+    "brotli==1.2.0",
     "fastapi>=0.142.2",
+    "fonttools==4.60.2",
     "httpx>=0.28.1",
     "pillow>=12.3.0",
     "pydantic-settings>=2.15.0",
@@ -60,3 +62,13 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+# brotli ships no type information.
+module = ["brotli"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# fontTools ships no type information either.
+module = ["fontTools.*"]
+ignore_missing_imports = true
