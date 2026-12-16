@@ -31,6 +31,8 @@ from app.schemas.welcome import (
     MoodleActivityStep,
     PdfStep,
     QuizStep,
+    RouteStep,
+    StampStep,
     VideoStep,
     Welcome,
     WelcomeStep,
@@ -54,8 +56,8 @@ _SHARED_TYPES: tuple[type, ...] = (
     AssessmentStep,
 )
 _FLOW_TYPES: dict[str, tuple[type, ...]] = {
-    "welcome": (WelcomeStep, *_SHARED_TYPES),
-    "closing": _SHARED_TYPES,
+    "welcome": (WelcomeStep, *_SHARED_TYPES, RouteStep),
+    "closing": (*_SHARED_TYPES, StampStep),
 }
 
 
