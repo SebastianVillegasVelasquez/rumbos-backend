@@ -5791,6 +5791,18 @@
           "status": {
             "$ref": "#/components/schemas/BubbleStatus",
             "default": "locked"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",
@@ -5947,6 +5959,17 @@
             ],
             "title": "Content"
           },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
+          },
           "version": {
             "type": "integer",
             "title": "Version",
@@ -6060,6 +6083,18 @@
               }
             ],
             "title": "Content"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",
@@ -8776,6 +8811,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/BubbleStatus"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",

@@ -199,6 +199,7 @@ class ArchiveBubble(_Model):
     # The stored form of a content bubble, with `assetRef` where the API has
     # `assetId`. Checked by `parse_content` once the refs are resolved.
     content: dict[str, Any] | None = None
+    lesson_text: str | None = Field(default=None, max_length=600)
 
     @model_validator(mode="after")
     def _kind_decides_the_rest(self) -> Self:

@@ -125,6 +125,7 @@ class PublishedMapService:
                     icon=BubbleIcon(b["icon"]) if b["icon"] else None,
                     skin_id=b["skinId"],
                     sequence=b["sequence"],
+                    lesson_text=b.get("lessonText"),
                     status=statuses.get(uuid.UUID(b["id"]), BubbleStatus.NO_COMPLETE),
                 )
                 for b in snap["bubbles"]

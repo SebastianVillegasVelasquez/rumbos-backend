@@ -2,14 +2,24 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Self
 
-from pydantic import Field, model_validator
+from pydantic import AfterValidator, BeforeValidator, Field, model_validator
 
 from app.enums import BubbleIcon, BubbleKind, BubbleStatus
 from app.schemas.base import ApiModel
-from app.schemas.content import BlocksContent, WidgetContent
+from app.schemas.content import BlocksContent, WidgetContent, clean_text
 
 # Relative position on the map, never pixels.
 UnitFloat = Annotated[float, Field(ge=0, le=1)]
+
+LESSON_TEXT_MAX = 600
+
+# What a student takes from a stop, written by the author: plain text. Blank is
+# stored as null.
+LessonText = Annotated[
+    Annotated[str, Field(max_length=LESSON_TEXT_MAX)] | None,
+    BeforeValidator(lambda v: clean_text(v, multiline=True)),
+    AfterValidator(lambda v: v or None),
+]
 
 
 class BubbleCreate(ApiModel):
@@ -25,6 +35,7 @@ class BubbleCreate(ApiModel):
     y: UnitFloat
     icon: BubbleIcon | None = None
     status: BubbleStatus = BubbleStatus.LOCKED
+    lesson_text: LessonText = None
 
     @model_validator(mode="after")
     def _check_kind(self) -> Self:
@@ -59,6 +70,8 @@ class BubbleUpdate(ApiModel):
     skin_id: uuid.UUID | None = None
     # Replaces the whole content of a content bubble (checked like on create).
     content: dict[str, Any] | None = None
+    # Nullable: an explicit `null` (or blank) clears it.
+    lesson_text: LessonText = None
 
     @model_validator(mode="after")
     def _check_fields(self) -> Self:
@@ -89,6 +102,7 @@ class BubbleRead(ApiModel):
     content: BlocksContent | WidgetContent | None = Field(
         default=None, discriminator="type"
     )
+    lesson_text: str | None = None
     # Concurrency token: starts at 1, bumped by edits to x, y, icon or skin.
     version: int = 1
     created_at: datetime

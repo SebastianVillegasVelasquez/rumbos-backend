@@ -73,6 +73,7 @@ class PublishedBubble(ApiModel):
     skin_id: uuid.UUID | None
     sequence: int
     status: BubbleStatus
+    lesson_text: str | None = None
 
 
 class PublishedMapRead(ApiModel):
