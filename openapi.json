@@ -8293,6 +8293,16 @@
               }
             ]
           },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "failure": {
             "anyOf": [
               {
