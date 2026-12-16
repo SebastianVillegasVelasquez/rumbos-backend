@@ -1845,7 +1845,8 @@
                       "bubble",
                       "image",
                       "audio",
-                      "document"
+                      "document",
+                      "font"
                     ]
                   },
                   "title": {
@@ -4883,7 +4884,8 @@
           "audio",
           "image",
           "cover",
-          "document"
+          "document",
+          "font"
         ],
         "title": "AssetKind",
         "description": "What an uploaded file is for; decides its limits."
@@ -6126,6 +6128,32 @@
         "title": "BubbleUpdate",
         "description": "Partial update: only fields present in the request are applied.\n\n`icon` and `skinId` are nullable, so an explicit `null` (clear it) is\ndifferent from omitting it; use `model_fields_set` to tell them apart.\n`x` and `y` always move together. `sequence` is not here on purpose: the\norder endpoint is the only thing that changes it."
       },
+      "BuiltinFont": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "builtin",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "enum": [
+              "rumbos",
+              "nunito-sans",
+              "verdana"
+            ],
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "BuiltinFont",
+        "description": "A font the app ships (or the system has)."
+      },
       "Catalog": {
         "properties": {
           "enabled": {
@@ -6953,6 +6981,16 @@
               }
             ],
             "title": "Moodlesectionid"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -7208,6 +7246,16 @@
           "completeCount": {
             "type": "integer",
             "title": "Completecount"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "publication": {
             "$ref": "#/components/schemas/PublicationInfo"
@@ -7973,6 +8021,64 @@
         ],
         "title": "LessonProgress"
       },
+      "LevelTheme": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "rumbos",
+              "fontur"
+            ],
+            "title": "Preset",
+            "default": "rumbos"
+          },
+          "componentColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Componentcolor"
+          },
+          "fonts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThemeFonts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brandName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brandname"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LevelTheme"
+      },
       "LinkBlock": {
         "properties": {
           "type": {
@@ -8311,6 +8417,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Congratulations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
               },
               {
                 "type": "null"
@@ -9346,6 +9462,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Publishedat"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -10781,6 +10907,64 @@
         ],
         "title": "Sync"
       },
+      "ThemeFonts": {
+        "properties": {
+          "heading": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BuiltinFont"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UploadedFont"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "builtin": "#/components/schemas/BuiltinFont",
+                    "upload": "#/components/schemas/UploadedFont"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BuiltinFont"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UploadedFont"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "builtin": "#/components/schemas/BuiltinFont",
+                    "upload": "#/components/schemas/UploadedFont"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ThemeFonts",
+        "description": "None: the preset's own font. With two weights each, a level can load at\nmost four uploaded files."
+      },
       "TrainerSettings": {
         "properties": {
           "enabled": {
@@ -10810,6 +10994,40 @@
         "type": "object",
         "title": "TrainerSettings",
         "description": "The practice trainer of the map: off unless the editor turns it on. The\nlanguage and level are the editor's choice, never the student's."
+      },
+      "UploadedFont": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "upload",
+            "title": "Kind"
+          },
+          "regularAssetId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Regularassetid"
+          },
+          "boldAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boldassetid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "regularAssetId"
+        ],
+        "title": "UploadedFont",
+        "description": "Font assets of the tenant: the regular weight and, optionally, the bold."
       },
       "ValidationError": {
         "properties": {
@@ -11633,7 +11851,7 @@
           "type"
         ],
         "title": "WelcomeStep",
-        "description": "The greeting. At most one, and only as the first step."
+        "description": "The greeting. At most one, anywhere in the flow."
       },
       "WelcomeVideo": {
         "properties": {

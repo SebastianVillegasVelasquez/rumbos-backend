@@ -23,6 +23,7 @@ from app.exceptions import (
     OrderMismatchError,
     PreconditionRequiredError,
     SkinReferenceNotFoundError,
+    ThemeFontUnavailableError,
     WelcomeInvalidError,
     WidgetsDisabledError,
 )
@@ -67,6 +68,7 @@ from app.schemas.course_map import (
     CourseMapUpdate,
 )
 from app.schemas.map_settings import AudioInfo, MapSettings
+from app.schemas.theme import LevelTheme
 from app.schemas.view3d import View3dUpdate
 from app.schemas.welcome import PdfStep, WelcomeDocument
 from app.services.publication_service import publication_infos
@@ -156,6 +158,7 @@ class CourseMapService:
 
     async def create_course_map(self, data: CourseMapCreate) -> CourseMapRead:
         await self._check_background(data.image_url)
+        await self._check_theme(data.theme)
         # The repository appends the map to the course and enforces one map
         # per section (`SectionAlreadyMappedError`).
         created = await self._course_maps.create(data)
@@ -226,6 +229,7 @@ class CourseMapService:
         await self._require_course_map(course_map_id)
         await self._check_welcome(data.settings)
         await self._check_audio(data.settings)
+        await self._check_theme(data.settings.theme)
         counts = Counter(r.modname for r in data.skin_rules)
         duplicated = sorted(modname for modname, n in counts.items() if n > 1)
         if duplicated:
@@ -552,6 +556,18 @@ class CourseMapService:
             raise AudioAssetNotFoundError(settings.audio.asset_id)
         if asset.kind is not AssetKind.AUDIO:
             raise AudioAssetWrongKindError(settings.audio.asset_id)
+
+    async def _check_theme(self, theme: LevelTheme | None) -> None:
+        """Every uploaded font a theme names must be a font of this tenant that
+        is in service. Raises `ThemeFontUnavailableError`."""
+        for asset_id in theme.font_asset_ids() if theme else []:
+            asset = await self._assets.get_by_id(asset_id)
+            if (
+                asset is None
+                or asset.is_quarantined
+                or asset.kind is not AssetKind.FONT
+            ):
+                raise ThemeFontUnavailableError(asset_id)
 
     async def _audio_info(self, settings: MapSettings) -> AudioInfo | None:
         if settings.audio is None:

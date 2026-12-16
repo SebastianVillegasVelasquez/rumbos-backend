@@ -15,6 +15,7 @@ from app.enums import PublicationStatus
 from app.schemas.base import ApiModel
 from app.schemas.bubble import BubbleRead
 from app.schemas.map_settings import AudioInfo, MapSettings
+from app.schemas.theme import LevelTheme
 from app.schemas.view3d import View3d
 from app.schemas.welcome import WelcomeDocument
 
@@ -65,6 +66,8 @@ class CourseMapCreate(ApiModel):
     # The Moodle section (id, not number) this level covers; at most one map
     # per section in a course.
     moodle_section_id: int | None = None
+    # The look of the new level; omitted, the original one.
+    theme: LevelTheme | None = None
 
 
 class CourseMapUpdate(ApiModel):
@@ -120,6 +123,8 @@ class CourseMapSummary(CourseMapCore):
 
     bubble_count: int
     complete_count: int  # bubbles whose status is `complete`
+    # The level's look, so a course's level list can share it; null: the original.
+    theme: LevelTheme | None = None
     # Filled in by the service for a whole page; repositories leave the default.
     publication: PublicationInfo = Field(default_factory=PublicationInfo)
 

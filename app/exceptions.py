@@ -237,6 +237,35 @@ class DocumentInvalidError(DomainError):
         self.reason = reason
 
 
+class FontInvalidError(DomainError):
+    """Not a font this service will keep. `reason` is one of `not_woff2`,
+    `collection`, `too_large` and `corrupt`."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+class FontRightsDeclarationRequiredError(DomainError):
+    """A font upload came without `rightsDeclared=true`."""
+
+
+class FontQuarantinedError(DomainError):
+    """The same font is already here and has been taken down."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("font is quarantined")
+        self.asset_id = asset_id
+
+
+class ThemeFontUnavailableError(DomainError):
+    """A level's theme names a font that is not available."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("theme font unavailable")
+        self.asset_id = asset_id
+
+
 class DocumentRightsDeclarationRequiredError(DomainError):
     """A document upload came without `rightsDeclared=true`."""
 

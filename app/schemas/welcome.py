@@ -119,7 +119,7 @@ class _StepBase(_Strict):
 
 
 class WelcomeStep(_StepBase):
-    """The greeting. At most one, and only as the first step."""
+    """The greeting. At most one, anywhere in the flow."""
 
     type: Literal["welcome"]
     message: Message | None = Field(default=None, max_length=MESSAGE_MAX)

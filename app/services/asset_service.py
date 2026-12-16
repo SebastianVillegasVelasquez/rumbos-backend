@@ -13,6 +13,7 @@ from app.assets.artwork import find_artwork
 from app.assets.audio import process_audio
 from app.assets.availability import availability
 from app.assets.document import inspect_pdf
+from app.assets.font import inspect_font
 from app.assets.metadata import clean_credit, clean_filename, default_title, fits_credit
 from app.assets.processing import (
     ImageLimits,
@@ -46,6 +47,8 @@ from app.exceptions import (
     DocumentInvalidError,
     DocumentQuarantinedError,
     DocumentRightsDeclarationRequiredError,
+    FontQuarantinedError,
+    FontRightsDeclarationRequiredError,
     InvalidAssetMetadataError,
     InvalidUploadError,
     UploadsDisabledError,
@@ -84,6 +87,7 @@ class AssetSettings:
     max_cover_bytes: int = 2 * 1024 * 1024
     max_cover_side: int = 2048
     max_document_bytes: int = 10 * 1024 * 1024
+    max_font_bytes: int = 300 * 1024
     document_scan_timeout_seconds: float = 10.0
 
     @classmethod
@@ -103,6 +107,7 @@ class AssetSettings:
             max_cover_bytes=settings.assets_max_cover_bytes,
             max_cover_side=settings.assets_max_cover_side,
             max_document_bytes=settings.document_max_bytes,
+            max_font_bytes=settings.assets_max_font_bytes,
             document_scan_timeout_seconds=settings.document_scan_timeout_seconds,
         )
 
@@ -117,6 +122,8 @@ class AssetSettings:
             return self.max_image_bytes
         if kind is AssetKind.DOCUMENT:
             return self.max_document_bytes
+        if kind is AssetKind.FONT:
+            return self.max_font_bytes
         return self.max_bubble_bytes
 
     def enabled_for(self, kind: AssetKind | None) -> bool:
@@ -389,6 +396,74 @@ class AssetService:
             asset_id,
             uploaded_by_sub,
             processed.page_count,
+        )
+        return UploadResult(record, created=True)
+
+    async def upload_font(
+        self,
+        file: BinaryIO,
+        size: int,
+        *,
+        title: str | None,
+        rights_declared: bool,
+        uploaded_by_sub: str | None,
+    ) -> UploadResult:
+        """A WOFF2 for the themes of this tenant's levels.
+
+        It must come with the declaration that the uploader holds a web licence
+        for it. The file is checked (`app.assets.font`) and stored as uploaded;
+        the client's file name is dropped. Who uploaded it and when the licence
+        was declared are recorded. An identical font already there is returned
+        untouched."""
+        self.ensure_uploads_enabled(AssetKind.FONT)
+        if not rights_declared:
+            raise FontRightsDeclarationRequiredError
+        limit = self._settings.max_font_bytes
+        if size > limit:
+            raise AssetTooLargeError(limit)
+        used = await self._assets.total_bytes()
+        if used >= self._settings.max_total_bytes:
+            raise AssetQuotaExceededError
+
+        data = await asyncio.to_thread(_read_all, file)
+        info = await asyncio.to_thread(inspect_font, data)
+        sha256 = hashlib.sha256(data).hexdigest()
+        existing = await self._assets.find_by_hash(AssetKind.FONT, sha256)
+        if existing is not None:
+            if existing.is_quarantined:
+                raise FontQuarantinedError(existing.id)
+            return UploadResult(existing, created=False)
+        if used + len(data) > self._settings.max_total_bytes:
+            raise AssetQuotaExceededError
+
+        given = title.strip() if title else ""
+        asset_id: uuid.UUID = uuid7()
+        key = content_key(asset_id)
+        await self._storage.put(key, data)
+        try:
+            record = await self._assets.create(
+                AssetCreate(
+                    id=asset_id,
+                    kind=AssetKind.FONT,
+                    mime="font/woff2",
+                    size_bytes=len(data),
+                    sha256=sha256,
+                    title=_clean_title(given or info.family or "Fuente"),
+                    uploaded_by_sub=uploaded_by_sub,
+                    rights_declared_at=datetime.now(UTC),
+                )
+            )
+        except AssetAlreadyExistsError:
+            await self._discard([key])
+            winner = await self._assets.find_by_hash(AssetKind.FONT, sha256)
+            if winner is None:
+                raise
+            return UploadResult(winner, created=False)
+        except BaseException:
+            await self._discard([key])
+            raise
+        logger.info(
+            "Font %s uploaded by sub=%s, licence declared", asset_id, uploaded_by_sub
         )
         return UploadResult(record, created=True)
 

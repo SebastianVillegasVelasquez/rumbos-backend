@@ -86,6 +86,7 @@ class SqlAlchemyCourseMapRepository:
                 **CourseMapCore.model_validate(course_map).model_dump(),
                 bubble_count=bubble_count,
                 complete_count=complete_count,
+                theme=MapSettings.model_validate(course_map.settings or {}).theme,
             )
             for course_map, bubble_count, complete_count in rows
         ]
@@ -100,9 +101,9 @@ class SqlAlchemyCourseMapRepository:
                 )
             )
             course_map = CourseMap(
-                **data.model_dump(),
+                **data.model_dump(exclude={"theme"}),
                 position=0 if last is None else last + 1,
-                settings=MapSettings().to_stored(),
+                settings=MapSettings(theme=data.theme).to_stored(),
             )
             self._session.add(course_map)
             await self._session.commit()
