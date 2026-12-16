@@ -373,6 +373,13 @@ def _check_settings(
     except ValidationError as exc:
         found.extend(from_validation_error(exc, prefix=f"{where}.settings"))
         settings = MapSettings()
+    if settings.theme is not None and settings.theme.font_asset_ids():
+        # Uploaded fonts do not travel in an archive: their ids mean nothing here.
+        found.add(
+            f"{where}.settings.theme.fonts",
+            "theme_font_not_portable",
+            "An uploaded font cannot be imported",
+        )
     audio: ArchiveAudio | None = None
     if has_audio:
         try:

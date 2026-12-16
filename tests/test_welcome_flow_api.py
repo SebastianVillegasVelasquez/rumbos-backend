@@ -190,7 +190,6 @@ async def test_flow_rules_are_422_with_every_problem_listed(
     found = {(p["path"], p["code"]) for p in detail["problems"]}
     assert found == {
         ("welcome.steps[1].key", "step_key_duplicate"),
-        ("welcome.steps[2]", "welcome_step_position"),
         ("welcome.steps[0].html", "html_forbidden_markup"),
         ("welcome.steps[1].css", "css_forbidden"),
     }

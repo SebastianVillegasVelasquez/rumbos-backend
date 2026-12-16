@@ -440,6 +440,7 @@ async def test_list_course_maps_contract(client: httpx.AsyncClient) -> None:
         "publication",
         "createdAt",
         "updatedAt",
+        "theme",
     }
     assert [m["bubbleCount"] for m in body["items"]] == [0, 2]
 

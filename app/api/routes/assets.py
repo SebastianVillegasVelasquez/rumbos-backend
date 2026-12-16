@@ -159,6 +159,7 @@ _UPLOAD_OPENAPI: dict[str, Any] = {
                                 "image",
                                 "audio",
                                 "document",
+                                "font",
                             ],
                         },
                         # Required for audio and documents (a document's may be
@@ -247,11 +248,11 @@ async def upload_asset(
             kind = AssetKind(raw_kind if isinstance(raw_kind, str) else "")
         except ValueError as exc:
             raise InvalidUploadError(
-                "kind must be 'background', 'bubble', 'image', 'audio' or 'document'"
+                "kind must be 'background', 'bubble', 'image', 'audio', 'document' or 'font'"
             ) from exc
         if kind is AssetKind.COVER:  # made from an audio track, never sent alone
             raise InvalidUploadError(
-                "kind must be 'background', 'bubble', 'image', 'audio' or 'document'"
+                "kind must be 'background', 'bubble', 'image', 'audio', 'document' or 'font'"
             )
         raw_cover = form.get("cover")
         if raw_cover is not None and kind is not AssetKind.AUDIO:
@@ -273,6 +274,20 @@ async def upload_asset(
             if not document.created:
                 response.status_code = status.HTTP_200_OK
             return AssetUploadRead.from_upload(document.asset)
+        if kind is AssetKind.FONT:
+            for audio_only in ("credit", "license"):
+                if form.get(audio_only) is not None:
+                    raise InvalidUploadError(f"{audio_only} is for audio only")
+            font = await service.upload_font(
+                file.file,
+                size,
+                title=raw_title if isinstance(raw_title, str) else None,
+                rights_declared=form.get("rightsDeclared") == "true",
+                uploaded_by_sub=principal.sub,
+            )
+            if not font.created:
+                response.status_code = status.HTTP_200_OK
+            return AssetUploadRead.from_upload(font.asset)
         if kind is AssetKind.AUDIO:
             raw_license, rights = form.get("license"), form.get("rightsDeclared")
             cover = None
@@ -451,6 +466,10 @@ async def _serve(request: Request, content: AssetContent) -> Response:
         headers["Content-Disposition"] = "inline"
     else:
         headers["Content-Security-Policy"] = _CONTENT_SECURITY_POLICY
+    if content.asset.kind is AssetKind.FONT:
+        # A font is fetched with CORS, also by the sandboxed frame of an HTML
+        # step, whose origin is opaque ("null") and so in no allow list.
+        headers["Access-Control-Allow-Origin"] = "*"
     if _etag_matches(request.headers.get("if-none-match"), content.etag):
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     wanted = request.headers.get("range")

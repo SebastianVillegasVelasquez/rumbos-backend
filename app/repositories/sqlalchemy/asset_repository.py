@@ -83,6 +83,12 @@ def map_uses(asset_id: SQLColumnExpression[Any]) -> ColumnElement[bool]:
             _id_text(asset_id),
         )
         > 0,
+        # A font of the level's theme.
+        func.strpos(
+            func.coalesce(CourseMap.settings["theme"].astext, ""),
+            _id_text(asset_id),
+        )
+        > 0,
         # Correlated by hand: the asset can be two queries up (the guarded
         # delete), where SQLAlchemy would otherwise add its table as a FROM.
         exists()

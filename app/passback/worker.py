@@ -1,5 +1,7 @@
 """Sends the outbox to Moodle and reconciles it. Run from cron (`sync-run`
 every minute or so, `sync-reconcile` daily) through `app.scripts.passback`.
+A submitted exam also sends its own result at once (`app.passback.immediate`);
+the cron then only picks up what that did not deliver.
 
 A transient answer retries later with exponential backoff (1 min doubling to
 6 h, forever: an outage must not lose a result); a permanent refusal parks the
@@ -16,6 +18,9 @@ definition back in the queue and is retried: it is never dropped.
 Mirror data leaves only while the tenant's `mirror_export` is on. With it off,
 its pending definitions and schema 2 attempts (queued while it was on) are held
 as they are; its plain results are sent as usual.
+
+Which courses' results may go: `courses` (`PASSBACK_ONLY_COURSES`) and, with
+`allowlist` (`PASSBACK_COURSE_ALLOWLIST`), the rows of `passback_courses`.
 """
 
 import uuid
@@ -23,11 +28,17 @@ from collections.abc import Callable, Collection
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, func, not_, or_, select, true
+from sqlalchemy import ColumnElement, exists, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.models import CompletionAudit, MirrorDefinition, PassbackOutbox, Tenant
+from app.models import (
+    CompletionAudit,
+    MirrorDefinition,
+    PassbackCourse,
+    PassbackOutbox,
+    Tenant,
+)
 from app.passback.port import MoodleResultPort, Outcome
 from app.passback.statement import sign
 
@@ -55,6 +66,16 @@ def _audit(
     )
 
 
+async def mirror_endpoints(session: AsyncSession) -> dict[uuid.UUID, str]:
+    """The tenants that have a mirror endpoint, and where it is."""
+    rows = await session.execute(
+        select(Tenant.id, Tenant.mirror_endpoint).where(
+            Tenant.mirror_endpoint.is_not(None)
+        )
+    )
+    return {tenant_id: url for tenant_id, url in rows if url}
+
+
 def _exporting(tenant_id: InstrumentedAttribute[uuid.UUID]) -> ColumnElement[bool]:
     return tenant_id.in_(select(Tenant.id).where(Tenant.mirror_export))
 
@@ -67,10 +88,22 @@ def _may_leave() -> ColumnElement[bool]:
     )
 
 
+def _course_enabled() -> ColumnElement[bool]:
+    return exists().where(
+        PassbackCourse.tenant_id == PassbackOutbox.tenant_id,
+        PassbackCourse.moodle_course_id == PassbackOutbox.moodle_course_id,
+        or_(
+            PassbackCourse.send_from.is_(None),
+            PassbackOutbox.created_at >= PassbackCourse.send_from,
+        ),
+    )
+
+
 def _conditions(
     now: datetime,
     tenants: Collection[uuid.UUID] | None,
     courses: Collection[int] | None,
+    allowlist: bool,
 ) -> list[tuple[str, ColumnElement[bool]]]:
     """What a pending result must meet to be taken, each under the name of the
     reason it is left out. The run and its breakdown both read this list."""
@@ -79,6 +112,8 @@ def _conditions(
             "excluded by course",
             true() if courses is None else PassbackOutbox.moodle_course_id.in_(courses),
         ),
+        # Listed only when it applies: the breakdown reads the same without it.
+        *([("course not enabled", _course_enabled())] if allowlist else []),
         (
             "tenant without endpoint",
             true() if tenants is None else PassbackOutbox.tenant_id.in_(tenants),
@@ -95,6 +130,7 @@ async def breakdown(
     courses: Collection[int] | None = None,
     limit: int = 100,
     taken: int | None = None,
+    allowlist: bool = False,
 ) -> str:
     """One line that accounts for every pending result: each is counted under the
     first reason that leaves it out. Counts only; it changes nothing. `taken` is
@@ -108,7 +144,7 @@ async def breakdown(
 
     pending = await count(*passed)
     parts = []
-    for reason, condition in _conditions(now, tenants, courses):
+    for reason, condition in _conditions(now, tenants, courses, allowlist):
         parts.append(f"{reason} {await count(*passed, not_(condition))}")
         passed.append(condition)
     eligible = await count(*passed)
@@ -192,6 +228,79 @@ async def _definition_for(
     )
 
 
+async def _send_row(
+    session: AsyncSession,
+    port: MoodleResultPort,
+    row: PassbackOutbox,
+    key_pem: str,
+    key_id: str,
+    now: datetime,
+    counts: dict[str, int],
+) -> bool:
+    """Sends one locked row and records the answer. False, with nothing
+    changed, when its definition has to go first."""
+    definition = await _definition_for(session, row)
+    if row.statement.get("schema") == 2 and (
+        definition is None or definition.status != "sent"
+    ):
+        return False
+    token = sign(row.statement, key_pem, key_id)
+    result = await port.send(row.tenant_id, row.moodle_course_id, token)
+    row.attempts += 1
+    if result.outcome in (Outcome.ACCEPTED, Outcome.DUPLICATE):
+        row.status, row.sent_at, row.last_error = "sent", now, None
+        session.add(_audit(row, "sent", now, outcome=result.outcome.value))
+        counts["sent"] += 1
+    elif result.outcome is Outcome.UNKNOWN_DEFINITION:
+        if definition is not None:
+            # Send the definition again before the attempt is retried.
+            definition.status, definition.next_try_at = "pending", now
+            session.add(_audit(definition, "definition_requeued", now))
+        row.next_try_at = now + backoff(row.attempts)
+        row.last_error = result.detail[:500]
+        session.add(_audit(row, "unknown_definition", now))
+        counts["retry"] += 1
+    elif result.outcome is Outcome.TRANSIENT:
+        row.next_try_at = now + backoff(row.attempts)
+        row.last_error = result.detail[:500]
+        session.add(_audit(row, "retry", now, error=result.detail[:200]))
+        counts["retry"] += 1
+    else:
+        row.status, row.last_error = "failed_permanent", result.detail[:500]
+        session.add(_audit(row, "failed_permanent", now, error=result.detail[:200]))
+        counts["failed"] += 1
+    return True
+
+
+async def send_one(
+    session: AsyncSession,
+    port: MoodleResultPort,
+    key_pem: str,
+    key_id: str,
+    now: datetime,
+    attempt_id: uuid.UUID,
+    tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
+    allowlist: bool = False,
+) -> None:
+    """Sends the result of one attempt now, under the same conditions as a run
+    (`tenants`, `courses`, `allowlist`, due, mirror export). A row another worker holds, or
+    one that does not meet them, is left to the next run."""
+    row = await session.scalar(
+        select(PassbackOutbox)
+        .where(
+            PassbackOutbox.attempt_id == attempt_id,
+            PassbackOutbox.status == "pending",
+            *(c for _, c in _conditions(now, tenants, courses, allowlist)),
+        )
+        .with_for_update(skip_locked=True)
+    )
+    if row is not None:
+        counts = {"sent": 0, "retry": 0, "failed": 0}
+        await _send_row(session, port, row, key_pem, key_id, now, counts)
+    await session.commit()
+
+
 async def sync_run(
     session: AsyncSession,
     port: MoodleResultPort,
@@ -202,6 +311,7 @@ async def sync_run(
     limit: int = 100,
     tenants: Collection[uuid.UUID] | None = None,
     courses: Collection[int] | None = None,
+    allowlist: bool = False,
 ) -> dict[str, int]:
     """Sends what is due. `tenants` narrows the run to those tenants (the real
     sender passes the ones that have an endpoint); None is every tenant.
@@ -216,7 +326,7 @@ async def sync_run(
         select(PassbackOutbox)
         .where(
             PassbackOutbox.status == "pending",
-            *(condition for _, condition in _conditions(now, tenants, courses)),
+            *(c for _, c in _conditions(now, tenants, courses, allowlist)),
         )
         .order_by(PassbackOutbox.next_try_at)
         .limit(limit)
@@ -224,40 +334,15 @@ async def sync_run(
     )
     rows = (await session.scalars(query)).all()
     # Before any row changes, so the line describes what the run found.
-    out(await breakdown(session, now, tenants, courses, limit, taken=len(rows)))
+    out(
+        await breakdown(
+            session, now, tenants, courses, limit, len(rows), allowlist=allowlist
+        )
+    )
     waiting = 0
     for row in rows:
-        definition = await _definition_for(session, row)
-        if row.statement.get("schema") == 2 and (
-            definition is None or definition.status != "sent"
-        ):
+        if not await _send_row(session, port, row, key_pem, key_id, now, counts):
             waiting += 1  # its definition goes first; not a try
-            continue
-        token = sign(row.statement, key_pem, key_id)
-        result = await port.send(row.tenant_id, row.moodle_course_id, token)
-        row.attempts += 1
-        if result.outcome in (Outcome.ACCEPTED, Outcome.DUPLICATE):
-            row.status, row.sent_at, row.last_error = "sent", now, None
-            session.add(_audit(row, "sent", now, outcome=result.outcome.value))
-            counts["sent"] += 1
-        elif result.outcome is Outcome.UNKNOWN_DEFINITION:
-            if definition is not None:
-                # Send the definition again before the attempt is retried.
-                definition.status, definition.next_try_at = "pending", now
-                session.add(_audit(definition, "definition_requeued", now))
-            row.next_try_at = now + backoff(row.attempts)
-            row.last_error = result.detail[:500]
-            session.add(_audit(row, "unknown_definition", now))
-            counts["retry"] += 1
-        elif result.outcome is Outcome.TRANSIENT:
-            row.next_try_at = now + backoff(row.attempts)
-            row.last_error = result.detail[:500]
-            session.add(_audit(row, "retry", now, error=result.detail[:200]))
-            counts["retry"] += 1
-        else:
-            row.status, row.last_error = "failed_permanent", result.detail[:500]
-            session.add(_audit(row, "failed_permanent", now, error=result.detail[:200]))
-            counts["failed"] += 1
     await session.commit()
     extra = f", waiting for a definition {waiting}" if waiting else ""
     out(
@@ -273,11 +358,12 @@ async def sync_reconcile(
     now: datetime,
     out: Callable[[str], None] = print,
     courses: Collection[int] | None = None,
+    allowlist: bool = False,
 ) -> int:
     """Puts back in the queue every statement Moodle says it does not have
     (reported as sent, or refused, but not recorded there). A receiver that
     cannot list what it holds (`supports_reconcile` false) is left alone.
-    `courses` narrows it to those Moodle courses, as in `sync_run`."""
+    `courses` and `allowlist` narrow it, as in `sync_run`."""
     if not port.supports_reconcile:
         out("This sender cannot list what the receiver holds: nothing requeued")
         return 0
@@ -289,6 +375,8 @@ async def sync_reconcile(
     )
     if courses is not None:
         query = query.where(PassbackOutbox.moodle_course_id.in_(courses))
+    if allowlist:
+        query = query.where(_course_enabled())
     rows = (await session.scalars(query)).all()
     known: dict[tuple[Any, int], set[str]] = {}
     requeued = 0
@@ -305,3 +393,60 @@ async def sync_reconcile(
     await session.commit()
     out(f"Requeued {requeued} statement(s) Moodle does not have")
     return requeued
+
+
+async def requeue(
+    session: AsyncSession,
+    now: datetime,
+    tenant_id: uuid.UUID,
+    course_id: int,
+    *,
+    failed: bool = False,
+    apply: bool = False,
+) -> int:
+    """Makes a course's pending results due now, with the backoff started over;
+    `failed` also takes back the ones refused for good. For after the cause was
+    fixed. It sends nothing: the next run does, under its usual conditions.
+    Returns how many rows it did (or, without `apply`, would) change."""
+    states = ("pending", "failed_permanent") if failed else ("pending",)
+    query = select(PassbackOutbox).where(
+        PassbackOutbox.tenant_id == tenant_id,
+        PassbackOutbox.moodle_course_id == course_id,
+        PassbackOutbox.status.in_(states),
+    )
+    rows = (await session.scalars(query.with_for_update(skip_locked=True))).all()
+    if apply:
+        for row in rows:
+            session.add(_audit(row, "requeued", now, was=row.status))
+            row.status, row.attempts, row.next_try_at = "pending", 0, now
+        await session.commit()
+    return len(rows)
+
+
+async def stuck(
+    session: AsyncSession,
+    older_than: datetime,
+    tenants: Collection[uuid.UUID] | None = None,
+    courses: Collection[int] | None = None,
+    allowlist: bool = False,
+) -> tuple[int, int]:
+    """What an operator must hear about: results that may be sent and are still
+    pending though queued before `older_than`, and results refused for good.
+    One held on purpose (course, endpoint, export) is not stuck; one waiting for
+    its next try is."""
+    held_on_purpose = [
+        condition
+        for reason, condition in _conditions(older_than, tenants, courses, allowlist)
+        if reason != "not due yet"
+    ]
+
+    async def count(*where: ColumnElement[bool]) -> int:
+        query = select(func.count()).select_from(PassbackOutbox).where(*where)
+        return await session.scalar(query) or 0
+
+    late = await count(
+        PassbackOutbox.status == "pending",
+        PassbackOutbox.created_at < older_than,
+        *held_on_purpose,
+    )
+    return late, await count(PassbackOutbox.status == "failed_permanent")

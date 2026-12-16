@@ -14,6 +14,7 @@ from app.schemas.base import ApiModel
 from app.schemas.congratulations import Congratulations
 from app.schemas.journey_texts import JourneyText
 from app.schemas.skin import HexColor
+from app.schemas.theme import LevelTheme
 from app.schemas.welcome import ClosingFlow, Welcome
 
 
@@ -129,6 +130,9 @@ class MapSettings(_Strict):
     # What the congratulations screens say (see `app.schemas.congratulations`).
     # Absent or null: the frontend's default copy.
     congratulations: Congratulations | None = None
+    # The level's look and brand name (see `app.schemas.theme`). Absent or null:
+    # the original one.
+    theme: LevelTheme | None = None
     # The other texts of the closing journey (see `app.schemas.journey_texts`).
     # Absent or null: the frontend's default copy.
     failure: JourneyText | None = Field(
@@ -176,6 +180,9 @@ class MapSettings(_Strict):
         ):
             if text is None or text.is_empty():
                 del stored[key]
+        if self.theme is None or self.theme.is_default():
+            # Same rule for the look: the original one is no key.
+            del stored["theme"]
         if self.closing is None:
             # No closing flow is no key, so every map stored before it existed
             # keeps its hash.

@@ -7,6 +7,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    String,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -96,6 +97,9 @@ class Bubble(BaseORM):
     # its stored camelCase form; belongs to this one bubble. None for an
     # activity bubble.
     content: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # The author's short lesson, shown in the student's suitcase once the stop
+    # is completed. Plain text.
+    lesson_text: Mapped[str | None] = mapped_column(String(600))
     # Optimistic concurrency token, like `CourseMap.revision`. Bumped by edits to
     # draft content (position, icon, skin) and NOT by `status`, which is live data.
     version: Mapped[int] = mapped_column(default=1, server_default="1")

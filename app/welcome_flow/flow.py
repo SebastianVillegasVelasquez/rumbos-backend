@@ -1,5 +1,5 @@
 """The rules of a welcome or closing flow that a type cannot say: the legacy
-fields next to steps, keys, the position of the greeting, how many quizzes, how
+fields next to steps, keys, how many greetings and quizzes, how
 much markup, and what the author's HTML and CSS contain.
 
 The closing flow is the welcome flow's twin and shares every rule here. It
@@ -31,6 +31,8 @@ from app.schemas.welcome import (
     MoodleActivityStep,
     PdfStep,
     QuizStep,
+    RouteStep,
+    StampStep,
     VideoStep,
     Welcome,
     WelcomeStep,
@@ -54,8 +56,8 @@ _SHARED_TYPES: tuple[type, ...] = (
     AssessmentStep,
 )
 _FLOW_TYPES: dict[str, tuple[type, ...]] = {
-    "welcome": (WelcomeStep, *_SHARED_TYPES),
-    "closing": _SHARED_TYPES,
+    "welcome": (WelcomeStep, *_SHARED_TYPES, RouteStep),
+    "closing": (*_SHARED_TYPES, StampStep),
 }
 
 
@@ -105,6 +107,7 @@ def flow_problems(
             )
 
     seen: set[str] = set()
+    greetings = 0
     quizzes = 0
     assessments = 0
     markup_bytes = 0
@@ -121,15 +124,17 @@ def flow_problems(
         seen.add(step.key)
         if not isinstance(step, _FLOW_TYPES[name]):
             problems.append(_not_allowed(where, name))
-        if isinstance(step, WelcomeStep) and not closing and index != 0:
-            problems.append(
-                _problem(
-                    where,
-                    "welcome_step_position",
-                    "The welcome step must be the first step, "
-                    "and there can be only one",
+        if isinstance(step, WelcomeStep) and not closing:
+            # Anywhere in the flow, but only one. The code keeps its old name.
+            greetings += 1
+            if greetings > 1:
+                problems.append(
+                    _problem(
+                        where,
+                        "welcome_step_position",
+                        "There can be only one welcome step",
+                    )
                 )
-            )
         if isinstance(step, AssessmentStep):
             assessments += 1
             if assessments > 1:

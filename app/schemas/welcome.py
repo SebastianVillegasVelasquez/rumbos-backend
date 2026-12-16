@@ -21,18 +21,21 @@ flow always loads.
 
 import re
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictBool,
     StrictStr,
     ValidationInfo,
     field_validator,
+    model_serializer,
     model_validator,
 )
+from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
 from app.schemas.base import ApiModel
@@ -48,6 +51,11 @@ ACK_LABEL_MAX = 160
 QUIZ_TEXT_MAX = 300
 MAX_MIN_SECONDS = 600
 MAX_REVISION = 9999
+WORD_MAX = 40
+MAX_WORDS = 8
+MAX_WORD_SECOND = 4 * 60 * 60
+MAX_ROUTE_STOPS = 6
+PASS_MAX = 20
 # What `html` and `css` may weigh, in UTF-8 bytes, per field and over the flow.
 MAX_HTML_BYTES = 100 * 1024
 MAX_CSS_BYTES = 50 * 1024
@@ -111,7 +119,7 @@ class _StepBase(_Strict):
 
 
 class WelcomeStep(_StepBase):
-    """The greeting. At most one, and only as the first step."""
+    """The greeting. At most one, anywhere in the flow."""
 
     type: Literal["welcome"]
     message: Message | None = Field(default=None, max_length=MESSAGE_MAX)
@@ -120,10 +128,49 @@ class WelcomeStep(_StepBase):
     _no_empty = field_validator("message", "button_label")(_empty_is_none)
 
 
-class VideoStep(_StepBase):
+class VideoWord(_Strict):
+    """A word that shows up at a second of the video for the student to take.
+    It never gates the step."""
+
+    text: Line = Field(min_length=1, max_length=WORD_MAX)
+    at_seconds: Annotated[int, Field(strict=True, ge=0, le=MAX_WORD_SECOND)]
+
+
+class _OmitUnset(_StepBase):
+    """Optional fields are left out when unset, so flows saved before they
+    existed are stored, returned and hashed exactly as they were."""
+
+    _optional: ClassVar[tuple[str, ...]] = ()
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> Any:
+        data = handler(self)
+        for name in self._optional:
+            if getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(to_camel(name), None)
+        return data
+
+
+class VideoQuestion(_Strict):
+    """Asked beside the video. A preference: no right answer, never gates."""
+
+    prompt: Line = Field(min_length=1, max_length=QUIZ_TEXT_MAX)
+    choices: list[Annotated[Line, Field(min_length=1, max_length=ACK_LABEL_MAX)]] = (
+        Field(min_length=2, max_length=4)
+    )
+
+
+class VideoStep(_OmitUnset):
     type: Literal["video"]
     video: WelcomeVideo
     allow_fallback: StrictBool = True
+    words: list[VideoWord] | None = Field(default=None, max_length=MAX_WORDS)
+
+    question: VideoQuestion | None = None
+
+    _optional = ("words", "question")
+    _no_empty = field_validator("words")(lambda v: v or None)
 
 
 class HtmlStep(_StepBase):
@@ -179,7 +226,7 @@ class MoodleActivityStep(_StepBase):
     cmid: Annotated[int, Field(strict=True, gt=0)]
 
 
-class AssessmentStep(_StepBase):
+class AssessmentStep(_OmitUnset):
     """A native exam (see `MapSettings.assessments`): the check-in in the
     welcome flow, the final exam in the closing flow (`flow_problems` refuses
     the wrong one in each). The existing `quiz` step stays as a fallback until
@@ -187,6 +234,51 @@ class AssessmentStep(_StepBase):
 
     type: Literal["assessment"]
     purpose: Literal["check_in", "final"]
+    # What the boarding pass of the check-in reads; unset: the frontend's words.
+    pass_from: Line | None = Field(default=None, max_length=PASS_MAX)
+    pass_to: Line | None = Field(default=None, max_length=PASS_MAX)
+
+    _optional = ("pass_from", "pass_to")
+    _no_empty = field_validator("pass_from", "pass_to")(_empty_is_none)
+
+
+class RouteStop(_Strict):
+    title: Line = Field(min_length=1, max_length=STEP_TITLE_MAX)
+    question: Line = Field(min_length=1, max_length=QUIZ_TEXT_MAX)
+    options: list[Annotated[Line, Field(min_length=1, max_length=ACK_LABEL_MAX)]] = (
+        Field(min_length=2, max_length=4)
+    )
+    # Position of the right option. Practice, not assessment: it travels to the
+    # client, which lets a wrong answer be tried again.
+    correct: Annotated[int, Field(strict=True, ge=0, le=3)]
+
+    @model_validator(mode="after")
+    def _correct_is_an_option(self) -> "RouteStop":
+        if self.correct >= len(self.options):
+            raise PydanticCustomError(
+                "route_correct_out_of_range", "The correct option does not exist"
+            )
+        return self
+
+
+class RouteStep(_StepBase):
+    """A short route of stops, each with one question. Write questions that do
+    not repeat the diagnostic's."""
+
+    type: Literal["route"]
+    stops: list[RouteStop] = Field(min_length=1, max_length=MAX_ROUTE_STOPS)
+
+
+class StampStep(_OmitUnset):
+    """The passport stamp of a closing flow. The frontend stamps what really
+    happened; only its label is configurable."""
+
+    type: Literal["stamp"]
+    # Printed on the stamp above the outcome, such as the course level.
+    label: Line | None = Field(default=None, max_length=PASS_MAX)
+
+    _optional = ("label",)
+    _no_empty = field_validator("label")(_empty_is_none)
 
 
 Step = Annotated[
@@ -196,7 +288,9 @@ Step = Annotated[
     | PdfStep
     | QuizStep
     | MoodleActivityStep
-    | AssessmentStep,
+    | AssessmentStep
+    | RouteStep
+    | StampStep,
     Field(discriminator="type"),
 ]
 
@@ -312,7 +406,7 @@ class Welcome(_Strict):
 
 def _closing_steps_schema(schema: dict[str, Any]) -> None:
     """Says in the schema what `flow_problems` enforces for a closing flow: no
-    `welcome` greeting, and an `assessment` step of purpose `final` only. The
+    `welcome` greeting or `route`, and an `assessment` step of purpose `final` only. The
     runtime shape is the welcome flow's (so a refused step is reported with a
     `{path, code, message}` problem, not a generic validation error); only the
     document the frontend generates from differs."""
@@ -321,7 +415,7 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         if items is None:
             continue
         refs = items["oneOf"]
-        kept = [r for r in refs if "WelcomeStep" not in r["$ref"]]
+        kept = [r for r in refs if not r["$ref"].endswith(("WelcomeStep", "RouteStep"))]
         for index, ref in enumerate(kept):
             if "AssessmentStep" in ref["$ref"]:
                 kept[index] = {
@@ -333,12 +427,13 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         mapping = items.get("discriminator", {}).get("mapping")
         if mapping:
             mapping.pop("welcome", None)
+        mapping.pop("route", None)
 
 
 class ClosingFlow(Welcome):
     """The closing flow: the welcome flow's twin, shown when the level is
     finished. Same fields and same checks; what differs is what `steps` may
-    hold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity` and one
+    hold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity`, `stamp` and one
     `assessment` step of purpose `final`. Refused with 422 `welcome_invalid` (problem
     `step_type_not_allowed` or `assessment_purpose`): the `welcome` greeting.
     A closing flow needs at least one step, and step keys are unique across
@@ -351,9 +446,9 @@ class ClosingFlow(Welcome):
         Field(
             json_schema_extra=_closing_steps_schema,
             description=(
-                "Allowed here: video, html, pdf, quiz, moodle_activity and one "
-                "assessment step of purpose `final`. The `welcome` greeting is "
-                "welcome-only."
+                "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and "
+                "one assessment step of purpose `final`. The `welcome` greeting "
+                "and `route` are welcome-only."
             ),
         ),
     ] = None

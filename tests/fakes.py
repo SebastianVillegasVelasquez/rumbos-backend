@@ -12,6 +12,7 @@ from typing import Any, Never
 
 from uuid_utils.compat import uuid7
 
+from app.closing.eligibility import CompletionSnapshot
 from app.enums import AssetKind, AssetScope, BubbleStatus, KeyStatus, TenantStatus
 from app.exceptions import (
     ActivityAlreadyPlacedError,
@@ -722,6 +723,9 @@ class FakeCompletionProvider:
         self.done: dict[tuple[int, int], set[int]] = {}
         self.error: Exception | None = None
         self.calls = 0
+        self.fresh_asks = 0
+        # Reported by Moodle as not complete (the rest of a course's activities).
+        self.not_done: frozenset[int] = frozenset()
 
     def complete(self, course_id: int, user: int, *cmids: int) -> None:
         self.done.setdefault((course_id, user), set()).update(cmids)
@@ -736,3 +740,15 @@ class FakeCompletionProvider:
         if self.error:
             raise self.error
         return frozenset(self.done.get((course_id, moodle_user_id), set()))
+
+    async def completion_snapshot(
+        self, *, course_id: int, moodle_user_id: int, fresh: bool = False
+    ) -> CompletionSnapshot:
+        """Everything in `done` is reported complete; `omitted` ids are left out of
+        the answer entirely (as Moodle does for what the account cannot see)."""
+        self.calls += 1
+        self.fresh_asks += int(fresh)
+        if self.error:
+            raise self.error
+        done = frozenset(self.done.get((course_id, moodle_user_id), set()))
+        return CompletionSnapshot(done, done | self.not_done)

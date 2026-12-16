@@ -902,6 +902,7 @@ class SqlAlchemyPublicationRepository:
             "icon": BubbleIcon(data["icon"]) if data["icon"] else None,
             "skin_id": skin_or_none(data["skinId"], f"the skin of bubble {bubble_id}"),
             "sequence": data["sequence"],
+            "lesson_text": data.get("lessonText"),
         }
         if "content" in data:  # only content bubbles have any
             values["content"] = data["content"]

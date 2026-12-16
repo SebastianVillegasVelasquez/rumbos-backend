@@ -56,9 +56,10 @@ class Asset(BaseORM):
             " AND duration_seconds > 0 AND credit IS NOT NULL)"
             " OR (kind = 'cover' AND width IS NOT NULL AND height IS NOT NULL"
             " AND duration_seconds IS NULL)"
-            " OR (kind = 'document' AND width IS NULL AND height IS NULL"
+            " OR (kind IN ('document', 'font') AND width IS NULL AND height IS NULL"
             " AND duration_seconds IS NULL AND tenant_id IS NOT NULL)"
-            " OR (kind NOT IN ('audio', 'cover', 'document') AND width IS NOT NULL"
+            " OR (kind NOT IN ('audio', 'cover', 'document', 'font')"
+            " AND width IS NOT NULL"
             " AND height IS NOT NULL AND duration_seconds IS NULL"
             " AND tenant_id IS NOT NULL)",
             name="ck_assets_kind_fields",

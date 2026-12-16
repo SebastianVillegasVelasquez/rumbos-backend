@@ -96,6 +96,7 @@ ROUTES: dict[tuple[str, str], tuple[str, bool]] = {
     ("GET", "/trainer/assessments"): (STUDENT, False),
     ("GET", "/trainer/assessments/forms"): (EDITOR, False),
     ("GET", "/trainer/closing"): (STUDENT, False),
+    ("GET", "/trainer/closing/eligibility"): (STUDENT, False),
     ("GET", "/trainer/audio/{audio_id}"): (STUDENT, False),
     ("GET", "/trainer/catalog"): (STUDENT, False),
     ("GET", "/trainer/progress"): (STUDENT, False),

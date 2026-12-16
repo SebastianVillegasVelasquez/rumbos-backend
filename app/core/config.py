@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     # PDF documents for welcome-flow steps (see `app.assets.document`): the
     # largest accepted file, and how long inspecting one may take before it is
     # refused as corrupt. They count against the same storage quota.
+    # A WOFF2 for a level's theme (see `app.assets.font`); same storage quota.
+    assets_max_font_bytes: int = Field(default=300 * 1024, ge=1)
     document_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     document_scan_timeout_seconds: float = Field(default=10.0, gt=0)
 
@@ -119,6 +121,9 @@ class Settings(BaseSettings):
     # `python -m app.scripts.mirror`); a tenant without one is skipped.
     passback_sender: Literal["none", "fake", "http"] = "none"
     passback_http_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    # How long a submission waits for Moodle when it sends its result at once
+    # (see `app.passback.immediate`). 0: leave every result to `sync-run`.
+    passback_inline_timeout_seconds: float = Field(default=5.0, ge=0, le=30)
     passback_issuer: str = "rumbos-backend"
     passback_key_id: str = "passback-1"
     # EC P-256 private key in PEM; the public half goes to Moodle.
@@ -130,6 +135,11 @@ class Settings(BaseSettings):
     # become eligible again when the filter is removed. Exam definitions belong
     # to no course and are always sent.
     passback_only_courses: Annotated[tuple[int, ...] | None, NoDecode] = None
+    # On: a result is sent only if its (tenant, course) was enabled with
+    # `python -m app.scripts.passback courses`, read from the database at every
+    # send, so a course is turned on or off without a restart. With
+    # `passback_only_courses` also set, a result must pass both.
+    passback_course_allowlist: bool = False
     # Whether the final exam waits for the student to finish the SCORM content
     # shown on the map. `off` is the behaviour before the gate existed (nothing
     # is checked, the exam stays in the trainer list, and every start logs a
@@ -138,6 +148,11 @@ class Settings(BaseSettings):
     # `observe` (interim) reports the journey from the attempts and keeps the
     # attempt rules, but never checks the content: see docs/CLOSING-GATE.md.
     closing_gate_mode: Literal["off", "observe", "enforce"] = "off"
+    # How long one student's Moodle completion snapshot may be reused (closing
+    # eligibility), and the least time between two forced re-reads of it. See
+    # `app.closing.providers` for the reasoning. Per process.
+    closing_completion_ttl_seconds: float = Field(default=15.0, ge=0)
+    closing_refresh_min_interval_seconds: float = Field(default=5.0, ge=0)
     # Practice attempts older than this many days are purged by the CLI.
     trainer_retention_days: int = Field(default=90, ge=1)
 

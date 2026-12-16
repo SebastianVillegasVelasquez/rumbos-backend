@@ -77,6 +77,7 @@ class PublishedMapService:
                     ),
                     publication_number=row.number,
                     published_at=row.published_at,
+                    theme=row.snapshot["settings"].get("theme"),
                 )
             )
         return PublishedMapList(items=items, total=total, limit=limit, offset=offset)
@@ -125,6 +126,7 @@ class PublishedMapService:
                     icon=BubbleIcon(b["icon"]) if b["icon"] else None,
                     skin_id=b["skinId"],
                     sequence=b["sequence"],
+                    lesson_text=b.get("lessonText"),
                     status=statuses.get(uuid.UUID(b["id"]), BubbleStatus.NO_COMPLETE),
                 )
                 for b in snap["bubbles"]
