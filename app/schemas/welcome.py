@@ -21,7 +21,7 @@ flow always loads.
 
 import re
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import (
     BeforeValidator,
@@ -35,6 +35,7 @@ from pydantic import (
     model_serializer,
     model_validator,
 )
+from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
 from app.schemas.base import ApiModel
@@ -54,6 +55,7 @@ WORD_MAX = 40
 MAX_WORDS = 8
 MAX_WORD_SECOND = 4 * 60 * 60
 MAX_ROUTE_STOPS = 6
+PASS_MAX = 20
 # What `html` and `css` may weigh, in UTF-8 bytes, per field and over the flow.
 MAX_HTML_BYTES = 100 * 1024
 MAX_CSS_BYTES = 50 * 1024
@@ -134,22 +136,41 @@ class VideoWord(_Strict):
     at_seconds: Annotated[int, Field(strict=True, ge=0, le=MAX_WORD_SECOND)]
 
 
-class VideoStep(_StepBase):
+class _OmitUnset(_StepBase):
+    """Optional fields are left out when unset, so flows saved before they
+    existed are stored, returned and hashed exactly as they were."""
+
+    _optional: ClassVar[tuple[str, ...]] = ()
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> Any:
+        data = handler(self)
+        for name in self._optional:
+            if getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(to_camel(name), None)
+        return data
+
+
+class VideoQuestion(_Strict):
+    """Asked beside the video. A preference: no right answer, never gates."""
+
+    prompt: Line = Field(min_length=1, max_length=QUIZ_TEXT_MAX)
+    choices: list[Annotated[Line, Field(min_length=1, max_length=ACK_LABEL_MAX)]] = (
+        Field(min_length=2, max_length=4)
+    )
+
+
+class VideoStep(_OmitUnset):
     type: Literal["video"]
     video: WelcomeVideo
     allow_fallback: StrictBool = True
     words: list[VideoWord] | None = Field(default=None, max_length=MAX_WORDS)
 
-    _no_empty = field_validator("words")(lambda v: v or None)
+    question: VideoQuestion | None = None
 
-    # Absent when there are none, so flows saved before words existed are
-    # stored, returned and hashed exactly as they were.
-    @model_serializer(mode="wrap")
-    def _omit_no_words(self, handler: SerializerFunctionWrapHandler) -> Any:
-        data = handler(self)
-        if self.words is None:
-            data.pop("words", None)
-        return data
+    _optional = ("words", "question")
+    _no_empty = field_validator("words")(lambda v: v or None)
 
 
 class HtmlStep(_StepBase):
@@ -205,7 +226,7 @@ class MoodleActivityStep(_StepBase):
     cmid: Annotated[int, Field(strict=True, gt=0)]
 
 
-class AssessmentStep(_StepBase):
+class AssessmentStep(_OmitUnset):
     """A native exam (see `MapSettings.assessments`): the check-in in the
     welcome flow, the final exam in the closing flow (`flow_problems` refuses
     the wrong one in each). The existing `quiz` step stays as a fallback until
@@ -213,6 +234,12 @@ class AssessmentStep(_StepBase):
 
     type: Literal["assessment"]
     purpose: Literal["check_in", "final"]
+    # What the boarding pass of the check-in reads; unset: the frontend's words.
+    pass_from: Line | None = Field(default=None, max_length=PASS_MAX)
+    pass_to: Line | None = Field(default=None, max_length=PASS_MAX)
+
+    _optional = ("pass_from", "pass_to")
+    _no_empty = field_validator("pass_from", "pass_to")(_empty_is_none)
 
 
 class RouteStop(_Strict):
@@ -242,11 +269,16 @@ class RouteStep(_StepBase):
     stops: list[RouteStop] = Field(min_length=1, max_length=MAX_ROUTE_STOPS)
 
 
-class StampStep(_StepBase):
+class StampStep(_OmitUnset):
     """The passport stamp of a closing flow. The frontend stamps what really
-    happened; there is nothing to configure beyond the title."""
+    happened; only its label is configurable."""
 
     type: Literal["stamp"]
+    # Printed on the stamp above the outcome, such as the course level.
+    label: Line | None = Field(default=None, max_length=PASS_MAX)
+
+    _optional = ("label",)
+    _no_empty = field_validator("label")(_empty_is_none)
 
 
 Step = Annotated[

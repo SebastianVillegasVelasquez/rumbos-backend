@@ -35,3 +35,18 @@ def test_route_is_welcome_only_and_stamp_closing_only() -> None:
     assert [p["code"] for p in flow_problems(welcome(STAMP))] == [
         "step_type_not_allowed"
     ]
+
+
+def test_optional_texts_are_stored_only_when_written() -> None:
+    check_in = {
+        "type": "assessment",
+        "key": "checkin1",
+        "title": "Check-in",
+        "purpose": "check_in",
+    }
+    question = {"prompt": "Why?", "choices": ["A", "B"]}
+    plain = welcome(VIDEO, check_in).model_dump(mode="json", by_alias=True)["steps"]
+    assert "question" not in plain[0] and "passTo" not in plain[1]
+    full = welcome({**VIDEO, "question": question}, {**check_in, "passTo": "B2"})
+    stored = full.model_dump(mode="json", by_alias=True)["steps"]
+    assert stored[0]["question"] == question and stored[1]["passTo"] == "B2"

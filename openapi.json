@@ -4800,7 +4800,7 @@
         "title": "AssessmentSettings",
         "description": "The native check-in and final exam. A pass in either completes the\ncourse (through the Moodle passback) while `exemption.enabled`."
       },
-      "AssessmentStep": {
+      "AssessmentStep-Input": {
         "properties": {
           "key": {
             "type": "string",
@@ -4837,6 +4837,30 @@
               "final"
             ],
             "title": "Purpose"
+          },
+          "passFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passfrom"
+          },
+          "passTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passto"
           }
         },
         "additionalProperties": false,
@@ -4850,6 +4874,7 @@
         "title": "AssessmentStep",
         "description": "A native exam (see `MapSettings.assessments`): the check-in in the\nwelcome flow, the final exam in the closing flow (`flow_problems` refuses\nthe wrong one in each). The existing `quiz` step stays as a fallback until\nthe passback is verified."
       },
+      "AssessmentStep-Output": {},
       "AssetKind": {
         "type": "string",
         "enum": [
@@ -6467,7 +6492,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/AssessmentStep"
+                          "$ref": "#/components/schemas/AssessmentStep-Input"
                         }
                       ],
                       "properties": {
@@ -6482,18 +6507,18 @@
                       "$ref": "#/components/schemas/RouteStep"
                     },
                     {
-                      "$ref": "#/components/schemas/StampStep"
+                      "$ref": "#/components/schemas/StampStep-Input"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
-                      "assessment": "#/components/schemas/AssessmentStep",
+                      "assessment": "#/components/schemas/AssessmentStep-Input",
                       "html": "#/components/schemas/HtmlStep",
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "stamp": "#/components/schemas/StampStep",
+                      "stamp": "#/components/schemas/StampStep-Input",
                       "video": "#/components/schemas/VideoStep-Input"
                     }
                   }
@@ -6603,7 +6628,7 @@
                     {
                       "allOf": [
                         {
-                          "$ref": "#/components/schemas/AssessmentStep"
+                          "$ref": "#/components/schemas/AssessmentStep-Output"
                         }
                       ],
                       "properties": {
@@ -6618,18 +6643,18 @@
                       "$ref": "#/components/schemas/RouteStep"
                     },
                     {
-                      "$ref": "#/components/schemas/StampStep"
+                      "$ref": "#/components/schemas/StampStep-Output"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
-                      "assessment": "#/components/schemas/AssessmentStep",
+                      "assessment": "#/components/schemas/AssessmentStep-Output",
                       "html": "#/components/schemas/HtmlStep",
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "stamp": "#/components/schemas/StampStep",
+                      "stamp": "#/components/schemas/StampStep-Output",
                       "video": "#/components/schemas/VideoStep-Output"
                     }
                   }
@@ -10656,7 +10681,7 @@
         "title": "SkinUpdate",
         "description": "Partial update: only fields present in the request are applied."
       },
-      "StampStep": {
+      "StampStep-Input": {
         "properties": {
           "key": {
             "type": "string",
@@ -10685,6 +10710,18 @@
             "type": "string",
             "const": "stamp",
             "title": "Type"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
           }
         },
         "additionalProperties": false,
@@ -10695,8 +10732,9 @@
           "type"
         ],
         "title": "StampStep",
-        "description": "The passport stamp of a closing flow. The frontend stamps what really\nhappened; there is nothing to configure beyond the title."
+        "description": "The passport stamp of a closing flow. The frontend stamps what really\nhappened; only its label is configurable."
       },
+      "StampStep-Output": {},
       "StateColors": {
         "properties": {
           "fill": {
@@ -10849,6 +10887,35 @@
         ],
         "title": "VideoBlock"
       },
+      "VideoQuestion": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "choices": {
+            "items": {
+              "type": "string",
+              "maxLength": 160,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Choices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prompt",
+          "choices"
+        ],
+        "title": "VideoQuestion",
+        "description": "Asked beside the video. A preference: no right answer, never gates."
+      },
       "VideoStep-Input": {
         "properties": {
           "key": {
@@ -10901,6 +10968,16 @@
               }
             ],
             "title": "Words"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VideoQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -11138,25 +11215,25 @@
                       "$ref": "#/components/schemas/MoodleActivityStep"
                     },
                     {
-                      "$ref": "#/components/schemas/AssessmentStep"
+                      "$ref": "#/components/schemas/AssessmentStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/RouteStep"
                     },
                     {
-                      "$ref": "#/components/schemas/StampStep"
+                      "$ref": "#/components/schemas/StampStep-Input"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
-                      "assessment": "#/components/schemas/AssessmentStep",
+                      "assessment": "#/components/schemas/AssessmentStep-Input",
                       "html": "#/components/schemas/HtmlStep",
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
                       "route": "#/components/schemas/RouteStep",
-                      "stamp": "#/components/schemas/StampStep",
+                      "stamp": "#/components/schemas/StampStep-Input",
                       "video": "#/components/schemas/VideoStep-Input",
                       "welcome": "#/components/schemas/WelcomeStep"
                     }
@@ -11311,25 +11388,25 @@
                       "$ref": "#/components/schemas/MoodleActivityStep"
                     },
                     {
-                      "$ref": "#/components/schemas/AssessmentStep"
+                      "$ref": "#/components/schemas/AssessmentStep-Output"
                     },
                     {
                       "$ref": "#/components/schemas/RouteStep"
                     },
                     {
-                      "$ref": "#/components/schemas/StampStep"
+                      "$ref": "#/components/schemas/StampStep-Output"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "type",
                     "mapping": {
-                      "assessment": "#/components/schemas/AssessmentStep",
+                      "assessment": "#/components/schemas/AssessmentStep-Output",
                       "html": "#/components/schemas/HtmlStep",
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
                       "route": "#/components/schemas/RouteStep",
-                      "stamp": "#/components/schemas/StampStep",
+                      "stamp": "#/components/schemas/StampStep-Output",
                       "video": "#/components/schemas/VideoStep-Output",
                       "welcome": "#/components/schemas/WelcomeStep"
                     }
