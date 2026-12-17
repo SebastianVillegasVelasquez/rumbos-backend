@@ -82,17 +82,22 @@ def test_maps_saved_before_load_unchanged() -> None:
 
 def test_openapi_says_what_the_closing_flow_may_hold() -> None:
     schemas = app.openapi()["components"]["schemas"]
-    steps = schemas["ClosingFlow"]["properties"]["steps"]
-    items = next(b["items"] for b in steps["anyOf"] if "items" in b)
-    refs = [r.get("$ref", "") or r["allOf"][0]["$ref"] for r in items["oneOf"]]
-    assert [r.rsplit("/", 1)[1] for r in refs] == [
-        "VideoStep",
-        "HtmlStep",
-        "PdfStep",
-        "QuizStep",
-        "MoodleActivityStep",
-        "AssessmentStep",
-    ]
-    exam = items["oneOf"][-1]
-    assert exam["properties"]["purpose"]["const"] == "final"
-    assert "welcome" not in items["discriminator"]["mapping"]
+    # What goes in and what comes out may be published as two schemas.
+    names = [n for n in schemas if n.split("-")[0] == "ClosingFlow"]
+    assert names
+    for name in names:
+        steps = schemas[name]["properties"]["steps"]
+        items = next(b["items"] for b in steps["anyOf"] if "items" in b)
+        refs = [r.get("$ref", "") or r["allOf"][0]["$ref"] for r in items["oneOf"]]
+        assert [r.rsplit("/", 1)[1].split("-")[0] for r in refs] == [
+            "VideoStep",
+            "HtmlStep",
+            "PdfStep",
+            "QuizStep",
+            "MoodleActivityStep",
+            "AssessmentStep",
+            "StampStep",
+        ]
+        exam = items["oneOf"][-2]
+        assert exam["properties"]["purpose"]["const"] == "final"
+        assert "welcome" not in items["discriminator"]["mapping"]

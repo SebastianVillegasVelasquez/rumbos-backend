@@ -421,7 +421,9 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         if items is None:
             continue
         refs = items["oneOf"]
-        kept = [r for r in refs if not r["$ref"].endswith(("WelcomeStep", "RouteStep"))]
+        # A ref may carry a suffix (`RouteStep-Input__1`), so match the class name.
+        welcome_only = {"WelcomeStep", "RouteStep"}
+        kept = [r for r in refs if welcome_only.isdisjoint(re.split("__|-", r["$ref"]))]
         for index, ref in enumerate(kept):
             if "AssessmentStep" in ref["$ref"]:
                 kept[index] = {

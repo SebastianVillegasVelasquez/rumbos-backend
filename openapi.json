@@ -6512,9 +6512,6 @@
                 "items": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/WelcomeStep"
-                    },
-                    {
                       "$ref": "#/components/schemas/VideoStep-Input"
                     },
                     {
@@ -6542,9 +6539,6 @@
                         }
                       },
                       "description": "In a closing flow the purpose is `final`."
-                    },
-                    {
-                      "$ref": "#/components/schemas/RouteStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Input"
@@ -6648,9 +6642,6 @@
                 "items": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/WelcomeStep"
-                    },
-                    {
                       "$ref": "#/components/schemas/VideoStep-Output"
                     },
                     {
@@ -6678,9 +6669,6 @@
                         }
                       },
                       "description": "In a closing flow the purpose is `final`."
-                    },
-                    {
-                      "$ref": "#/components/schemas/RouteStep-Output"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Output"
