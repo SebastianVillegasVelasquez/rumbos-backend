@@ -101,3 +101,13 @@ def test_openapi_says_what_the_closing_flow_may_hold() -> None:
         exam = items["oneOf"][-2]
         assert exam["properties"]["purpose"]["const"] == "final"
         assert "welcome" not in items["discriminator"]["mapping"]
+
+
+def test_openapi_says_a_stamp_may_name_a_picture_per_outcome() -> None:
+    # The output schema of the steps that omit unset fields is left open by the
+    # serializer, so the written shape is the contract.
+    stamp = app.openapi()["components"]["schemas"]["StampStep-Input"]
+    for field in ("passedAssetId", "visitedAssetId"):
+        kinds = [b.get("type") for b in stamp["properties"][field]["anyOf"]]
+        assert kinds == ["string", "null"], field
+    assert "passedAssetId" not in stamp.get("required", [])

@@ -10901,6 +10901,30 @@
               }
             ],
             "title": "Label"
+          },
+          "passedAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passedassetid"
+          },
+          "visitedAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitedassetid"
           }
         },
         "additionalProperties": false,
@@ -10911,7 +10935,7 @@
           "type"
         ],
         "title": "StampStep",
-        "description": "The passport stamp of a closing flow. The frontend stamps what really\nhappened; only its label is configurable."
+        "description": "The passport stamp of a closing flow. The frontend stamps what really\nhappened; the label and the stamp's own picture are configurable.\n\nEach outcome has its own optional picture: an image asset of the tenant (a\nPNG, so its transparency survives). An outcome without one is drawn by the\nfrontend as before, so one picture never stands in for the other."
       },
       "StampStep-Output": {},
       "StateColors": {
