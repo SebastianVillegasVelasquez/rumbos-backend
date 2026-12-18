@@ -97,6 +97,9 @@ ROUTES: dict[tuple[str, str], tuple[str, bool]] = {
     ("GET", "/trainer/assessments/forms"): (EDITOR, False),
     ("GET", "/trainer/closing"): (STUDENT, False),
     ("GET", "/trainer/closing/eligibility"): (STUDENT, False),
+    ("GET", "/trainer/closing/suitcase"): (STUDENT, False),
+    ("PUT", "/trainer/closing/suitcase/{step_key}"): (STUDENT, False),
+    ("DELETE", "/trainer/closing/suitcase"): (STUDENT, False),
     ("GET", "/trainer/audio/{audio_id}"): (STUDENT, False),
     ("GET", "/trainer/catalog"): (STUDENT, False),
     ("GET", "/trainer/progress"): (STUDENT, False),
@@ -241,6 +244,7 @@ def _path(template: str, map_id: str) -> str:
         audio_id="listening.a.01",
         session_id=uuid.uuid4(),
         entry_id="v.1",
+        step_key="cierre01",
     )
 
 

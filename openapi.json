@@ -4025,6 +4025,164 @@
           }
         }
       }
+    },
+    "/api/v1/trainer/closing/suitcase": {
+      "get": {
+        "tags": [
+          "trainer"
+        ],
+        "summary": "Get Suitcase",
+        "operationId": "get_suitcase_api_v1_trainer_closing_suitcase_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuitcaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "trainer"
+        ],
+        "summary": "Empty",
+        "description": "Empties the caller's own suitcase in this course.",
+        "operationId": "empty_api_v1_trainer_closing_suitcase_delete",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuitcaseEmptied"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainer/closing/suitcase/{step_key}": {
+      "put": {
+        "tags": [
+          "trainer"
+        ],
+        "summary": "Keep",
+        "description": "Puts a step in the suitcase (idempotent) and answers with the whole bag.",
+        "operationId": "keep_api_v1_trainer_closing_suitcase__step_key__put",
+        "parameters": [
+          {
+            "name": "step_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "title": "Step Key"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuitcaseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10940,6 +11098,55 @@
           "glow"
         ],
         "title": "StateColors"
+      },
+      "SuitcaseEmptied": {
+        "properties": {
+          "removed": {
+            "type": "integer",
+            "title": "Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "removed"
+        ],
+        "title": "SuitcaseEmptied"
+      },
+      "SuitcaseItemOut": {
+        "properties": {
+          "step_key": {
+            "type": "string",
+            "title": "Step Key"
+          },
+          "kept_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Kept At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_key",
+          "kept_at"
+        ],
+        "title": "SuitcaseItemOut"
+      },
+      "SuitcaseOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuitcaseItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "SuitcaseOut",
+        "description": "What the student chose to keep, oldest first. Only the keys: the client\nalready holds the flow and shows the titles. It says nothing about passing\nor completing a step."
       },
       "Sync": {
         "properties": {
