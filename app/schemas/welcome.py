@@ -277,13 +277,20 @@ class RouteStep(_OmitUnset):
 
 class StampStep(_OmitUnset):
     """The passport stamp of a closing flow. The frontend stamps what really
-    happened; only its label is configurable."""
+    happened; the label and the stamp's own picture are configurable.
+
+    Each outcome has its own optional picture: an image asset of the tenant (a
+    PNG, so its transparency survives). An outcome without one is drawn by the
+    frontend as before, so one picture never stands in for the other."""
 
     type: Literal["stamp"]
     # Printed on the stamp above the outcome, such as the course level.
     label: Line | None = Field(default=None, max_length=PASS_MAX)
+    # The custom stamp for a student who passed / who only visited.
+    passed_asset_id: uuid.UUID | None = None
+    visited_asset_id: uuid.UUID | None = None
 
-    _optional = ("label",)
+    _optional = ("label", "passed_asset_id", "visited_asset_id")
     _no_empty = field_validator("label")(_empty_is_none)
 
 

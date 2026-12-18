@@ -74,7 +74,12 @@ from app.schemas.welcome import PdfStep, WelcomeDocument
 from app.services.publication_service import publication_infos
 from app.view3d.validation import check_view3d
 from app.welcome_flow.documents import unique_in_order, usable_documents
-from app.welcome_flow.flow import flow_problems, settings_flows, settings_pdf_ids
+from app.welcome_flow.flow import (
+    flow_problems,
+    settings_flows,
+    settings_pdf_ids,
+    stamp_images,
+)
 
 
 def is_bubble_candidate(module: MoodleModule) -> bool:
@@ -541,8 +546,37 @@ class CourseMapService:
                             "available",
                         }
                     )
+        problems += await self._stamp_image_problems(settings)
         if problems:
             raise WelcomeInvalidError(problems)
+
+    async def _stamp_image_problems(
+        self, settings: MapSettings
+    ) -> list[dict[str, str]]:
+        """Every stamp picture must be a PNG image of this tenant that is in
+        service (another tenant's asset is not visible, so it does not exist)."""
+        named = [
+            (name, index, field, asset_id)
+            for name, flow in settings_flows(settings)
+            for index, field, asset_id in stamp_images(flow)
+        ]
+        if not named:
+            return []
+        found = await self._assets.get_many({asset_id for *_, asset_id in named})
+        problems: list[dict[str, str]] = []
+        for name, index, field, asset_id in named:
+            asset = found.get(asset_id)
+            path = f"{name}.steps[{index}].{field}"
+            if asset is None or asset.is_quarantined:
+                code, message = "asset_not_found", "The image does not exist"
+            elif asset.kind is not AssetKind.IMAGE:
+                code, message = "asset_wrong_kind", "The asset is not an image"
+            elif asset.mime != "image/png":
+                code, message = "stamp_not_png", "The stamp must be a PNG image"
+            else:
+                continue
+            problems.append({"path": path, "code": code, "message": message})
+        return problems
 
     async def _check_audio(self, settings: MapSettings) -> None:
         """Music must be an existing audio asset that is in service.

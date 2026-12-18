@@ -216,6 +216,21 @@ def settings_pdf_ids(settings: MapSettings) -> list[uuid.UUID]:
     ]
 
 
+def stamp_images(welcome: Welcome) -> list[tuple[int, str, uuid.UUID]]:
+    """The pictures the stamp steps of a flow name: step position, the field
+    (`passedAssetId` / `visitedAssetId`, as the JSON spells it) and the asset."""
+    found: list[tuple[int, str, uuid.UUID]] = []
+    for index, step in enumerate(welcome.steps or []):
+        if isinstance(step, StampStep):
+            for field, asset_id in (
+                ("passedAssetId", step.passed_asset_id),
+                ("visitedAssetId", step.visited_asset_id),
+            ):
+                if asset_id is not None:
+                    found.append((index, field, asset_id))
+    return found
+
+
 def stored_pdf_ids(welcome: Mapping[str, Any] | None) -> list[uuid.UUID]:
     """The document of every PDF step of a stored flow, in step order."""
     found: list[uuid.UUID] = []
@@ -238,7 +253,7 @@ def stored_settings_pdf_ids(settings: Mapping[str, Any]) -> list[uuid.UUID]:
 
 def stored_flow_asset_ids(welcome: Mapping[str, Any] | None) -> set[uuid.UUID]:
     """The assets a stored welcome flow depends on: the document of every PDF
-    step and every image its HTML steps show. Read from the stored JSON, so it
+    step, every image its HTML steps show and the pictures of its stamp. Read from the stored JSON, so it
     works on a snapshot and never raises on what it does not recognise."""
     found: set[uuid.UUID] = set()
     for step in (welcome or {}).get("steps") or []:
@@ -251,6 +266,12 @@ def stored_flow_asset_ids(welcome: Mapping[str, Any] | None) -> set[uuid.UUID]:
                 pass
         elif step.get("type") == "html" and isinstance(step.get("html"), str):
             found.update(asset_ids_in(step["html"]))
+        elif step.get("type") == "stamp":
+            for field in ("passedAssetId", "visitedAssetId"):
+                try:
+                    found.add(uuid.UUID(str(step[field])))
+                except (KeyError, ValueError):
+                    pass
     return found
 
 

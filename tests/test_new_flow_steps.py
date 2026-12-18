@@ -86,3 +86,19 @@ def test_the_boarding_pass_name_is_optional_and_bounded() -> None:
     assert stored(passBrand="Puerto")["passBrand"] == "Puerto"
     with pytest.raises(ValidationError):
         stored(passBrand="x" * 41)
+
+
+def test_a_stamp_may_name_a_picture_for_each_outcome() -> None:
+    passed, visited = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", None
+    plain = welcome(STAMP).model_dump(mode="json", by_alias=True)["steps"][0]
+    assert "passedAssetId" not in plain and "visitedAssetId" not in plain
+
+    custom = welcome({**STAMP, "passedAssetId": passed, "visitedAssetId": visited})
+    stored = custom.model_dump(mode="json", by_alias=True)["steps"][0]
+    assert stored["passedAssetId"] == passed
+    assert "visitedAssetId" not in stored
+
+
+def test_a_stamp_picture_must_be_an_asset_id() -> None:
+    with pytest.raises(ValidationError):
+        welcome({**STAMP, "passedAssetId": "not-an-id"})

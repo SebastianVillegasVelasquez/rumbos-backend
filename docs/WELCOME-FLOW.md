@@ -45,6 +45,7 @@ Every step has:
 | `pdf` | `assetId`, `ack`, `minSeconds` | the asset must be a usable document (`document_unavailable`) |
 | `quiz` | `cmid` (positive or null), `intro`, `outcomeAbove`, `outcomeBelow` (<=300 each) | at most 3 (`quiz_too_many`); the backend never grades |
 | `moodle_activity` | `cmid` (integer > 0, required) | an activity of the course opened from Moodle, see "The `moodle_activity` step" |
+| `stamp` | `label` (<=40), `passedAssetId`, `visitedAssetId` (both optional) | closing flow only. A picture is an `image` asset of the tenant and a PNG, so its transparency stays (`asset_not_found`, `asset_wrong_kind`, `stamp_not_png` at `closing.steps[n].passedAssetId`). Each outcome has its own picture; an outcome without one is drawn by the frontend |
 
 Flow limits: at most 12 steps (`steps_too_many`) and at most 400 KB of HTML plus
 CSS together (`flow_too_large`).
