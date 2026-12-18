@@ -1112,3 +1112,26 @@ the real latency of that call.
   an outage into lost results. `passback check` alerts on age instead.
 - **A 2xx or 4xx without the plugin's body is transient.** A wrong endpoint then
   retries until `check` reports it, in place of parking every result.
+
+## D77. The closing suitcase is a stored choice, never a result
+
+The closing scene's suitcase held its keepsakes in component state, so a reload
+or another device emptied it. D29 (no per-student closing state) still holds for
+everything that counts as progress or as a result; the suitcase is the one
+exception, and it is only a choice.
+
+- **One table, `suitcase_items`:** tenant, course, user (`sub`) and the step key,
+  unique on all four. `created_at` is when it went in. Tenant-scoped like the
+  practice rows, so another course or tenant never sees it.
+- **Three routes under `/trainer/closing/suitcase`:** `GET` (the keys and when),
+  `PUT /{step_key}` (idempotent, answers with the whole bag) and `DELETE` (the
+  student empties their own bag). Students and editors in preview.
+- **Only keepsakes can be kept.** A key must be a `video`, `html`, `pdf` or
+  `moodle_activity` step of an enabled closing flow of the course (published for
+  students, draft in preview), else 404. An exam, a quiz or the stamp cannot be
+  put in: whether the student passed stays the exam attempts' word, and whether
+  they completed a step stays Moodle's. The client cannot declare either by
+  keeping something.
+- **It does not unlock anything.** No gate or eligibility rule reads it.
+- **Erasure:** `DELETE /trainer/closing/suitcase` empties the caller's bag. The
+  operator command `python -m app.scripts.practice erase` does not touch it yet.

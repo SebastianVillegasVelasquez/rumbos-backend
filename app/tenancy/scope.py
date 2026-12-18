@@ -53,6 +53,7 @@ from app.models import (
     Publication,
     SavedWord,
     Skin,
+    SuitcaseItem,
 )
 
 SCOPE_KEY = "rumbos.scope"
@@ -60,7 +61,13 @@ TENANT_WIDE = "tenant_wide"
 
 # Tables whose rows carry a `tenant_id`, stamped when they are created.
 # Rows of one user of one course (tenant and course stamped).
-_COURSE_ROWS = (AssessmentAttempt, PracticeSession, SavedWord, PracticeReport)
+_COURSE_ROWS = (
+    AssessmentAttempt,
+    PracticeSession,
+    SavedWord,
+    PracticeReport,
+    SuitcaseItem,
+)
 _STAMPED = (CourseMap, Bubble, Asset, Skin, *_COURSE_ROWS)
 # Tables that hang off a map and have no `tenant_id` of their own.
 _VIA_MAP = (CourseMapSkinRule, CourseMapView3dBinding, Publication)

@@ -19,6 +19,7 @@ from app.api.routes import (
     publications,
     published,
     skins,
+    suitcase,
     trainer_audio,
     view3d,
 )
@@ -179,6 +180,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(trainer_audio.router, prefix=API_PREFIX)
     application.include_router(practice.router, prefix=API_PREFIX)
     application.include_router(practice.editor_router, prefix=API_PREFIX)
+    application.include_router(suitcase.router, prefix=API_PREFIX)
     return application
 
 

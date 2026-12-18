@@ -24,6 +24,7 @@ from app.models.practice import (
 )
 from app.models.publication import Publication
 from app.models.skin import CourseMapSkinRule, Skin
+from app.models.suitcase import SuitcaseItem
 from app.models.tenant import Tenant, TenantKey
 from app.models.view3d import CourseMapView3dBinding
 
@@ -50,6 +51,7 @@ __all__ = [
     "Publication",
     "SavedWord",
     "Skin",
+    "SuitcaseItem",
     "Tenant",
     "TenantKey",
     "UsedJti",
