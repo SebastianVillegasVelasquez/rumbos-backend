@@ -382,6 +382,7 @@ async def test_responses_are_camel_case(client: httpx.AsyncClient) -> None:
         "y",
         "icon",
         "status",
+        "lessonText",
         "skinId",
         "sequence",
         "version",

@@ -55,7 +55,9 @@ WORD_MAX = 40
 MAX_WORDS = 8
 MAX_WORD_SECOND = 4 * 60 * 60
 MAX_ROUTE_STOPS = 6
+STOP_TEXT_MAX = 600
 PASS_MAX = 20
+BRAND_MAX = 40
 # What `html` and `css` may weigh, in UTF-8 bytes, per field and over the flow.
 MAX_HTML_BYTES = 100 * 1024
 MAX_CSS_BYTES = 50 * 1024
@@ -238,35 +240,39 @@ class AssessmentStep(_OmitUnset):
     pass_from: Line | None = Field(default=None, max_length=PASS_MAX)
     pass_to: Line | None = Field(default=None, max_length=PASS_MAX)
 
-    _optional = ("pass_from", "pass_to")
-    _no_empty = field_validator("pass_from", "pass_to")(_empty_is_none)
+    # The name printed on the ticket, such as the school or the programme.
+    pass_brand: Line | None = Field(default=None, max_length=BRAND_MAX)
+
+    _optional = ("pass_from", "pass_to", "pass_brand")
+    _no_empty = field_validator("pass_from", "pass_to", "pass_brand")(_empty_is_none)
 
 
 class RouteStop(_Strict):
+    """One point of the step by step explanation."""
+
     title: Line = Field(min_length=1, max_length=STEP_TITLE_MAX)
-    question: Line = Field(min_length=1, max_length=QUIZ_TEXT_MAX)
-    options: list[Annotated[Line, Field(min_length=1, max_length=ACK_LABEL_MAX)]] = (
-        Field(min_length=2, max_length=4)
-    )
-    # Position of the right option. Practice, not assessment: it travels to the
-    # client, which lets a wrong answer be tried again.
-    correct: Annotated[int, Field(strict=True, ge=0, le=3)]
+    text: str | None = Field(default=None, max_length=STOP_TEXT_MAX)
+    # A stop once asked a question. Flows saved then still load; nothing shows it.
+    question: Line | None = Field(default=None, max_length=QUIZ_TEXT_MAX)
+    options: (
+        list[Annotated[Line, Field(min_length=1, max_length=ACK_LABEL_MAX)]] | None
+    ) = Field(default=None, max_length=4)
+    correct: Annotated[int, Field(strict=True, ge=0, le=3)] | None = None
 
-    @model_validator(mode="after")
-    def _correct_is_an_option(self) -> "RouteStop":
-        if self.correct >= len(self.options):
-            raise PydanticCustomError(
-                "route_correct_out_of_range", "The correct option does not exist"
-            )
-        return self
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> Any:
+        return {key: value for key, value in handler(self).items() if value is not None}
 
 
-class RouteStep(_StepBase):
-    """A short route of stops, each with one question. Write questions that do
-    not repeat the diagnostic's."""
+class RouteStep(_OmitUnset):
+    """How the student will go through the course: an introduction and its stops."""
 
     type: Literal["route"]
+    intro: str | None = Field(default=None, max_length=STOP_TEXT_MAX)
     stops: list[RouteStop] = Field(min_length=1, max_length=MAX_ROUTE_STOPS)
+
+    _optional = ("intro",)
+    _no_empty = field_validator("intro")(_empty_is_none)
 
 
 class StampStep(_OmitUnset):
@@ -415,7 +421,9 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         if items is None:
             continue
         refs = items["oneOf"]
-        kept = [r for r in refs if not r["$ref"].endswith(("WelcomeStep", "RouteStep"))]
+        # A ref may carry a suffix (`RouteStep-Input__1`), so match the class name.
+        welcome_only = {"WelcomeStep", "RouteStep"}
+        kept = [r for r in refs if welcome_only.isdisjoint(re.split("__|-", r["$ref"]))]
         for index, ref in enumerate(kept):
             if "AssessmentStep" in ref["$ref"]:
                 kept[index] = {

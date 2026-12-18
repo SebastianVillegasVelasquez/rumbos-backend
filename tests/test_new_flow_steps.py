@@ -1,3 +1,8 @@
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from app.schemas.welcome import Step
+
 """Route and stamp steps, and the words of a video step."""
 
 from typing import Any
@@ -50,3 +55,34 @@ def test_optional_texts_are_stored_only_when_written() -> None:
     full = welcome({**VIDEO, "question": question}, {**check_in, "passTo": "B2"})
     stored = full.model_dump(mode="json", by_alias=True)["steps"]
     assert stored[0]["question"] == question and stored[1]["passTo"] == "B2"
+
+
+def test_route_stops_carry_explanations() -> None:
+    stop = {"title": "Start at A1", "text": "No English needed."}
+    route = {**ROUTE, "stops": [stop], "intro": "Follow these steps."}
+    adapter: TypeAdapter[Step] = TypeAdapter(Step)
+    dumped = adapter.dump_python(adapter.validate_python(route), by_alias=True)
+
+    assert dumped["intro"] == "Follow these steps."
+    assert dumped["stops"] == [stop]
+
+
+def test_the_boarding_pass_name_is_optional_and_bounded() -> None:
+    step = {
+        "type": "assessment",
+        "key": "checkin01",
+        "title": "Entry",
+        "purpose": "check_in",
+    }
+    adapter: TypeAdapter[Step] = TypeAdapter(Step)
+
+    def stored(**extra: str) -> dict[str, Any]:
+        value = adapter.validate_python({**step, **extra})
+        dumped: dict[str, Any] = adapter.dump_python(value, by_alias=True)
+        return dumped
+
+    assert "passBrand" not in stored()
+    assert "passBrand" not in stored(passBrand="")
+    assert stored(passBrand="Puerto")["passBrand"] == "Puerto"
+    with pytest.raises(ValidationError):
+        stored(passBrand="x" * 41)

@@ -4862,6 +4862,18 @@
               }
             ],
             "title": "Passto"
+          },
+          "passBrand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passbrand"
           }
         },
         "additionalProperties": false,
@@ -6500,9 +6512,6 @@
                 "items": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/WelcomeStep"
-                    },
-                    {
                       "$ref": "#/components/schemas/VideoStep-Input"
                     },
                     {
@@ -6530,9 +6539,6 @@
                         }
                       },
                       "description": "In a closing flow the purpose is `final`."
-                    },
-                    {
-                      "$ref": "#/components/schemas/RouteStep"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Input"
@@ -6636,9 +6642,6 @@
                 "items": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/WelcomeStep"
-                    },
-                    {
                       "$ref": "#/components/schemas/VideoStep-Output"
                     },
                     {
@@ -6666,9 +6669,6 @@
                         }
                       },
                       "description": "In a closing flow the purpose is `final`."
-                    },
-                    {
-                      "$ref": "#/components/schemas/RouteStep"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Output"
@@ -9974,7 +9974,7 @@
         "title": "Role",
         "description": "What a bearer token may do (see `app.auth.principal`)."
       },
-      "RouteStep": {
+      "RouteStep-Input": {
         "properties": {
           "key": {
             "type": "string",
@@ -10004,9 +10004,21 @@
             "const": "route",
             "title": "Type"
           },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
           "stops": {
             "items": {
-              "$ref": "#/components/schemas/RouteStop"
+              "$ref": "#/components/schemas/RouteStop-Input"
             },
             "type": "array",
             "maxItems": 6,
@@ -10023,9 +10035,10 @@
           "stops"
         ],
         "title": "RouteStep",
-        "description": "A short route of stops, each with one question. Write questions that do\nnot repeat the diagnostic's."
+        "description": "How the student will go through the course: an introduction and its stops."
       },
-      "RouteStop": {
+      "RouteStep-Output": {},
+      "RouteStop-Input": {
         "properties": {
           "title": {
             "type": "string",
@@ -10033,40 +10046,70 @@
             "minLength": 1,
             "title": "Title"
           },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
           "question": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Question"
           },
           "options": {
-            "items": {
-              "type": "string",
-              "maxLength": 160,
-              "minLength": 1
-            },
-            "type": "array",
-            "maxItems": 4,
-            "minItems": 2,
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 160,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Options"
           },
           "correct": {
-            "type": "integer",
-            "maximum": 3.0,
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Correct"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "title",
-          "question",
-          "options",
-          "correct"
+          "title"
         ],
-        "title": "RouteStop"
+        "title": "RouteStop",
+        "description": "One point of the step by step explanation."
       },
+      "RouteStop-Output": {},
       "SaveAck": {
         "properties": {
           "saved_at": {
@@ -11446,7 +11489,7 @@
                       "$ref": "#/components/schemas/AssessmentStep-Input"
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Input"
@@ -11460,7 +11503,7 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "route": "#/components/schemas/RouteStep",
+                      "route": "#/components/schemas/RouteStep-Input",
                       "stamp": "#/components/schemas/StampStep-Input",
                       "video": "#/components/schemas/VideoStep-Input",
                       "welcome": "#/components/schemas/WelcomeStep"
@@ -11619,7 +11662,7 @@
                       "$ref": "#/components/schemas/AssessmentStep-Output"
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Output"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Output"
@@ -11633,7 +11676,7 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "route": "#/components/schemas/RouteStep",
+                      "route": "#/components/schemas/RouteStep-Output",
                       "stamp": "#/components/schemas/StampStep-Output",
                       "video": "#/components/schemas/VideoStep-Output",
                       "welcome": "#/components/schemas/WelcomeStep"
