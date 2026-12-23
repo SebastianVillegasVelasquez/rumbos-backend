@@ -43,6 +43,8 @@ python -m app.scripts.mirror configure --tenant <id|issuer> --endpoint https://m
 # The mirror, only after legal review
 python -m app.scripts.mirror configure --tenant <id|issuer> --export on
 python -m app.scripts.mirror sync --tenant <id|issuer> [--form <id>] [--apply]   # dry run unless --apply
+# The attempts closed before the export was on
+python -m app.scripts.mirror backfill --tenant <id|issuer> [--course <id>] [--apply]
 # The written text, only if the legal review covers it
 python -m app.scripts.mirror configure --tenant <id|issuer> --written-text on
 ```
