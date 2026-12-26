@@ -228,6 +228,18 @@ class MoodleActivityStep(_StepBase):
     cmid: Annotated[int, Field(strict=True, gt=0)]
 
 
+class SharedModuleStep(_StepBase):
+    """A SCORM that is the same in several courses ("Unidad 0 · Pilares
+    transversales") and is done once per student. `cmid` is this course's copy.
+
+    Whether the student already did it, here or in another course, is Moodle's
+    word (`completion` and `completedElsewhere` in the host's course state): the
+    frontend leaves the step out then. Nothing about it is stored here."""
+
+    type: Literal["shared_module"]
+    cmid: Annotated[int, Field(strict=True, gt=0)]
+
+
 class AssessmentStep(_OmitUnset):
     """A native exam (see `MapSettings.assessments`): the check-in in the
     welcome flow, the final exam in the closing flow (`flow_problems` refuses
@@ -301,6 +313,7 @@ Step = Annotated[
     | PdfStep
     | QuizStep
     | MoodleActivityStep
+    | SharedModuleStep
     | AssessmentStep
     | RouteStep
     | StampStep,
@@ -419,7 +432,7 @@ class Welcome(_Strict):
 
 def _closing_steps_schema(schema: dict[str, Any]) -> None:
     """Says in the schema what `flow_problems` enforces for a closing flow: no
-    `welcome` greeting or `route`, and an `assessment` step of purpose `final` only. The
+    `welcome` greeting, `route` or `shared_module`, and an `assessment` step of purpose `final` only. The
     runtime shape is the welcome flow's (so a refused step is reported with a
     `{path, code, message}` problem, not a generic validation error); only the
     document the frontend generates from differs."""
@@ -429,7 +442,7 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
             continue
         refs = items["oneOf"]
         # A ref may carry a suffix (`RouteStep-Input__1`), so match the class name.
-        welcome_only = {"WelcomeStep", "RouteStep"}
+        welcome_only = {"WelcomeStep", "RouteStep", "SharedModuleStep"}
         kept = [r for r in refs if welcome_only.isdisjoint(re.split("__|-", r["$ref"]))]
         for index, ref in enumerate(kept):
             if "AssessmentStep" in ref["$ref"]:
@@ -443,6 +456,7 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         if mapping:
             mapping.pop("welcome", None)
         mapping.pop("route", None)
+        mapping.pop("shared_module", None)
 
 
 class ClosingFlow(Welcome):
@@ -462,8 +476,8 @@ class ClosingFlow(Welcome):
             json_schema_extra=_closing_steps_schema,
             description=(
                 "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and "
-                "one assessment step of purpose `final`. The `welcome` greeting "
-                "and `route` are welcome-only."
+                "one assessment step of purpose `final`. The `welcome` greeting, "
+                "`route` and `shared_module` are welcome-only."
             ),
         ),
     ] = None

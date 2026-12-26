@@ -6723,7 +6723,7 @@
               }
             ],
             "title": "Steps",
-            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting and `route` are welcome-only."
+            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting, `route` and `shared_module` are welcome-only."
           },
           "title": {
             "anyOf": [
@@ -6853,7 +6853,7 @@
               }
             ],
             "title": "Steps",
-            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting and `route` are welcome-only."
+            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting, `route` and `shared_module` are welcome-only."
           },
           "title": {
             "anyOf": [
@@ -10755,6 +10755,53 @@
         ],
         "title": "Shared"
       },
+      "SharedModuleStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{6,16}$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory",
+            "default": true
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "default": 1
+          },
+          "type": {
+            "type": "string",
+            "const": "shared_module",
+            "title": "Type"
+          },
+          "cmid": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Cmid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "type",
+          "cmid"
+        ],
+        "title": "SharedModuleStep",
+        "description": "A SCORM that is the same in several courses (\"Unidad 0 · Pilares\ntransversales\") and is done once per student. `cmid` is this course's copy.\n\nWhether the student already did it, here or in another course, is Moodle's\nword (`completion` and `completedElsewhere` in the host's course state): the\nfrontend leaves the step out then. Nothing about it is stored here."
+      },
       "SkinCreate": {
         "properties": {
           "name": {
@@ -11717,6 +11764,9 @@
                       "$ref": "#/components/schemas/MoodleActivityStep"
                     },
                     {
+                      "$ref": "#/components/schemas/SharedModuleStep"
+                    },
+                    {
                       "$ref": "#/components/schemas/AssessmentStep-Input"
                     },
                     {
@@ -11735,6 +11785,7 @@
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
                       "route": "#/components/schemas/RouteStep-Input",
+                      "shared_module": "#/components/schemas/SharedModuleStep",
                       "stamp": "#/components/schemas/StampStep-Input",
                       "video": "#/components/schemas/VideoStep-Input",
                       "welcome": "#/components/schemas/WelcomeStep"
@@ -11890,6 +11941,9 @@
                       "$ref": "#/components/schemas/MoodleActivityStep"
                     },
                     {
+                      "$ref": "#/components/schemas/SharedModuleStep"
+                    },
+                    {
                       "$ref": "#/components/schemas/AssessmentStep-Output"
                     },
                     {
@@ -11908,6 +11962,7 @@
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
                       "route": "#/components/schemas/RouteStep-Output",
+                      "shared_module": "#/components/schemas/SharedModuleStep",
                       "stamp": "#/components/schemas/StampStep-Output",
                       "video": "#/components/schemas/VideoStep-Output",
                       "welcome": "#/components/schemas/WelcomeStep"

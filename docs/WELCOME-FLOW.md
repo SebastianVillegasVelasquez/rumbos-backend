@@ -45,6 +45,7 @@ Every step has:
 | `pdf` | `assetId`, `ack`, `minSeconds` | the asset must be a usable document (`document_unavailable`) |
 | `quiz` | `cmid` (positive or null), `intro`, `outcomeAbove`, `outcomeBelow` (<=300 each) | at most 3 (`quiz_too_many`); the backend never grades |
 | `moodle_activity` | `cmid` (integer > 0, required) | an activity of the course opened from Moodle, see "The `moodle_activity` step" |
+| `shared_module` | `cmid` (integer > 0, required) | welcome flow only. A SCORM done once per student across courses, see "The `shared_module` step" |
 | `stamp` | `label` (<=40), `passedAssetId`, `visitedAssetId` (both optional) | closing flow only. A picture is an `image` asset of the tenant and a PNG, so its transparency stays (`asset_not_found`, `asset_wrong_kind`, `stamp_not_png` at `closing.steps[n].passedAssetId`). Each outcome has its own picture; an outcome without one is drawn by the frontend |
 
 Flow limits: at most 12 steps (`steps_too_many`) and at most 400 KB of HTML plus
@@ -74,6 +75,20 @@ mandatory. Opening an activity is the plugin's job (host contract), which
 builds the URL itself from a `cmid` it validated: the backend never produces or
 accepts one. A future export and import of flows must reset these ids as it
 does the quiz one (see "Not done here").
+
+## The `shared_module` step
+
+```json
+{"type": "shared_module", "key": "modulo0a1", "title": "Pilares transversales", "cmid": 77}
+```
+
+The first module of the Academia ("Unidad 0 · Pilares transversales") is one SCORM uploaded to every course with the ID
+number `U0M1S`. This step asks for it before the course, **once per student**: whoever completed it in any course never
+sees the step. `cmid` is the copy in this course and follows the rules of `moodle_activity`.
+
+The backend stores the `cmid` and nothing else. Whether the student did it is Moodle's word: the plugin sends `completion`
+and `completedElsewhere` in the course state (host contract v5.17) and the frontend decides. A plugin that predates it never
+says `completedElsewhere`, so the step is then asked for in each course.
 
 ## Errors
 
