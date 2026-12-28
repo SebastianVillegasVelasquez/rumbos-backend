@@ -125,7 +125,16 @@ _WELCOME_KINDS: dict[str, tuple[str, str]] = {
 }
 # The tags pydantic adds to a location when it goes through a step's union.
 _STEP_TAGS = frozenset(
-    {"welcome", "video", "html", "pdf", "quiz", "moodle_activity", "assessment"}
+    {
+        "welcome",
+        "video",
+        "html",
+        "pdf",
+        "quiz",
+        "moodle_activity",
+        "shared_module",
+        "assessment",
+    }
 )
 
 
