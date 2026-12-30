@@ -4,7 +4,6 @@ import uuid
 from pathlib import Path
 
 import pytest
-from uuid_utils.compat import uuid7
 
 from app.contexts.multimedia.domain.storage import (
     AssetFileMissingError,
@@ -12,6 +11,7 @@ from app.contexts.multimedia.domain.storage import (
     thumb_key,
 )
 from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
+from app.shared.ids import uuid7
 
 
 async def test_roundtrip_and_overwrite(tmp_path: Path) -> None:

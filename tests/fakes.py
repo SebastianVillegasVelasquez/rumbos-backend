@@ -10,8 +10,6 @@ from collections.abc import Collection
 from datetime import UTC, datetime
 from typing import Any, Never
 
-from uuid_utils.compat import uuid7
-
 from app.contexts.access.domain.errors import (
     LaunchReplayedError,
     TenantIssuerTakenError,
@@ -61,6 +59,7 @@ from app.contexts.multimedia.domain.records import (
 )
 from app.enums import AssetKind, AssetScope, BubbleStatus, KeyStatus, TenantStatus
 from app.exceptions import CourseMapNotFoundError
+from app.shared.ids import uuid7
 
 
 class InMemoryCourseMapRepository:

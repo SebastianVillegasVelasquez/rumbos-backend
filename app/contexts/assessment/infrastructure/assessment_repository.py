@@ -15,7 +15,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from uuid_utils.compat import uuid7
 
 from app.models import (
     AssessmentAnswer,
@@ -25,6 +24,7 @@ from app.models import (
     PassbackOutbox,
     Tenant,
 )
+from app.shared.ids import uuid7
 
 
 @dataclass(frozen=True)

@@ -16,7 +16,6 @@ dependencies = [
     "python-multipart>=0.0.32",
     "sqlalchemy[asyncio]>=2.1.2",
     "tinycss2>=1.5.1",
-    "uuid-utils>=1.0.0",
     "uvicorn>=0.54.0",
 ]
 
@@ -64,6 +63,11 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+# asyncpg ships no type information.
+module = ["asyncpg"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # brotli ships no type information.
