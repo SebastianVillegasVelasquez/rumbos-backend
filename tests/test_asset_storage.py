@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from uuid_utils.compat import uuid7
 
-from app.assets.storage import (
+from app.contexts.multimedia.domain.storage import (
     AssetFileMissingError,
-    LocalDiskAssetStorage,
     content_key,
     thumb_key,
 )
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 
 
 async def test_roundtrip_and_overwrite(tmp_path: Path) -> None:

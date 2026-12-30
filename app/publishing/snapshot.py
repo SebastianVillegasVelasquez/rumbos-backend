@@ -35,7 +35,7 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from app.assets.references import skin_asset_ids, stored_asset_id
+from app.contexts.multimedia.domain.references import skin_asset_ids, stored_asset_id
 from app.enums import BubbleKind
 from app.schemas.bubble import BubbleRead
 from app.schemas.content import image_asset_ids, to_stored

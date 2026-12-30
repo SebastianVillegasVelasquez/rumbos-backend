@@ -7,11 +7,11 @@ without republishing, and a restore never has to rewrite history."""
 import uuid
 from collections.abc import Iterable
 
-from app.assets.availability import availability
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.application.availability import availability
+from app.contexts.multimedia.domain.repositories import AssetRepository
+from app.contexts.multimedia.domain.storage import AssetStorage
 from app.core.paths import ASSETS_PATH
 from app.enums import AssetKind
-from app.repositories.protocols import AssetRepository
 from app.schemas.welcome import WelcomeDocument
 
 

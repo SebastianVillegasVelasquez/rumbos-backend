@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.assets.storage import AssetFileMissingError, AssetStorage
+from app.contexts.multimedia.domain.storage import AssetFileMissingError, AssetStorage
 from app.models import Asset, Publication
 from app.scripts import gc_assets, publish_existing_maps
 from tests.asset_helpers import png_asset

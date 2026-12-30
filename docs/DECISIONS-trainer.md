@@ -739,7 +739,7 @@ statement never names a definition that was never queued.
 Reported: adding a PDF step in the closing flow fails with "el archivo no se pudo
 subir" while the welcome flow works. Evidence gathered before touching anything:
 
-- `POST /assets` (`app/api/routes/assets.py`) has no notion of a flow: the same
+- `POST /assets` (`app/contexts/multimedia/api/routes.py`) has no notion of a flow: the same
   route, form fields, size cap (`DOCUMENT_MAX_BYTES`), scan and quota serve both.
   The editor's `PdfEditor` is one component mounted for both flows and sends the
   same request (`kind=document`, `title`, `rightsDeclared=true`, the file).

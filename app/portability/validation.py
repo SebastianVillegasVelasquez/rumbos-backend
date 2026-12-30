@@ -18,17 +18,20 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.assets.audio import process_audio
-from app.assets.processing import ImageLimits, process_image
-from app.assets.references import asset_id_of_image_url
-from app.enums import AssetKind, BubbleKind
-from app.exceptions import (
-    ArchiveInvalidError,
+from app.contexts.multimedia.application.asset_service import AssetSettings
+from app.contexts.multimedia.domain.errors import (
     AssetDimensionsTooLargeError,
     AssetInvalidImageError,
     AssetTypeNotAllowedError,
     AudioInvalidError,
     AudioTooLongError,
+)
+from app.contexts.multimedia.domain.references import asset_id_of_image_url
+from app.contexts.multimedia.infrastructure.audio import process_audio
+from app.contexts.multimedia.infrastructure.processing import ImageLimits, process_image
+from app.enums import AssetKind, BubbleKind
+from app.exceptions import (
+    ArchiveInvalidError,
     ContentInvalidError,
     ContentTooLargeError,
     View3dInvalidError,
@@ -59,7 +62,6 @@ from app.schemas.content import (
 from app.schemas.map_settings import MapSettings
 from app.schemas.skin import skin_config_adapter
 from app.schemas.view3d import View3d, View3dBinding
-from app.services.asset_service import AssetSettings
 from app.view3d import scenes
 from app.view3d.validation import check_view3d
 

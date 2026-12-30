@@ -10,52 +10,14 @@ import re
 import uuid
 from collections.abc import Collection
 from pathlib import Path
-from typing import Protocol
+
+from app.contexts.multimedia.domain.storage import AssetFileMissingError
 
 # A key is an asset id, optionally with a variant suffix. Nothing else is ever
 # turned into a path, so a hostile id cannot walk out of the storage directory.
 _KEY_PATTERN = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.thumb)?$"
 )
-
-
-def content_key(asset_id: uuid.UUID) -> str:
-    return str(asset_id)
-
-
-def thumb_key(asset_id: uuid.UUID) -> str:
-    return f"{asset_id}.thumb"
-
-
-def keys_of(asset_id: uuid.UUID, *, has_thumbnail: bool) -> list[str]:
-    """Every key an asset keeps files under."""
-    keys = [content_key(asset_id)]
-    if has_thumbnail:
-        keys.append(thumb_key(asset_id))
-    return keys
-
-
-class AssetFileMissingError(Exception):
-    """The database knows the asset but the storage has no bytes for it."""
-
-
-class AssetStorage(Protocol):
-    async def put(self, key: str, data: bytes) -> None:
-        """Stores `data` under `key`, replacing anything there. All or nothing."""
-        ...
-
-    async def get(self, key: str) -> bytes:
-        """Raises `AssetFileMissingError` if there is nothing under `key`."""
-        ...
-
-    async def delete(self, key: str) -> None:
-        """Removes `key` if present. Only used to undo a failed upload."""
-        ...
-
-    async def present(self, keys: Collection[str]) -> set[str]:
-        """The subset of `keys` that has bytes in the storage. A cheap existence
-        check (no content is read); it never raises for a missing key."""
-        ...
 
 
 class LocalDiskAssetStorage:

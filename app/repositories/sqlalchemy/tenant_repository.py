@@ -13,12 +13,8 @@ from app.exceptions import (
 )
 from app.models import Tenant, TenantKey
 from app.models.tenant import LEGACY_TENANT_ID, UQ_TENANT_KEY_KID
-from app.repositories.sqlalchemy._errors import (
-    FOREIGN_KEY_VIOLATION,
-    constraint_name,
-    sqlstate,
-)
 from app.schemas.tenant import NewTenantKey, TenantKeyRecord, TenantRecord
+from app.shared.database_errors import FOREIGN_KEY_VIOLATION, constraint_name, sqlstate
 
 
 class SqlAlchemyTenantRepository:

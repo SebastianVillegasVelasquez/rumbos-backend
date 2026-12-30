@@ -1,8 +1,9 @@
 import uuid
 from collections.abc import Collection
 
-from app.assets.references import audio_info_of
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.domain.references import audio_info_of
+from app.contexts.multimedia.domain.repositories import AssetRepository
+from app.contexts.multimedia.domain.storage import AssetStorage
 from app.enums import PublicationStatus
 from app.exceptions import (
     CourseMapNotFoundError,
@@ -16,7 +17,6 @@ from app.publishing.snapshot import (
     diff_snapshots,
 )
 from app.repositories.protocols import (
-    AssetRepository,
     BubbleRepository,
     CourseMapRepository,
     PublicationRepository,

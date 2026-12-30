@@ -5,8 +5,8 @@ import io
 
 import pytest
 
-from app.assets.document import MAX_PAGES, inspect_pdf
-from app.exceptions import DocumentInvalidError
+from app.contexts.multimedia.domain.errors import DocumentInvalidError
+from app.contexts.multimedia.infrastructure.document import MAX_PAGES, inspect_pdf
 from tests.images import png
 from tests.pdf_files import (
     build_pdf,

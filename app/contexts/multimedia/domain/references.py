@@ -9,9 +9,9 @@ import uuid
 from collections.abc import Mapping
 from typing import Any
 
+from app.contexts.multimedia.domain.records import AssetRecord
 from app.core.paths import ASSETS_PATH
 from app.enums import AssetKind
-from app.schemas.asset import AssetRecord
 from app.schemas.map_settings import AudioInfo
 
 # A map background served by this API: exactly `{ASSETS_PATH}/{canonical uuid}`.

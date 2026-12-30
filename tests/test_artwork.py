@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from app.assets.artwork import FoundArtwork, find_artwork
+from app.contexts.multimedia.infrastructure.artwork import FoundArtwork, find_artwork
 from tests import audio_files as af
 from tests import images
 
@@ -185,7 +185,7 @@ def test_a_covr_box_that_claims_more_than_it_has_gives_no_artwork() -> None:
 def test_the_found_picture_is_not_in_the_cleaned_audio() -> None:
     # Finding the picture does not put it back: the stored audio is still
     # rebuilt without it (the existing guarantee, here with a real picture).
-    from app.assets.audio import process_audio
+    from app.contexts.multimedia.infrastructure.audio import process_audio
 
     for data in (
         with_audio(af.id3v2_with_pictures([(3, JPEG)])),

@@ -1,12 +1,13 @@
 import uuid
 from typing import Any
 
-from app.assets.availability import availability
-from app.assets.references import audio_info_of
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.application.availability import availability
+from app.contexts.multimedia.domain.references import audio_info_of
+from app.contexts.multimedia.domain.repositories import AssetRepository
+from app.contexts.multimedia.domain.storage import AssetStorage
 from app.enums import BubbleIcon, BubbleKind, BubbleStatus
 from app.exceptions import NotPublishedError
-from app.repositories.protocols import AssetRepository, PublicationRepository
+from app.repositories.protocols import PublicationRepository
 from app.schemas.course_map import SkinRule
 from app.schemas.map_settings import AudioInfo, MapSettings
 from app.schemas.published import (

@@ -6,18 +6,18 @@ from collections.abc import Callable
 import pytest
 from PIL import Image
 
-from app.assets.processing import (
+from app.contexts.multimedia.domain.errors import (
+    AssetDimensionsTooLargeError,
+    AssetInvalidImageError,
+    AssetTypeNotAllowedError,
+)
+from app.contexts.multimedia.infrastructure.processing import (
     THUMBNAIL_MAX_WIDTH,
     ImageLimits,
     ProcessedImage,
     process_image,
 )
 from app.enums import AssetKind
-from app.exceptions import (
-    AssetDimensionsTooLargeError,
-    AssetInvalidImageError,
-    AssetTypeNotAllowedError,
-)
 from tests import images
 
 LIMITS = ImageLimits(background_side=2000, bubble_side=100)

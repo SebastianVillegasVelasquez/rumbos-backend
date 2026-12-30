@@ -10,10 +10,10 @@ import pytest
 from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.api.routes.assets import get_asset_settings, get_asset_storage
-from app.assets.storage import LocalDiskAssetStorage
+from app.contexts.multimedia.api.routes import get_asset_settings, get_asset_storage
+from app.contexts.multimedia.application.asset_service import AssetSettings
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.main import app
-from app.services.asset_service import AssetSettings
 from tests.api_client import ApiClient
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "make_demo_skin_pack.py"

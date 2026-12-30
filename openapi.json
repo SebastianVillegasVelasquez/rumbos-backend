@@ -37,7 +37,7 @@
           "health"
         ],
         "summary": "Ready",
-        "description": "Readiness: the database answers `SELECT 1`.\n\n`storage` is `degraded` when the asset directory is not the one the\ndatabase's assets were stored in (see `app.assets.fingerprint`). It is\nreported, not enforced: the status code stays 200, so a wrong mount does\nnot take the maps out of rotation. `STORAGE_FAIL_FAST` stops the start\ninstead.\n\nDeliberately does NOT call Moodle: the app degrades gracefully when Moodle\nis down, so a Moodle outage must not take instances out of rotation.",
+        "description": "Readiness: the database answers `SELECT 1`.\n\n`storage` is `degraded` when the asset directory is not the one the\ndatabase's assets were stored in. It is reported, not enforced: the status\ncode stays 200, so a wrong mount does not take the maps out of rotation.\n`STORAGE_FAIL_FAST` stops the start instead.\n\nDeliberately does NOT call Moodle: the app degrades gracefully when Moodle\nis down, so a Moodle outage must not take instances out of rotation.",
         "operationId": "ready_api_v1_health_ready_get",
         "responses": {
           "200": {

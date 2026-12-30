@@ -12,12 +12,8 @@ from app.exceptions import (
 )
 from app.models import Bubble, CourseMap
 from app.models.bubble import UQ_BUBBLE_ACTIVITY
-from app.repositories.sqlalchemy._errors import (
-    FOREIGN_KEY_VIOLATION,
-    constraint_name,
-    sqlstate,
-)
 from app.schemas.bubble import BubbleCreate, BubbleRead, BubbleUpdate
+from app.shared.database_errors import FOREIGN_KEY_VIOLATION, constraint_name, sqlstate
 
 # The guided path order. `created_at, id` break ties (duplicate sequences are
 # tolerated; the order endpoint normalizes them).

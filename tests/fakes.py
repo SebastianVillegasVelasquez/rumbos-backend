@@ -13,6 +13,13 @@ from typing import Any, Never
 from uuid_utils.compat import uuid7
 
 from app.closing.eligibility import CompletionSnapshot
+from app.contexts.multimedia.domain.records import (
+    AssetAuditEntry,
+    AssetRecord,
+    AssetReferences,
+    AssetUpdate,
+    AssetUsage,
+)
 from app.enums import AssetKind, AssetScope, BubbleStatus, KeyStatus, TenantStatus
 from app.exceptions import (
     ActivityAlreadyPlacedError,
@@ -27,13 +34,6 @@ from app.exceptions import (
 from app.moodle.exceptions import MoodleCourseNotFoundError
 from app.moodle.schemas import MoodleSection, MoodleSiteInfo
 from app.publishing.snapshot import DraftInputs
-from app.schemas.asset import (
-    AssetAuditEntry,
-    AssetRecord,
-    AssetReferences,
-    AssetUpdate,
-    AssetUsage,
-)
 from app.schemas.auth import NewAccessToken, TokenGrant
 from app.schemas.bubble import BubbleCreate, BubbleRead, BubbleUpdate
 from app.schemas.course_map import (

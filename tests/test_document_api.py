@@ -362,7 +362,9 @@ async def test_the_inspection_runs_under_a_timeout(
         finally:
             returned.set()
 
-    monkeypatch.setattr("app.services.asset_service.inspect_pdf", stuck)
+    monkeypatch.setattr(
+        "app.contexts.multimedia.application.asset_service.inspect_pdf", stuck
+    )
     box.change(document_scan_timeout_seconds=0.05)
     try:
         r = await upload_document(client, PDF)
@@ -401,8 +403,8 @@ async def test_a_file_at_the_limit_is_accepted(
 
 
 async def test_the_default_limit_is_ten_megabytes() -> None:
+    from app.contexts.multimedia.application.asset_service import AssetSettings
     from app.core.config import Settings
-    from app.services.asset_service import AssetSettings
 
     settings = Settings.model_validate(
         {

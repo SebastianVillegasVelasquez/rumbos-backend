@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.api.routes.assets import get_asset_storage
-from app.assets.storage import AssetFileMissingError, AssetStorage
+from app.contexts.multimedia.api.routes import get_asset_storage
+from app.contexts.multimedia.domain.storage import AssetFileMissingError, AssetStorage
 from app.main import app
 from tests import images, skin_configs
 from tests.asset_helpers import png_asset, upload

@@ -60,23 +60,12 @@ from typing import BinaryIO
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assets.fingerprint import (
-    STORAGE_ID_KEY,
-    StorageState,
-    adopt_storage,
-    inspect_storage,
-    read_marker,
+from app.contexts.multimedia.application.asset_service import (
+    AssetService,
+    AssetSettings,
+    CoverUpload,
 )
-from app.assets.storage import (
-    AssetStorage,
-    LocalDiskAssetStorage,
-    content_key,
-    thumb_key,
-)
-from app.core.config import get_settings
-from app.core.database import create_engine
-from app.enums import AssetKind
-from app.exceptions import (
+from app.contexts.multimedia.domain.errors import (
     AssetTooLargeError,
     AudioCreditRequiredError,
     AudioHasVideoError,
@@ -87,16 +76,31 @@ from app.exceptions import (
     CoverTooLargeError,
     InvalidAssetMetadataError,
 )
-from app.repositories.protocols import (
+from app.contexts.multimedia.domain.records import AssetRecord, AssetReferences
+from app.contexts.multimedia.domain.repositories import (
     AppMetaRepository,
     AssetRepository,
-    TenantRepository,
 )
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
+from app.contexts.multimedia.domain.storage import AssetStorage, content_key, thumb_key
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
+    STORAGE_ID_KEY,
+    StorageState,
+    adopt_storage,
+    inspect_storage,
+    read_marker,
+)
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
+from app.core.config import get_settings
+from app.core.database import create_engine
+from app.enums import AssetKind
+from app.repositories.protocols import TenantRepository
 from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.asset import AssetRecord, AssetReferences
-from app.services.asset_service import AssetService, AssetSettings, CoverUpload
 from app.tenancy.scope import SYSTEM, bind_scope
 
 OK = 0

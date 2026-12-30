@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from app.api.errors import register_exception_handlers
 from app.api.routes import (
     assessments,
-    assets,
     auth,
     course_map,
     health,
@@ -24,20 +23,25 @@ from app.api.routes import (
     view3d,
 )
 from app.api.security_headers import NoStoreForAuth
-from app.assets.fingerprint import (
+from app.closing.providers import MoodleCompletionProvider
+from app.contexts.multimedia.api import routes as multimedia_routes
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
     StorageDegradedError,
     StorageState,
     StorageUnwritableError,
     check_storage,
 )
-from app.closing.providers import MoodleCompletionProvider
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
 from app.core.paths import API_PREFIX
 from app.moodle.cache import CachedMoodleClient
 from app.moodle.client import HttpMoodleClient
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.tenancy.scope import SYSTEM, bind_scope
 from app.trainer.catalog import load_catalog
 
@@ -45,8 +49,8 @@ logger = logging.getLogger(__name__)
 
 
 async def verify_storage(engine: AsyncEngine, settings: Settings) -> StorageState:
-    """The start-up check of `app.assets.fingerprint`. A directory that cannot
-    be written always stops the start; a mismatch stops it only with
+    """The start-up check of `multimedia.infrastructure.fingerprint`. A directory
+    that cannot be written always stops the start; a mismatch stops it only with
     `STORAGE_FAIL_FAST`, and otherwise leaves the app up but degraded."""
     try:
         async with AsyncSession(engine, expire_on_commit=False) as session:
@@ -172,7 +176,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(course_map.router, prefix=API_PREFIX)
     application.include_router(publications.router, prefix=API_PREFIX)
     application.include_router(published.router, prefix=API_PREFIX)
-    application.include_router(assets.router, prefix=API_PREFIX)
+    application.include_router(multimedia_routes.router, prefix=API_PREFIX)
     application.include_router(skins.router, prefix=API_PREFIX)
     application.include_router(view3d.router, prefix=API_PREFIX)
     application.include_router(assessments.router, prefix=API_PREFIX)

@@ -10,11 +10,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
+from app.contexts.multimedia.domain.errors import AssetInUseError
+from app.contexts.multimedia.domain.records import AssetCreate, AssetRecord
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import AssetKind
-from app.exceptions import AssetInUseError
 from app.models import Asset
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetCreate, AssetRecord
 from app.scripts.gc_assets import find_garbage
 from app.tenancy.scope import SYSTEM, bind_scope
 

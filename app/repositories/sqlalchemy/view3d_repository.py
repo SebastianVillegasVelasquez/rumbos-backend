@@ -7,12 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.exceptions import VersionConflictError, View3dInvalidError
 from app.models import CourseMap, CourseMapView3dBinding
 from app.models.view3d import UQ_VIEW3D_BUBBLE, UQ_VIEW3D_ZONE
-from app.repositories.sqlalchemy._errors import (
-    FOREIGN_KEY_VIOLATION,
-    constraint_name,
-    sqlstate,
-)
 from app.schemas.view3d import LocalizedText, View3d, View3dBinding
+from app.shared.database_errors import FOREIGN_KEY_VIOLATION, constraint_name, sqlstate
 
 
 def stored_text(text: LocalizedText | None) -> dict[str, str] | None:

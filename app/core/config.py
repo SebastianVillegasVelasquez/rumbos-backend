@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     # ...and, when Moodle fails, a copy up to this old is served as "stale".
     moodle_stale_max_seconds: float = Field(default=3600.0, ge=0)
 
-    # User-uploaded images (see `app.services.asset_service`). There is no
+    # User-uploaded images (see `multimedia.application.asset_service`). There is no
     # authentication yet, so uploads are anonymous: the quota and this switch
     # only limit the damage. Off by default; keep it off on any deployment
     # reachable from the internet until auth exists.
@@ -40,8 +40,8 @@ class Settings(BaseSettings):
     # Where `LocalDiskAssetStorage` keeps the files.
     assets_dir: str = "data/assets"
     # Refuse to start when the storage directory does not match the database
-    # (an unmounted or replaced volume; see `app.assets.fingerprint`). Off: the
-    # app starts anyway, logs an error, refuses uploads and reports
+    # (an unmounted or replaced volume; see
+    # `multimedia.infrastructure.fingerprint`). Off: the app starts anyway, logs an error, refuses uploads and reports
     # `storage: "degraded"` on `/health/ready`.
     storage_fail_fast: bool = False
     # Upload limits: per-file bytes and longest side, by kind, and the sum of
@@ -65,10 +65,11 @@ class Settings(BaseSettings):
     # same limits apply to a picture found inside the audio file).
     assets_max_cover_bytes: int = Field(default=2 * 1024 * 1024, ge=1)
     assets_max_cover_side: int = Field(default=2048, ge=1, le=16384)
-    # PDF documents for welcome-flow steps (see `app.assets.document`): the
-    # largest accepted file, and how long inspecting one may take before it is
+    # PDF documents for welcome-flow steps (see
+    # `multimedia.infrastructure.document`): the largest accepted file, and how long inspecting one may take before it is
     # refused as corrupt. They count against the same storage quota.
-    # A WOFF2 for a level's theme (see `app.assets.font`); same storage quota.
+    # A WOFF2 for a level's theme (see
+    # `multimedia.infrastructure.font`); same storage quota.
     assets_max_font_bytes: int = Field(default=300 * 1024, ge=1)
     document_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1)
     document_scan_timeout_seconds: float = Field(default=10.0, gt=0)

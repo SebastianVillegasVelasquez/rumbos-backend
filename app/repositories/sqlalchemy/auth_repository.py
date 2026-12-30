@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.enums import TenantStatus
 from app.exceptions import LaunchReplayedError
 from app.models import AccessToken, Tenant, UsedJti
-from app.repositories.sqlalchemy._errors import constraint_name
 from app.schemas.auth import NewAccessToken, TokenGrant
+from app.shared.database_errors import constraint_name
 
 
 class SqlAlchemyAuthRepository:

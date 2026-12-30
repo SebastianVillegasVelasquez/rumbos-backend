@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import brotli
 from fontTools.ttLib import TTFont
 
-from app.exceptions import FontInvalidError
+from app.contexts.multimedia.domain.errors import FontInvalidError
 
 # What a WOFF2 may expand to. A Latin web font is well under 1 MB.
 MAX_EXPANDED_BYTES = 4 * 1024 * 1024

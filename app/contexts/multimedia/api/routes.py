@@ -19,8 +19,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from starlette.datastructures import UploadFile
 from starlette.types import Message
 
-from app.assets.fingerprint import StorageState, storage_state_of
-from app.assets.storage import AssetStorage, LocalDiskAssetStorage
 from app.auth.dependencies import (
     PrincipalDep,
     ScopedSession,
@@ -28,23 +26,36 @@ from app.auth.dependencies import (
     editor_route,
     public_route,
 )
-from app.core.config import Settings, get_settings
-from app.enums import AssetKind, AssetScope
-from app.exceptions import (
-    AssetTooLargeError,
-    CoverTooLargeError,
-    InvalidUploadError,
-    StorageUnavailableError,
-)
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.asset import AssetList, AssetRead, AssetUpdate, AssetUploadRead
-from app.services.asset_service import (
+from app.contexts.multimedia.application.asset_service import (
     AssetContent,
     AssetService,
     AssetSettings,
     CoverUpload,
 )
+from app.contexts.multimedia.application.views import (
+    AssetList,
+    AssetRead,
+    AssetUploadRead,
+)
+from app.contexts.multimedia.domain.errors import (
+    AssetTooLargeError,
+    CoverTooLargeError,
+    InvalidUploadError,
+    StorageUnavailableError,
+)
+from app.contexts.multimedia.domain.records import AssetUpdate
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
+    StorageState,
+    storage_state_of,
+)
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
+from app.core.config import Settings, get_settings
+from app.enums import AssetKind, AssetScope
+from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 

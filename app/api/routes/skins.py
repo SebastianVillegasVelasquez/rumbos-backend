@@ -4,7 +4,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.auth.dependencies import ScopedSession, editor_route
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.repositories.sqlalchemy.skin_repository import SqlAlchemySkinRepository
 from app.schemas.skin import SkinCreate, SkinList, SkinRead, SkinUpdate
 from app.services.skin_service import SkinService

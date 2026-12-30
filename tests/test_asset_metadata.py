@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.assets.metadata import (
+from app.contexts.multimedia.domain.metadata import (
     clean_credit,
     clean_filename,
     default_title,

@@ -11,11 +11,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine
 from uuid_utils.compat import uuid7
 
+from app.contexts.multimedia.domain.records import AssetCreate
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import AssetKind
 from app.main import app
 from app.models import Bubble, CourseMap, CourseMapSkinRule, Skin
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetCreate
 from app.tenancy.scope import SYSTEM
 from tests import skin_configs
 from tests.api_client import ApiClient

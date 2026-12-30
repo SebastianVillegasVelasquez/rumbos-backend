@@ -6,8 +6,13 @@ import io
 import pytest
 from PIL import Image
 
-from app.assets.processing import COVER_SIDE, ImageLimits, ProcessedCover, process_cover
-from app.exceptions import CoverInvalidError
+from app.contexts.multimedia.domain.errors import CoverInvalidError
+from app.contexts.multimedia.infrastructure.processing import (
+    COVER_SIDE,
+    ImageLimits,
+    ProcessedCover,
+    process_cover,
+)
 from tests import images
 
 LIMITS = ImageLimits(background_side=2000, bubble_side=100, cover_side=2048)

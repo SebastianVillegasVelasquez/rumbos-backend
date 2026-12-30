@@ -11,8 +11,8 @@ are never collected. Deletion
 goes through `AssetService.delete`, so the row goes first and then the files.
 
 It refuses to run (dry runs included) while the storage directory does not
-match the database (see `app.assets.fingerprint`): deleting rows of assets whose
-files are merely not mounted would destroy the only record of them.
+match the database (see `multimedia.infrastructure.fingerprint`):
+deleting rows of assets whose files are merely not mounted would destroy the only record of them.
 """
 
 import argparse
@@ -24,15 +24,26 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assets.fingerprint import StorageState, inspect_storage
-from app.assets.storage import AssetStorage, LocalDiskAssetStorage
+from app.contexts.multimedia.application.asset_service import (
+    AssetService,
+    AssetSettings,
+)
+from app.contexts.multimedia.domain.errors import AssetInUseError, AssetNotFoundError
+from app.contexts.multimedia.domain.records import AssetRecord
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
+    StorageState,
+    inspect_storage,
+)
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.core.config import get_settings
 from app.core.database import create_engine
-from app.exceptions import AssetInUseError, AssetNotFoundError
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetRecord
-from app.services.asset_service import AssetService, AssetSettings
 from app.tenancy.scope import SYSTEM, bind_scope
 
 DEFAULT_DAYS = 7

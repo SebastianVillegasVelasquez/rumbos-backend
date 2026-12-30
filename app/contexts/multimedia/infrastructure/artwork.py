@@ -1,9 +1,8 @@
 """Finds the picture embedded in an uploaded audio file. Pure and synchronous.
 
 The picture is only FOUND here, as raw bytes, never trusted and never served:
-it goes through the cover pipeline (`app.assets.processing.process_cover`),
-which decodes it and writes a new image. The audio itself is still rebuilt
-without it (see `app.assets.audio`).
+it goes through the cover pipeline (`process_cover`), which decodes it and writes a new image. The audio itself is still rebuilt
+without it (see `multimedia.infrastructure.audio`).
 
 - MP3: the `APIC` frame (`PIC` in ID3v2.2) of the ID3v2 tag at the start of the
   file. The front cover is preferred; otherwise the first picture.
@@ -19,10 +18,11 @@ make the app hold a huge picture.
 from dataclasses import dataclass
 from typing import BinaryIO
 
+from app.contexts.multimedia.domain.errors import AudioInvalidError
+
 # The same bounded box walker that rebuilds the M4A: one reader of untrusted
 # MP4 structure, not two.
-from app.assets.audio import _Box, _boxes
-from app.exceptions import AudioInvalidError
+from app.contexts.multimedia.infrastructure.audio import _Box, _boxes
 
 _FRONT_COVER = 3
 

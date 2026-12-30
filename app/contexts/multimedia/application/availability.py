@@ -9,8 +9,8 @@ restored volume makes assets playable again.
 import uuid
 from collections.abc import Iterable
 
-from app.assets.storage import AssetStorage, keys_of
-from app.schemas.asset import AssetRecord
+from app.contexts.multimedia.domain.records import AssetRecord
+from app.contexts.multimedia.domain.storage import AssetStorage, keys_of
 
 
 async def availability(

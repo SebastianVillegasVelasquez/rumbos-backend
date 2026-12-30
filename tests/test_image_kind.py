@@ -6,10 +6,14 @@ import httpx
 from PIL import Image
 from pydantic import SecretStr
 
-from app.assets.processing import THUMBNAIL_MAX_WIDTH, ImageLimits, process_image
+from app.contexts.multimedia.application.asset_service import AssetSettings
+from app.contexts.multimedia.infrastructure.processing import (
+    THUMBNAIL_MAX_WIDTH,
+    ImageLimits,
+    process_image,
+)
 from app.core.config import Settings
 from app.enums import AssetKind
-from app.services.asset_service import AssetSettings
 from tests import images
 from tests.asset_helpers import upload
 from tests.conftest import Box
