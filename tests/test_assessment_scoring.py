@@ -3,7 +3,7 @@ from itertools import product
 
 import pytest
 
-from app.assessment.scoring import (
+from app.contexts.assessment.domain.scoring import (
     SectionScore,
     band_of,
     decimal_string,

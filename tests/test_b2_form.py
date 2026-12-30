@@ -10,17 +10,22 @@ from typing import Any
 
 import pytest
 
-from app.assessment.engine import FormRuntime, runtime_for, score_form, section_view
-from app.assessment.scoring import SectionScore, passes, total_of
-from app.trainer.assessment_form import (
+from app.contexts.assessment.domain.engine import (
+    FormRuntime,
+    runtime_for,
+    score_form,
+    section_view,
+)
+from app.contexts.assessment.domain.scoring import SectionScore, passes, total_of
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,
     MatchAudioItem,
     ProductiveItem,
 )
-from app.trainer.language import ENGLISH
-from app.trainer.lint import lint
-from app.trainer.pack import Pack, load_pack
+from app.contexts.lessons.domain.language import ENGLISH
+from app.contexts.lessons.domain.lint import lint
+from app.contexts.lessons.domain.pack import Pack, load_pack
 from tests.test_a2_form import _right_answers
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -357,7 +362,7 @@ def test_the_pack_lints_without_errors() -> None:
 
 def _points(item_id: str, text: str) -> Fraction:
     items = {i.item_id: i for s in FORM.sections for i in s.items()}
-    from app.assessment.engine import _productive_points
+    from app.contexts.assessment.domain.engine import _productive_points
 
     item = items[item_id]
     assert isinstance(item, ProductiveItem)
@@ -437,7 +442,7 @@ def test_empty_short_and_off_topic_answers_score_nothing_or_little() -> None:
 
 def test_a_text_cut_at_the_old_cap_would_have_scored_zero() -> None:
     # Without a limit the old cap of 300 characters applies (45 words or so).
-    from app.assessment.rubric import Response, score
+    from app.contexts.assessment.domain.rubric import Response, score
 
     item = next(i for i in FORM.section("writing").items())
     assert isinstance(item, ProductiveItem)

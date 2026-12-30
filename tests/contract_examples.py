@@ -9,12 +9,14 @@ import json
 import uuid
 from typing import Any
 
-from app.assessment.engine import score_form
-from app.assessment.rubric import blank_ids
-from app.contexts.results.domain.attempt_statement import (
+from app.contexts.assessment.domain.attempt_statement import (
     MAX_STATEMENT_BYTES,
     attempt_claims,
 )
+from app.contexts.assessment.domain.engine import score_form
+from app.contexts.assessment.domain.rubric import blank_ids
+from app.contexts.lessons.domain.assessment_form import ProductiveItem
+from app.contexts.lessons.domain.language import ENGLISH, MAX_FREE_TEXT_CHARS
 from app.contexts.results.domain.definition_statement import definition_claims
 from app.contexts.results.domain.exam_definition import (
     build_definition,
@@ -23,8 +25,6 @@ from app.contexts.results.domain.exam_definition import (
 )
 from app.contexts.results.domain.result_statement import claims_for
 from app.contexts.results.domain.statement_shapes import SCHEMAS
-from app.trainer.assessment_form import ProductiveItem
-from app.trainer.language import ENGLISH, MAX_FREE_TEXT_CHARS
 from tests.signing_vectors import FINISHED, IAT, ISSUER, POLICY, TENANT
 from tests.test_mirror_attempt import pack_runtime, responses_for
 

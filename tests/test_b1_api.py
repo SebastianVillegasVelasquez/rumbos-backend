@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from app.contexts.lessons.domain.pack import load_pack
 from app.core.config import get_settings
 from app.main import app
-from app.trainer.pack import load_pack
 from tests.test_a2_form import _right_answers
 from tests.test_assessment_api import (  # noqa: F401
     COURSE,

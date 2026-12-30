@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from app.trainer.language import ENGLISH, MAX_FREE_TEXT_CHARS
+from app.contexts.lessons.domain.language import ENGLISH, MAX_FREE_TEXT_CHARS
 
 
 @pytest.mark.parametrize(

@@ -3460,7 +3460,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__schemas__practice__AnswerIn"
+                "$ref": "#/components/schemas/app__contexts__practice__api__schemas__AnswerIn"
               }
             }
           }
@@ -7038,7 +7038,7 @@
           "available"
         ],
         "title": "ClosingStatus",
-        "description": "Whether the closing flow's final exam may be started now, by the same\nrule the start call enforces (see `app.closing.gate`)."
+        "description": "Whether the closing flow's final exam may be started now, by the same\nrule the start call enforces (see `assessment.domain.closing_gate`)."
       },
       "Congratulations": {
         "properties": {
@@ -10298,7 +10298,7 @@
         "properties": {
           "answers": {
             "items": {
-              "$ref": "#/components/schemas/app__schemas__assessment__AnswerIn"
+              "$ref": "#/components/schemas/app__contexts__assessment__api__schemas__AnswerIn"
             },
             "type": "array",
             "maxItems": 80,
@@ -12258,7 +12258,7 @@
         ],
         "title": "WidgetContent"
       },
-      "app__schemas__assessment__AnswerIn": {
+      "app__contexts__assessment__api__schemas__AnswerIn": {
         "properties": {
           "item_id": {
             "type": "string",
@@ -12280,7 +12280,7 @@
         ],
         "title": "AnswerIn"
       },
-      "app__schemas__practice__AnswerIn": {
+      "app__contexts__practice__api__schemas__AnswerIn": {
         "properties": {
           "step_id": {
             "type": "string",

@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from app.contexts.results.domain.attempt_statement import MAX_STATEMENT_BYTES
+from app.contexts.assessment.domain.attempt_statement import MAX_STATEMENT_BYTES
 from app.contexts.results.domain.exam_definition import canonical, definition_hash
 from app.contexts.results.domain.statement_shapes import (
     AttemptStatement,

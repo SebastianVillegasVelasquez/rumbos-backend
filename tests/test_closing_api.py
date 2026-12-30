@@ -16,8 +16,8 @@ import pytest
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.closing.providers import CompletionUnavailableError
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.assessment.infrastructure.completion import CompletionUnavailableError
 from app.contexts.moodle.domain.errors import MoodleUnavailableError
 from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient

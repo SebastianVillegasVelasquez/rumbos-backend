@@ -21,17 +21,17 @@ from typing import Any
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from app.assessment.engine import ScoredAttempt, score_form
-from app.assessment.scoring import decimal_string, passes
-from app.contexts.results.domain.attempt_statement import attempt_claims
+from app.contexts.assessment.domain.attempt_statement import attempt_claims
+from app.contexts.assessment.domain.engine import ScoredAttempt, score_form
+from app.contexts.assessment.domain.scoring import decimal_string, passes
+from app.contexts.lessons.domain.assessment_form import AssessmentForm
+from app.contexts.lessons.domain.language import ENGLISH
 from app.contexts.results.domain.definition_statement import definition_claims
 from app.contexts.results.domain.exam_definition import (
     build_definition,
     definition_hash,
 )
 from app.contexts.results.domain.result_statement import claims_for, sign
-from app.trainer.assessment_form import AssessmentForm
-from app.trainer.language import ENGLISH
 from tests.test_mirror_attempt import synthetic, synthetic_responses
 
 DIRECTORY = Path(__file__).resolve().parent.parent / "contracts" / "signing-vectors"

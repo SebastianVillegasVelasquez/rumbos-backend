@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.portability.format import (
+from app.contexts.transfer.domain.format import (
     ArchiveAsset,
     ArchiveBubble,
     ArchiveMap,
@@ -16,7 +16,7 @@ from app.portability.format import (
     iso,
     parse_model,
 )
-from app.portability.problems import MAX_PROBLEMS, from_validation_error
+from app.contexts.transfer.domain.problems import MAX_PROBLEMS, from_validation_error
 from tests import archive_builders as ab
 
 

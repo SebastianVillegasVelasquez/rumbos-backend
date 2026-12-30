@@ -5,15 +5,20 @@ from typing import Any
 
 import pytest
 
-from app.trainer.assessment_form import (
+from app.contexts.lessons.domain.assessment_form import (
     ChoiceAssessmentItem,
     MatchAudioItem,
     ProductiveItem,
 )
-from app.trainer.grading import advance, grade
-from app.trainer.items import ChoiceItem, GapFillItem, MatchItem, ReorderItem
-from app.trainer.language import ENGLISH
-from app.trainer.pack import Pack, load_pack
+from app.contexts.lessons.domain.grading import advance, grade
+from app.contexts.lessons.domain.items import (
+    ChoiceItem,
+    GapFillItem,
+    MatchItem,
+    ReorderItem,
+)
+from app.contexts.lessons.domain.language import ENGLISH
+from app.contexts.lessons.domain.pack import Pack, load_pack
 from tests.test_practice_content import solution
 
 ROOT = Path(__file__).resolve().parent.parent

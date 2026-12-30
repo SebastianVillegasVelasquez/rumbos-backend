@@ -8,7 +8,7 @@
 The last two take no placeholder. The rules are those of the congratulations
 texts (`maps.domain.congratulations`): plain text the frontend renders as text,
 cleaned the same way, the same three fields and caps, and checked at write time
-by `app.trainer.settings_check`. A null block or field means the frontend's
+by `maps.application.settings_check`. A null block or field means the frontend's
 default copy: the backend holds no copy and never fills a placeholder.
 """
 

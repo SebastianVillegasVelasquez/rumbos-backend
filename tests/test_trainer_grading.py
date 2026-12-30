@@ -2,8 +2,8 @@ from typing import Any
 
 import pytest
 
-from app.trainer.grading import InvalidResponseError, advance, grade
-from app.trainer.items import (
+from app.contexts.lessons.domain.grading import InvalidResponseError, advance, grade
+from app.contexts.lessons.domain.items import (
     ChoiceItem,
     Dialogue,
     DialogueAccept,
@@ -18,7 +18,7 @@ from app.trainer.items import (
     ReorderItem,
     ShortAnswerItem,
 )
-from app.trainer.language import ENGLISH
+from app.contexts.lessons.domain.language import ENGLISH
 
 TAG = ErrorTag(tag="agreement", text="Use is with she.")
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.closing.eligibility import (
+from app.contexts.assessment.domain.closing_eligibility import (
     ActivityFact,
     Blocker,
     ClosingCourseConfig,

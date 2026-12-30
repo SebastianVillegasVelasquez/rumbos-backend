@@ -13,16 +13,16 @@ from typing import Any
 
 import pytest
 
-from app.exceptions import (
-    ArchiveInvalidError,
-    ArchiveTooLargeError,
-    ArchiveVersionUnsupportedError,
-)
-from app.portability.reader import (
+from app.contexts.transfer.application.reader import (
     ReaderLimits,
     json_depth_within,
     open_archive,
     parse_json,
+)
+from app.contexts.transfer.domain.errors import (
+    ArchiveInvalidError,
+    ArchiveTooLargeError,
+    ArchiveVersionUnsupportedError,
 )
 from tests import archive_builders as ab
 

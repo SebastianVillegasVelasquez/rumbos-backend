@@ -5,7 +5,12 @@ from typing import Any
 
 import pytest
 
-from app.closing.gate import Decision, Progress, decide, required_scorm_cmids
+from app.contexts.assessment.domain.closing_gate import (
+    Decision,
+    Progress,
+    decide,
+    required_scorm_cmids,
+)
 from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 
 
@@ -156,7 +161,7 @@ def test_the_first_answer_without_scorm_leaves_moodle_out() -> None:
 
 
 def test_restriction_kinds_reads_every_condition_in_the_tree() -> None:
-    from app.closing.gate import restriction_kinds
+    from app.contexts.assessment.domain.closing_gate import restriction_kinds
 
     nested = (
         '{"op":"|","c":[{"type":"group","id":1},'

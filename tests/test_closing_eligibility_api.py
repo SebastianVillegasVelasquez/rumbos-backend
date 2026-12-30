@@ -13,11 +13,11 @@ from typing import Any
 import httpx
 import pytest
 
-from app.closing import eligibility_service
-from app.closing.eligibility import required_activities
-from app.closing.eligibility_service import activity_facts
-from app.closing.gate import required_scorm_cmids
-from app.closing.providers import CompletionUnavailableError
+from app.contexts.assessment.application import eligibility_service
+from app.contexts.assessment.application.eligibility_service import activity_facts
+from app.contexts.assessment.domain.closing_eligibility import required_activities
+from app.contexts.assessment.domain.closing_gate import required_scorm_cmids
+from app.contexts.assessment.infrastructure.completion import CompletionUnavailableError
 from app.contexts.moodle.domain.errors import MoodleUnavailableError
 from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient

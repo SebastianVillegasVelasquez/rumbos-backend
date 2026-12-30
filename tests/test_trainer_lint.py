@@ -5,9 +5,9 @@ from typing import Any
 
 import pytest
 
+from app.contexts.lessons.domain.lint import lint
+from app.contexts.lessons.domain.pack import load_pack
 from app.scripts.lint_content import main as lint_main
-from app.trainer.lint import lint
-from app.trainer.pack import load_pack
 
 BASE = Path(__file__).resolve().parent.parent / "content/trainer"
 

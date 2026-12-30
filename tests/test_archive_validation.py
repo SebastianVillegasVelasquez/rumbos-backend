@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from app.exceptions import ArchiveInvalidError
-from app.portability.format import Manifest, MapsFile, parse_model
-from app.portability.validation import CheckedArchive, check_archive
+from app.contexts.transfer.application.validation import CheckedArchive, check_archive
+from app.contexts.transfer.domain.errors import ArchiveInvalidError
+from app.contexts.transfer.domain.format import Manifest, MapsFile, parse_model
 from tests import archive_builders as ab
 
 

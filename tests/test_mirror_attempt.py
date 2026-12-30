@@ -9,32 +9,32 @@ from typing import Any
 
 import pytest
 
-from app.assessment.engine import (
+from app.contexts.assessment.domain.attempt_statement import (
+    MAX_STATEMENT_BYTES,
+    attempt_claims,
+)
+from app.contexts.assessment.domain.engine import (
     FormRuntime,
     clip_id,
     option_id,
     runtime_for,
     score_form,
 )
-from app.assessment.rubric import blank_ids
-from app.assessment.scoring import passes
-from app.contexts.results.domain.attempt_statement import (
-    MAX_STATEMENT_BYTES,
-    attempt_claims,
-)
-from app.contexts.results.domain.exam_definition import (
-    build_definition,
-    canonical,
-    definition_hash,
-)
-from app.trainer.assessment_form import (
+from app.contexts.assessment.domain.rubric import blank_ids
+from app.contexts.assessment.domain.scoring import passes
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,
     MatchAudioItem,
     ProductiveItem,
 )
-from app.trainer.language import ENGLISH
-from app.trainer.pack import load_pack
+from app.contexts.lessons.domain.language import ENGLISH
+from app.contexts.lessons.domain.pack import load_pack
+from app.contexts.results.domain.exam_definition import (
+    build_definition,
+    canonical,
+    definition_hash,
+)
 
 ROOT = Path(__file__).resolve().parent.parent / "content/trainer/en"
 BASE = {"jti": "00000000-0000-4000-8000-000000000001", "sub": "student1"}

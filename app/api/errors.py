@@ -6,7 +6,6 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.closing.gate import REASON_MESSAGES
 from app.contexts.access.domain.errors import (
     ForbiddenError,
     LaunchInvalidError,
@@ -15,6 +14,15 @@ from app.contexts.access.domain.errors import (
     TenantDisabledError,
     UnauthorizedError,
 )
+from app.contexts.assessment.domain.closing_gate import REASON_MESSAGES
+from app.contexts.assessment.domain.errors import (
+    AssessmentConflictError,
+    ClosingNotAvailableError,
+    TrainerNotFoundError,
+    TrainerRateLimitedError,
+)
+from app.contexts.lessons.domain.grading import InvalidResponseError
+from app.contexts.maps.application.settings_check import error_entry
 from app.contexts.maps.domain.errors import (
     ActivityAlreadyPlacedError,
     AudioAssetNotFoundError,
@@ -43,6 +51,7 @@ from app.contexts.maps.domain.errors import (
     SkinNotFoundError,
     SkinReferenceNotFoundError,
     ThemeFontUnavailableError,
+    TrainerSettingsInvalidError,
     VersionConflictError,
     View3dInvalidError,
     WelcomeInvalidError,
@@ -83,16 +92,7 @@ from app.contexts.multimedia.domain.errors import (
     StorageUnavailableError,
     UploadsDisabledError,
 )
-from app.exceptions import (
-    AssessmentConflictError,
-    ClosingNotAvailableError,
-    CourseMapNotFoundError,
-    TrainerNotFoundError,
-    TrainerRateLimitedError,
-    TrainerSettingsInvalidError,
-)
-from app.trainer.grading import InvalidResponseError
-from app.trainer.settings_check import error_entry
+from app.exceptions import CourseMapNotFoundError
 
 ExceptionHandler = Callable[[Request, Exception], Awaitable[JSONResponse]]
 

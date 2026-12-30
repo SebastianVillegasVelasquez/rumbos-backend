@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from app.trainer.catalog import load_catalog
-from app.trainer.pack import PackError, load_pack
+from app.contexts.lessons.domain.catalog import load_catalog
+from app.contexts.lessons.domain.pack import PackError, load_pack
 
 BASE = Path(__file__).resolve().parent.parent / "content/trainer"
 PACK = BASE / "en/A1"

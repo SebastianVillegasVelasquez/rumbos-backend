@@ -34,8 +34,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.trainer.assessment_form import ChoiceAssessmentItem, MatchAudioItem
-from app.trainer.pack import AudioEntry, Pack
+from app.contexts.lessons.domain.assessment_form import (
+    ChoiceAssessmentItem,
+    MatchAudioItem,
+)
+from app.contexts.lessons.domain.pack import AudioEntry, Pack
 
 Out = Callable[[str], None]
 BUILD_FILE = "audio_build.json"

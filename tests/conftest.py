@@ -196,7 +196,7 @@ async def client(
 @pytest.fixture
 def draft_a1() -> Iterator[None]:
     """The catalog with A1 as a draft (the real A1 pack is published)."""
-    from app.trainer.dependencies import get_catalog
+    from app.contexts.lessons.api.dependencies import get_catalog
     from tests.draft_a1 import draft_a1_catalog
 
     fastapi_app.dependency_overrides[get_catalog] = draft_a1_catalog

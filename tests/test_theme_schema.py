@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from app.contexts.maps.domain.map_settings import MapSettings
 from app.contexts.maps.domain.snapshot import collect_asset_ids
 from app.contexts.maps.domain.theme import LevelTheme
-from app.portability.validation import _check_settings, _Problems
+from app.contexts.transfer.application.validation import _check_settings, _Problems
 
 FONT_ID = uuid.uuid4()
 BOLD_ID = uuid.uuid4()

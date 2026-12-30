@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
+from app.contexts.lessons.api.dependencies import get_catalog
+from app.contexts.lessons.domain.catalog import Catalog
+from app.contexts.lessons.domain.pack import load_pack
 from app.main import app
-from app.trainer.catalog import Catalog
-from app.trainer.dependencies import get_catalog
-from app.trainer.pack import load_pack
 from tests.draft_a1 import draft_pack
 from tests.test_assessment_api import (  # noqa: F401
     COURSE,

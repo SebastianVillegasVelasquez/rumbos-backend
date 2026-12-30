@@ -11,11 +11,11 @@ from typing import Any
 import httpx
 import pytest
 
+from app.contexts.lessons.api.dependencies import get_catalog
+from app.contexts.lessons.domain.catalog import Catalog, load_catalog
 from app.contexts.maps.domain.map_settings import MapSettings
 from app.contexts.maps.domain.snapshot import collect_asset_ids
 from app.main import app
-from app.trainer.catalog import Catalog, load_catalog
-from app.trainer.dependencies import get_catalog
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient
 from tests.test_publications_api import full_map, make_map

@@ -473,7 +473,7 @@ and course contents, and the launch `sub` is a pseudonym, not a Moodle user id.
 Decided: Moodle is the source; the backend reads it live at attempt start, so the
 plugin must sign a Moodle user id first.
 
-Phase 1 (this change): the rule (`app/closing/gate.py`), a `CompletionProvider`
+Phase 1 (this change): the rule (`app/contexts/assessment/domain/closing_gate.py`), a `CompletionProvider`
 port with a refusing default and a fake for tests, `GET /trainer/closing`, the
 guard on the final start, and the editor's trial run. The real Moodle read is
 not built until the service account is shown able to read other users'
@@ -839,7 +839,7 @@ Judgment calls:
   check produces (`trainer_settings_invalid`); a pydantic constraint would give the
   generic validation 422. So the model has no length constraints and the caps,
   the markup rule and the placeholder whitelist live in
-  `app.trainer.settings_check` (the OpenAPI states the caps in each field's
+  `app.contexts.maps.application.settings_check` (the OpenAPI states the caps in each field's
   description). Shape errors (unknown field, wrong type) stay the generic 422.
   Reads never re-run the rules.
 - **Plain text means no `<` or `>`.** It is a blunt rule (a text cannot say
@@ -1082,7 +1082,7 @@ signal at all.
   the app must keep hiding the card from its host state there. Reported, not
   resolved; it needs the plugin to sign the flow's completion (a new contract).
 - **TTL 15 s, forced refresh floor 5 s per student** (settings). Reasoning in
-  `app/closing/providers.py`. Errors are never cached or served stale.
+  `app/contexts/assessment/infrastructure/completion.py`. Errors are never cached or served stale.
 - **The real provider is wired in the app lifespan.** This does not change
   `CLOSING_GATE_MODE`, but it does mean `enforce` would now read Moodle instead of
   always closing the exam. Nothing was switched; do not turn `enforce` on before

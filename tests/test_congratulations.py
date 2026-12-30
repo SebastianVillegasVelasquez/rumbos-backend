@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 import pytest
 
+from app.contexts.maps.application.settings_check import congratulations_problems
 from app.contexts.maps.domain.congratulations import (
     BODY_MAX,
     CTA_LABEL_MAX,
@@ -17,7 +18,6 @@ from app.contexts.maps.domain.congratulations import (
 )
 from app.contexts.maps.domain.map_settings import MapSettings
 from app.main import app
-from app.trainer.settings_check import congratulations_problems
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient
 from tests.test_publications_api import full_map, make_map, publish

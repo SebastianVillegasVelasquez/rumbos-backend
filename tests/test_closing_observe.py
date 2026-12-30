@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.closing.providers import CompletionUnavailableError
+from app.contexts.assessment.infrastructure.completion import CompletionUnavailableError
 from app.contexts.moodle.domain.errors import MoodleUnavailableError
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.core.config import get_settings

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from app.contexts.lessons.domain.pack import load_pack
 from app.scripts.content import AUDIT_FILE, main
-from app.trainer.pack import load_pack
 from tests.draft_a1 import reset_files_to_draft
 
 NOW = datetime(2026, 11, 20, 15, 30, tzinfo=UTC)

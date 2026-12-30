@@ -16,8 +16,12 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.assessment.scoring import decimal_string
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.assessment.domain.scoring import decimal_string
+from app.contexts.assessment.infrastructure.assessment_repository import (
+    SqlAlchemyAssessmentRepository,
+)
+from app.contexts.lessons.domain.pack import Pack, load_pack
 from app.contexts.results.domain.exam_definition import (
     build_definition,
     definition_hash,
@@ -28,10 +32,6 @@ from app.contexts.results.infrastructure.http_port import HttpMirrorPort, classi
 from app.contexts.results.infrastructure.outbox import sync_reconcile, sync_run
 from app.models import MirrorDefinition, PassbackOutbox, Tenant
 from app.models.tenant import LEGACY_TENANT_ID
-from app.repositories.sqlalchemy.assessment_repository import (
-    SqlAlchemyAssessmentRepository,
-)
-from app.trainer.pack import Pack, load_pack
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401
     FakeClock,

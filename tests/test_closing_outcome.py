@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 import pytest
 
-from app.closing.gate import (
+from app.contexts.assessment.domain.closing_gate import (
     Decision,
     FinalOutcome,
     Progress,

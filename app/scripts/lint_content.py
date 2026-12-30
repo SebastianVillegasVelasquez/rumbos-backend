@@ -11,9 +11,9 @@ import os
 import sys
 from pathlib import Path
 
-from app.trainer.catalog import load_catalog
-from app.trainer.lint import lint
-from app.trainer.pack import PackError
+from app.contexts.lessons.domain.catalog import load_catalog
+from app.contexts.lessons.domain.lint import lint
+from app.contexts.lessons.domain.pack import PackError
 
 
 def main(argv: list[str] | None = None) -> int:

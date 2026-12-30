@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from app.trainer.assessment_form import (
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,
     MatchAudioItem,

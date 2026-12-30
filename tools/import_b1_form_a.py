@@ -32,7 +32,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.trainer.assessment_form import AssessmentForm
+from app.contexts.lessons.domain.assessment_form import AssessmentForm
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = ROOT / "tools/sources/b1-form-a.source.json"

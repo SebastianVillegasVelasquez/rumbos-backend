@@ -5,8 +5,8 @@ import dataclasses
 import json
 from pathlib import Path
 
-from app.trainer.catalog import Catalog, load_catalog
-from app.trainer.pack import Pack
+from app.contexts.lessons.domain.catalog import Catalog, load_catalog
+from app.contexts.lessons.domain.pack import Pack
 
 CONTENT = Path("content/trainer")
 
