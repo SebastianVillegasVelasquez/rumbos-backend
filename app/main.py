@@ -9,22 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.api.errors import register_exception_handlers
-from app.api.routes import (
-    assessments,
-    course_map,
-    health,
-    practice,
-    publications,
-    published,
-    skins,
-    suitcase,
-    trainer_audio,
-    view3d,
-)
+from app.api.routes import assessments, health, practice, suitcase, trainer_audio
 from app.api.security_headers import NoStoreForAuth
 from app.closing.providers import MoodleCompletionProvider
 from app.contexts.access.api import routes as access_routes
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.maps.api import course_map, publications, published, skins, view3d
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
 from app.contexts.multimedia.api import routes as multimedia_routes

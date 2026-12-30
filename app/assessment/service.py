@@ -26,6 +26,7 @@ from app.assessment.engine import (
 )
 from app.assessment.metrics import METRICS
 from app.assessment.scoring import decimal_string, passes
+from app.contexts.maps.domain.map_settings import AssessmentPolicy, AssessmentSettings
 from app.contexts.results.domain.attempt_statement import attempt_claims
 from app.contexts.results.domain.definition_statement import definition_claims
 from app.contexts.results.domain.exam_definition import definition_of
@@ -35,7 +36,6 @@ from app.repositories.sqlalchemy.assessment_repository import (
     AttemptRecord,
     SqlAlchemyAssessmentRepository,
 )
-from app.schemas.map_settings import AssessmentPolicy, AssessmentSettings
 from app.trainer.catalog import Catalog
 from app.trainer.language import ENGLISH
 from app.trainer.pack import Pack

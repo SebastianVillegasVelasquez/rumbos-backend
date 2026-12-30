@@ -11,8 +11,11 @@ from typing import Any
 import pytest
 from uuid_utils.compat import uuid7
 
-from app.enums import BubbleIcon, BubbleStatus
-from app.publishing.snapshot import (
+from app.contexts.maps.domain.bubble import BubbleRead
+from app.contexts.maps.domain.course_map import SkinRule
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.skin import SkinRead, skin_config_adapter
+from app.contexts.maps.domain.snapshot import (
     Changes,
     DraftInputs,
     build_snapshot,
@@ -22,11 +25,13 @@ from app.publishing.snapshot import (
     diff_snapshots,
     normalize_numbers,
 )
-from app.schemas.bubble import BubbleRead
-from app.schemas.course_map import SkinRule
-from app.schemas.map_settings import AudioInfo, MapSettings
-from app.schemas.skin import SkinRead, skin_config_adapter
-from app.schemas.view3d import LocalizedText, View3d, View3dBinding
+from app.contexts.maps.domain.view3d.bindings import (
+    LocalizedText,
+    View3d,
+    View3dBinding,
+)
+from app.contexts.multimedia.domain.audio_info import AudioInfo
+from app.enums import BubbleIcon, BubbleStatus
 from tests import skin_configs
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)

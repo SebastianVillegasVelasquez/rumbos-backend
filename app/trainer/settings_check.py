@@ -10,7 +10,7 @@ before a person has reviewed and published it.
 import re
 from dataclasses import dataclass, field
 
-from app.schemas.congratulations import (
+from app.contexts.maps.domain.congratulations import (
     BODY_MAX,
     CTA_LABEL_MAX,
     PLACEHOLDERS,
@@ -18,9 +18,9 @@ from app.schemas.congratulations import (
     Congratulations,
     CongratulationsText,
 )
-from app.schemas.journey_texts import JOURNEY_PLACEHOLDERS, JourneyText
-from app.schemas.map_settings import MapSettings
-from app.schemas.welcome import AssessmentStep
+from app.contexts.maps.domain.journey_texts import JOURNEY_PLACEHOLDERS, JourneyText
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.welcome.document import AssessmentStep
 from app.trainer.catalog import Catalog
 
 Problem = dict[str, str]
@@ -138,7 +138,7 @@ def congratulations_problems(texts: Congratulations | None) -> list[Problem]:
 
 def journey_text_problems(settings: MapSettings) -> list[Problem]:
     """The same rules for the failure, exhausted and route texts, each with its
-    own placeholders (see `app.schemas.journey_texts`)."""
+    own placeholders (see `maps.domain.journey_texts`)."""
     blocks = {
         "failure": settings.failure,
         "exhausted": settings.exhausted,

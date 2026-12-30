@@ -13,28 +13,32 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.contexts.maps.application.course_map_service import CourseMapService
+from app.contexts.maps.domain.bubble import BubbleCreate, BubbleUpdate
+from app.contexts.maps.domain.course_map import CourseMapCreate, CourseMapUpdate
+from app.contexts.maps.domain.errors import (
+    ActivityAlreadyPlacedError,
+    SectionAlreadyMappedError,
+)
+from app.contexts.maps.infrastructure.bubble_repository import (
+    SqlAlchemyBubbleRepository,
+)
+from app.contexts.maps.infrastructure.course_map_repository import (
+    SqlAlchemyCourseMapRepository,
+)
+from app.contexts.maps.infrastructure.publication_repository import (
+    SqlAlchemyPublicationRepository,
+)
+from app.contexts.maps.infrastructure.skin_repository import SqlAlchemySkinRepository
+from app.contexts.maps.infrastructure.view3d_repository import (
+    SqlAlchemyView3dRepository,
+)
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
 from app.enums import BubbleIcon, BubbleStatus
-from app.exceptions import (
-    ActivityAlreadyPlacedError,
-    CourseMapNotFoundError,
-    SectionAlreadyMappedError,
-)
+from app.exceptions import CourseMapNotFoundError
 from app.models import Bubble, CourseMap
-from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
-from app.repositories.sqlalchemy.course_map_repository import (
-    SqlAlchemyCourseMapRepository,
-)
-from app.repositories.sqlalchemy.publication_repository import (
-    SqlAlchemyPublicationRepository,
-)
-from app.repositories.sqlalchemy.skin_repository import SqlAlchemySkinRepository
-from app.repositories.sqlalchemy.view3d_repository import SqlAlchemyView3dRepository
-from app.schemas.bubble import BubbleCreate, BubbleUpdate
-from app.schemas.course_map import CourseMapCreate, CourseMapUpdate
-from app.services.course_map_service import CourseMapService
 from tests.fakes import InMemoryMoodleClient
 from tests.sessions import new_session
 

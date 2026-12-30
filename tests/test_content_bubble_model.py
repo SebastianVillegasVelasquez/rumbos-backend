@@ -8,11 +8,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.maps.domain.bubble import BubbleRead
 from app.enums import BubbleKind
 from app.models import Bubble, CourseMap
 from app.models.bubble import CK_BUBBLE_KIND_FIELDS, UQ_BUBBLE_ACTIVITY
 from app.models.tenant import LEGACY_TENANT_ID
-from app.schemas.bubble import BubbleRead
 
 CONTENT: dict[str, Any] = {
     "type": "blocks",

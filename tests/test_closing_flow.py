@@ -11,9 +11,9 @@ from typing import Any
 import httpx
 import pytest
 
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.snapshot import collect_asset_ids
 from app.main import app
-from app.publishing.snapshot import collect_asset_ids
-from app.schemas.map_settings import MapSettings
 from app.trainer.catalog import Catalog, load_catalog
 from app.trainer.dependencies import get_catalog
 from tests.editor_client import EditorClient

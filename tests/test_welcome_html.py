@@ -5,8 +5,8 @@ import base64
 
 import pytest
 
+from app.contexts.maps.domain.welcome.html import MAX_DATA_IMAGE_BYTES, check_html
 from app.core.paths import ASSETS_PATH
-from app.welcome_flow.html import MAX_DATA_IMAGE_BYTES, check_html
 
 ASSET = "0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 RLO = chr(0x202E)  # right-to-left override

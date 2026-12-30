@@ -1,0 +1,248 @@
+"""What can go wrong with a map, mapped to HTTP in the API layer."""
+
+import uuid
+
+from app.exceptions import DomainError
+
+
+class BubbleNotFoundError(DomainError):
+    pass
+
+
+class ActivityAlreadyPlacedError(DomainError):
+    """The Moodle activity already has a bubble on one of the course's maps.
+
+    `course_map_id` / `course_map_title` say where, when the repository could
+    find out (it may not if the other bubble vanished in the meantime).
+    """
+
+    def __init__(
+        self,
+        activity_id: int,
+        course_map_id: uuid.UUID | None = None,
+        course_map_title: str | None = None,
+    ) -> None:
+        super().__init__(activity_id)
+        self.activity_id = activity_id
+        self.course_map_id = course_map_id
+        self.course_map_title = course_map_title
+
+
+class SectionAlreadyMappedError(DomainError):
+    """The course already has a map for this Moodle section."""
+
+
+class PreconditionRequiredError(DomainError):
+    """A guarded write came without `If-Match`."""
+
+
+class InvalidIfMatchError(DomainError):
+    """`If-Match` is not a single quoted number such as `"3"`."""
+
+    def __init__(self, raw: str) -> None:
+        super().__init__("malformed If-Match")
+        self.raw = raw
+
+
+class VersionConflictError(DomainError):
+    """The caller's `If-Match` is stale: the resource moved on.
+
+    Exactly one of the two is set: `current_revision` for a map,
+    `current_version` for a bubble.
+    """
+
+    def __init__(
+        self, *, current_revision: int | None = None, current_version: int | None = None
+    ) -> None:
+        super().__init__("stale If-Match")
+        self.current_revision = current_revision
+        self.current_version = current_version
+
+
+class NoChangesToPublishError(DomainError):
+    """The draft is identical to the current publication."""
+
+
+class DraftChangedSinceReviewError(DomainError):
+    """The draft is not what the editor reviewed (`draftHash` is stale)."""
+
+    def __init__(self, current_hash: str) -> None:
+        super().__init__("draft changed since review")
+        self.current_hash = current_hash
+
+
+class PublishInvalidError(DomainError):
+    """The draft (or a snapshot being loaded) points at things that are gone.
+
+    `problems` are (code, message) pairs, every one of them, not just the first.
+    """
+
+    def __init__(self, problems: list[tuple[str, str]]) -> None:
+        super().__init__("publish invalid")
+        self.problems = problems
+
+
+class PublishConflictError(DomainError):
+    """Another publish of the same map won the race, twice in a row."""
+
+
+class NeverPublishedError(DomainError):
+    """There is no publication to go back to."""
+
+
+class PublicationNotFoundError(DomainError):
+    pass
+
+
+class NotPublishedError(DomainError):
+    """A student asked for a map that has no publication (or does not exist)."""
+
+
+class OrderMismatchError(DomainError):
+    """An ordering request does not list exactly the existing ids."""
+
+    def __init__(
+        self,
+        missing: list[uuid.UUID],
+        unexpected: list[uuid.UUID],
+        duplicated: list[uuid.UUID],
+    ) -> None:
+        super().__init__("order does not match the existing items")
+        self.missing = missing
+        self.unexpected = unexpected
+        self.duplicated = duplicated
+
+
+class ThemeFontUnavailableError(DomainError):
+    """A level's theme names a font that is not available."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("theme font unavailable")
+        self.asset_id = asset_id
+
+
+class BackgroundAssetNotFoundError(DomainError):
+    """A map's `imageUrl` points at `/api/v1/assets/{id}` but no such asset exists."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("background asset not found")
+        self.asset_id = asset_id
+
+
+class BackgroundAssetWrongKindError(DomainError):
+    """A map's `imageUrl` points at an asset that is not a background."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("asset is not a background")
+        self.asset_id = asset_id
+
+
+class AudioAssetNotFoundError(DomainError):
+    """A map's music names an asset that does not exist, is not visible to the
+    tenant, or has been taken down."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("audio asset not found")
+        self.asset_id = asset_id
+
+
+class AudioAssetWrongKindError(DomainError):
+    """A map's music names an asset that is not audio."""
+
+    def __init__(self, asset_id: uuid.UUID) -> None:
+        super().__init__("asset is not audio")
+        self.asset_id = asset_id
+
+
+class SkinNotFoundError(DomainError):
+    pass
+
+
+class SkinIsBuiltinError(DomainError):
+    """Built-in skins can be neither edited nor deleted."""
+
+
+class SkinReferenceNotFoundError(DomainError):
+    """A request points at a skin id that does not exist (422, not 404: the
+    thing being addressed exists, the value it carries does not)."""
+
+    def __init__(self, skin_ids: list[uuid.UUID]) -> None:
+        super().__init__("skin not found")
+        self.skin_ids = skin_ids
+
+
+class SkinAssetNotFoundError(DomainError):
+    def __init__(self, missing: dict[str, uuid.UUID]) -> None:
+        super().__init__("skin asset not found")
+        self.missing = missing  # state name -> asset id
+
+
+class SkinAssetWrongKindError(DomainError):
+    def __init__(self, wrong: dict[str, uuid.UUID]) -> None:
+        super().__init__("skin asset is not a bubble image")
+        self.wrong = wrong  # state name -> asset id
+
+
+class SkinAssetSizeMismatchError(DomainError):
+    """The state images of an image skin do not share one width and height."""
+
+    def __init__(self, sizes: list[tuple[str, uuid.UUID, int, int]]) -> None:
+        super().__init__("skin assets differ in size")
+        self.sizes = sizes  # (state, asset id, width, height)
+
+
+class DuplicateSkinRuleError(DomainError):
+    """The same activity type appears in more than one skin rule."""
+
+    def __init__(self, modnames: list[str]) -> None:
+        super().__init__("duplicate skin rule")
+        self.modnames = modnames
+
+
+class View3dInvalidError(DomainError):
+    """A 3D view cannot be stored as sent. `code` is one of `scene_unknown`,
+    `zone_out_of_range`, `duplicate_zone`, `duplicate_bubble`,
+    `bubble_not_in_map`; `extras` go into the response next to the message."""
+
+    def __init__(self, code: str, message: str, **extras: object) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.extras = extras
+
+
+class ContentInvalidError(DomainError):
+    """The content of a bubble breaks the rules of its type.
+
+    `problems` are `{path, code, message}` dicts, every one of them. `path`
+    is relative to the content object (`body.blocks[2].url`).
+    """
+
+    def __init__(self, problems: list[dict[str, str]]) -> None:
+        super().__init__("content invalid")
+        self.problems = problems
+
+
+class WelcomeInvalidError(DomainError):
+    """A welcome flow breaks a rule that needs more than a type to check.
+
+    `problems` are `{path, code, message}` dicts, every one of them, with
+    JSON-style paths from the settings root (`welcome.steps[2].html`)."""
+
+    def __init__(self, problems: list[dict[str, str]]) -> None:
+        super().__init__("welcome invalid")
+        self.problems = problems
+
+
+class ContentTooLargeError(DomainError):
+    """The content is over its size budget: `scope` is `bubble` (the one
+    bubble's limit) or `map` (all the content of the map)."""
+
+    def __init__(self, limit_bytes: int, scope: str) -> None:
+        super().__init__("content too large")
+        self.limit_bytes = limit_bytes
+        self.scope = scope
+
+
+class WidgetsDisabledError(DomainError):
+    """The tenant has not been allowed to use widgets."""

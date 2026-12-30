@@ -25,6 +25,31 @@ from app.contexts.access.domain.tenant import (
     TenantKeyRecord,
     TenantRecord,
 )
+from app.contexts.maps.domain.bubble import BubbleCreate, BubbleRead, BubbleUpdate
+from app.contexts.maps.domain.course_map import (
+    CourseMapBase,
+    CourseMapCore,
+    CourseMapCreate,
+    CourseMapSummary,
+    CourseMapUpdate,
+    SkinRule,
+)
+from app.contexts.maps.domain.errors import (
+    ActivityAlreadyPlacedError,
+    SectionAlreadyMappedError,
+    VersionConflictError,
+)
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.publication import (
+    PublicationMeta,
+    PublicationRecord,
+    PublicationSummary,
+    RestoreWarning,
+)
+from app.contexts.maps.domain.published import PublishedRow
+from app.contexts.maps.domain.skin import ImageSkin, ProceduralSkin, SkinRead
+from app.contexts.maps.domain.snapshot import DraftInputs
+from app.contexts.maps.domain.view3d.bindings import View3d
 from app.contexts.moodle.domain.errors import MoodleCourseNotFoundError
 from app.contexts.moodle.domain.records import MoodleSection, MoodleSiteInfo
 from app.contexts.multimedia.domain.records import (
@@ -35,32 +60,7 @@ from app.contexts.multimedia.domain.records import (
     AssetUsage,
 )
 from app.enums import AssetKind, AssetScope, BubbleStatus, KeyStatus, TenantStatus
-from app.exceptions import (
-    ActivityAlreadyPlacedError,
-    CourseMapNotFoundError,
-    SectionAlreadyMappedError,
-    VersionConflictError,
-)
-from app.publishing.snapshot import DraftInputs
-from app.schemas.bubble import BubbleCreate, BubbleRead, BubbleUpdate
-from app.schemas.course_map import (
-    CourseMapBase,
-    CourseMapCore,
-    CourseMapCreate,
-    CourseMapSummary,
-    CourseMapUpdate,
-    SkinRule,
-)
-from app.schemas.map_settings import MapSettings
-from app.schemas.publication import (
-    PublicationMeta,
-    PublicationRecord,
-    PublicationSummary,
-    RestoreWarning,
-)
-from app.schemas.published import PublishedRow
-from app.schemas.skin import ImageSkin, ProceduralSkin, SkinRead
-from app.schemas.view3d import View3d
+from app.exceptions import CourseMapNotFoundError
 
 
 class InMemoryCourseMapRepository:

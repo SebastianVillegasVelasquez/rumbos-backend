@@ -9,7 +9,7 @@ from pydantic import Field
 from app.contexts.multimedia.domain.records import AssetRecord, AssetUsage
 from app.core.paths import ASSETS_PATH
 from app.enums import AssetKind
-from app.schemas.base import ApiModel
+from app.shared.api_model import ApiModel
 
 
 class AssetRead(ApiModel):

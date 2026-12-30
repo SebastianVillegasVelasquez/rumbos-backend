@@ -1,4 +1,4 @@
-"""The repositories this context depends on (see `app.repositories.protocols` for
+"""The repositories this context depends on (see `maps.domain.repositories` for
 the contract they all share)."""
 
 import uuid

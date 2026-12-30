@@ -93,7 +93,7 @@ class Bubble(BaseORM):
         default=BubbleKind.ACTIVITY,
         server_default=BubbleKind.ACTIVITY.value,
     )
-    # The validated content of a content bubble (see `app.schemas.content`), in
+    # The validated content of a content bubble (see `maps.domain.content`), in
     # its stored camelCase form; belongs to this one bubble. None for an
     # activity bubble.
     content: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))

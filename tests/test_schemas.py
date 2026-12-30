@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
+from app.contexts.maps.domain.bubble import BubbleCreate, BubbleUpdate
+from app.contexts.maps.domain.course_map import CourseMapCreate, CourseMapUpdate
 from app.enums import BubbleIcon, BubbleStatus
-from app.schemas.bubble import BubbleCreate, BubbleUpdate
-from app.schemas.course_map import CourseMapCreate, CourseMapUpdate
 
 
 def test_bubble_create_defaults() -> None:

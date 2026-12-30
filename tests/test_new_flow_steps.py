@@ -1,14 +1,14 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from app.schemas.welcome import Step
+from app.contexts.maps.domain.welcome.document import Step
 
 """Route and stamp steps, and the words of a video step."""
 
 from typing import Any
 
-from app.schemas.welcome import ClosingFlow, Welcome
-from app.welcome_flow.flow import flow_problems
+from app.contexts.maps.domain.map_flows import flow_problems
+from app.contexts.maps.domain.welcome.document import ClosingFlow, Welcome
 
 VIDEO = {
     "type": "video",

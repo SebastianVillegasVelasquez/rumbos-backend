@@ -671,7 +671,7 @@ The audit found `html`, `pdf` and `video` were already shared; the Moodle `quiz`
 step was refused and is now allowed (the three-quiz limit applies per flow). The
 `welcome` greeting stays welcome-only, and the exam step is `check_in` in one
 flow and `final` in the other. The rules live in one table
-(`_FLOW_TYPES`, `_PURPOSE` in `app.welcome_flow.flow`).
+(`_FLOW_TYPES`, `_PURPOSE` in `app.contexts.maps.domain.map_flows`).
 
 The OpenAPI says it with a `ClosingFlow` schema (a subclass of `Welcome` that
 only changes the generated schema of `steps`). It is deliberately not a

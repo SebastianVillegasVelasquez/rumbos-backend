@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
-from app.services.course_map_service import is_bubble_candidate, is_hidden
+from app.contexts.moodle.domain.visibility import is_bubble_candidate, is_hidden
 
 # The module types that must be completed. One place to widen the rule.
 REQUIRED_MODNAMES = frozenset({"scorm"})

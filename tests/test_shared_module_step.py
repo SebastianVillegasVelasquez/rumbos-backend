@@ -7,9 +7,9 @@ from typing import Any
 import httpx
 import pytest
 
+from app.contexts.maps.domain.map_flows import flow_problems
+from app.contexts.maps.domain.welcome.document import ClosingFlow, Welcome
 from app.main import app
-from app.schemas.welcome import ClosingFlow, Welcome
-from app.welcome_flow.flow import flow_problems
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient
 from tests.test_publications_api import full_map, make_map, publish

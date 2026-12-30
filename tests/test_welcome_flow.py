@@ -7,10 +7,14 @@ import pytest
 from pydantic import ValidationError
 
 from app.api.errors import welcome_problems
-from app.publishing.snapshot import build_snapshot, content_hash, diff_snapshots
-from app.schemas.map_settings import MapSettings
-from app.schemas.welcome import Welcome
-from app.welcome_flow.flow import flow_problems
+from app.contexts.maps.domain.map_flows import flow_problems
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.snapshot import (
+    build_snapshot,
+    content_hash,
+    diff_snapshots,
+)
+from app.contexts.maps.domain.welcome.document import Welcome
 from tests.test_snapshot import make_inputs
 
 ASSET = "0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"

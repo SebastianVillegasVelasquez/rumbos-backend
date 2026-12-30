@@ -11,17 +11,19 @@ from app.assessment.service import Caller, Clock
 from app.closing.service import CourseContext, choose_context, context_of_snapshot
 from app.contexts.access.api.dependencies import PrincipalDep, ScopedSession
 from app.contexts.access.application.rate_limit import FixedWindowLimiter
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.infrastructure.bubble_repository import (
+    SqlAlchemyBubbleRepository,
+)
+from app.contexts.maps.infrastructure.course_map_repository import (
+    SqlAlchemyCourseMapRepository,
+)
+from app.contexts.maps.infrastructure.publication_repository import (
+    SqlAlchemyPublicationRepository,
+)
 from app.core.config import Settings, get_settings
 from app.enums import Role
 from app.exceptions import TrainerNotFoundError, TrainerRateLimitedError
-from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
-from app.repositories.sqlalchemy.course_map_repository import (
-    SqlAlchemyCourseMapRepository,
-)
-from app.repositories.sqlalchemy.publication_repository import (
-    SqlAlchemyPublicationRepository,
-)
-from app.schemas.map_settings import MapSettings
 
 
 def get_clock() -> Clock:

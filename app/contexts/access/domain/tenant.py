@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from app.enums import KeyStatus, TenantStatus
-from app.schemas.base import ApiModel
+from app.shared.api_model import ApiModel
 
 
 class TenantRecord(ApiModel):

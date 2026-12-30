@@ -5,8 +5,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
+from app.contexts.maps.domain.view3d import scenes
 from app.main import app
-from app.view3d import scenes
 from tests.api_client import ApiClient
 
 

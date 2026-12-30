@@ -9,16 +9,24 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.exceptions import VersionConflictError, View3dInvalidError
-from app.models import CourseMap, CourseMapView3dBinding
-from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
-from app.repositories.sqlalchemy.course_map_repository import (
+from app.contexts.maps.domain.bubble import BubbleCreate
+from app.contexts.maps.domain.course_map import CourseMapCreate
+from app.contexts.maps.domain.errors import VersionConflictError, View3dInvalidError
+from app.contexts.maps.domain.view3d.bindings import (
+    LocalizedText,
+    View3d,
+    View3dBinding,
+)
+from app.contexts.maps.infrastructure.bubble_repository import (
+    SqlAlchemyBubbleRepository,
+)
+from app.contexts.maps.infrastructure.course_map_repository import (
     SqlAlchemyCourseMapRepository,
 )
-from app.repositories.sqlalchemy.view3d_repository import SqlAlchemyView3dRepository
-from app.schemas.bubble import BubbleCreate
-from app.schemas.course_map import CourseMapCreate
-from app.schemas.view3d import LocalizedText, View3d, View3dBinding
+from app.contexts.maps.infrastructure.view3d_repository import (
+    SqlAlchemyView3dRepository,
+)
+from app.models import CourseMap, CourseMapView3dBinding
 from tests.sessions import new_session
 
 

@@ -4,21 +4,18 @@ import uuid
 
 import pytest
 
-from app.exceptions import (
-    CourseMapNotFoundError,
-    VersionConflictError,
-    View3dInvalidError,
-)
-from app.schemas.bubble import BubbleCreate
-from app.schemas.course_map import CourseMapCreate
-from app.schemas.view3d import (
+from app.contexts.maps.application.course_map_service import CourseMapService
+from app.contexts.maps.domain.bubble import BubbleCreate
+from app.contexts.maps.domain.course_map import CourseMapCreate
+from app.contexts.maps.domain.errors import VersionConflictError, View3dInvalidError
+from app.contexts.maps.domain.view3d.bindings import (
     View3d,
     View3dBinding,
     View3dBindingUpdate,
     View3dUpdate,
 )
-from app.services.course_map_service import CourseMapService
-from app.view3d.validation import check_view3d
+from app.contexts.maps.domain.view3d.rules import check_view3d
+from app.exceptions import CourseMapNotFoundError
 from tests.fakes import (
     InMemoryAssetRepository,
     InMemoryBubbleRepository,

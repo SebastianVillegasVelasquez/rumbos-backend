@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.skin import (
+from app.contexts.maps.domain.skin import (
     ImageSkin,
     ProceduralSkin,
     SkinCreate,

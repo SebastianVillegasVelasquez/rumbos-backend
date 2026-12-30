@@ -24,11 +24,14 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
+from app.contexts.maps.domain.content import Line
+from app.contexts.maps.domain.course_map import ImageUrl, Modname, Title
+from app.contexts.maps.domain.skin import SkinName
+from app.contexts.maps.domain.view3d.bindings import (
+    LocalizedDescriptionUpdate,
+    LocalizedTitleUpdate,
+)
 from app.enums import AssetKind, BubbleIcon, BubbleKind
-from app.schemas.content import Line
-from app.schemas.course_map import ImageUrl, Modname, Title
-from app.schemas.skin import SkinName
-from app.schemas.view3d import LocalizedDescriptionUpdate, LocalizedTitleUpdate
 
 FORMAT_VERSION = 1
 MIN_READER_VERSION = 1

@@ -8,9 +8,13 @@ import pytest
 from pydantic import ValidationError
 
 from app.api.errors import welcome_problems
-from app.publishing.snapshot import build_snapshot, content_hash, diff_snapshots
-from app.schemas.map_settings import MapSettings
-from app.schemas.welcome import Welcome
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.snapshot import (
+    build_snapshot,
+    content_hash,
+    diff_snapshots,
+)
+from app.contexts.maps.domain.welcome.document import Welcome
 from tests.test_snapshot import LEGACY_HASH, make_inputs
 
 RLO = chr(0x202E)  # right-to-left override

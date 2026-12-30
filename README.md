@@ -493,7 +493,7 @@ text overrides. It does not serve 3D assets (textures and sprites are static
 frontend files), does not call Moodle for this and stores no tokens or
 credentials. Students only view; editors configure bindings in the editor.
 
-**Scene registry.** `app/view3d/scenes.py` is a code constant mapping a scene id
+**Scene registry.** `app/contexts/maps/domain/view3d/scenes.py` is a code constant mapping a scene id
 to its number of zones (today `region-encuentros` -> 9). Adding a scene is a code
 change deployed together with the frontend; maps store only the id, so it needs
 no migration. `GET /view3d/scenes` serves it: `{ items: [{ id, zoneCount }] }`.

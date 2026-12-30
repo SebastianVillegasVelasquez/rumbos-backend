@@ -9,6 +9,10 @@ from typing import Any
 
 import pytest
 
+from app.contexts.maps.application.resolution_service import MapResolutionService
+from app.contexts.maps.domain.bubble import BubbleCreate
+from app.contexts.maps.domain.course_map import CourseMapCreate
+from app.contexts.maps.domain.resolved import ResolvedMap
 from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
@@ -18,10 +22,6 @@ from app.contexts.moodle.domain.errors import (
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.enums import Availability, MoodleStatus
 from app.exceptions import CourseMapNotFoundError
-from app.schemas.bubble import BubbleCreate
-from app.schemas.course_map import CourseMapCreate
-from app.schemas.resolved import ResolvedMap
-from app.services.resolution_service import MapResolutionService
 from tests.fakes import (
     FakeClock,
     InMemoryBubbleRepository,

@@ -66,7 +66,7 @@ class CourseMap(BaseORM):
         ForeignKey("skins.id", ondelete="SET NULL"), index=True
     )
 
-    # The 3D scene this map shows (an id from `app.view3d.scenes`), or NULL when
+    # The 3D scene this map shows (an id from `maps.domain.view3d.scenes`), or NULL when
     # the map has no 3D view. Its bindings are in `course_map_view3d_bindings`.
     view3d_scene: Mapped[str | None] = mapped_column(Text)
 

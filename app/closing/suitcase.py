@@ -11,14 +11,19 @@ from collections.abc import Iterable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assessment.service import Caller
-from app.repositories.sqlalchemy.course_map_repository import (
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.welcome.document import (
+    HtmlStep,
+    MoodleActivityStep,
+    PdfStep,
+    VideoStep,
+)
+from app.contexts.maps.infrastructure.course_map_repository import (
     SqlAlchemyCourseMapRepository,
 )
-from app.repositories.sqlalchemy.publication_repository import (
+from app.contexts.maps.infrastructure.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
-from app.schemas.map_settings import MapSettings
-from app.schemas.welcome import HtmlStep, MoodleActivityStep, PdfStep, VideoStep
 
 KEEPSAKE_TYPES: tuple[type, ...] = (VideoStep, HtmlStep, PdfStep, MoodleActivityStep)
 

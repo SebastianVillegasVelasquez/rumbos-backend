@@ -5,7 +5,7 @@ from typing import Annotated, Self
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from app.enums import AssetKind
-from app.schemas.base import ApiModel
+from app.shared.api_model import ApiModel
 
 TITLE_MAX_LENGTH = 120
 DOCUMENT_TITLE_MAX_LENGTH = 200

@@ -6,10 +6,10 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.snapshot import collect_asset_ids
+from app.contexts.maps.domain.theme import LevelTheme
 from app.portability.validation import _check_settings, _Problems
-from app.publishing.snapshot import collect_asset_ids
-from app.schemas.map_settings import MapSettings
-from app.schemas.theme import LevelTheme
 
 FONT_ID = uuid.uuid4()
 BOLD_ID = uuid.uuid4()
