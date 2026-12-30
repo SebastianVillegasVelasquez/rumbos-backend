@@ -64,6 +64,8 @@ MAX_ROUTE_STOPS = 6
 STOP_TEXT_MAX = 600
 PASS_MAX = 20
 BRAND_MAX = 40
+# The largest course id Moodle can hand out.
+MAX_COURSE_ID = 2**31 - 1
 # What `html` and `css` may weigh, in UTF-8 bytes, per field and over the flow.
 MAX_HTML_BYTES = 100 * 1024
 MAX_CSS_BYTES = 50 * 1024
@@ -465,6 +467,25 @@ def _closing_steps_schema(schema: dict[str, Any]) -> None:
         mapping.pop("shared_module", None)
 
 
+class Farewell(_Strict):
+    """The last screen of a closing flow: it sends the student on to the next level.
+
+    Everything is optional; the frontend has its own words for each level.
+    `next_course_id` is the Moodle course the button opens. It is a hint of the
+    author's, never a permission: the plugin checks that the student may enter
+    that course, and builds its address. Null: the plugin's own chain of levels
+    says which course comes next."""
+
+    level: Literal["A1", "A2", "B1", "B2"] | None = None
+    title: Title | None = Field(default=None, max_length=TITLE_MAX)
+    message: Message | None = Field(default=None, max_length=MESSAGE_MAX)
+    next_course_id: (
+        Annotated[int, Field(strict=True, gt=0, le=MAX_COURSE_ID)] | None
+    ) = None
+
+    _no_empty = field_validator("title", "message")(_empty_is_none)
+
+
 class ClosingFlow(Welcome):
     """The closing flow: the welcome flow's twin, shown when the level is
     finished. Same fields and same checks; what differs is what `steps` may
@@ -487,6 +508,7 @@ class ClosingFlow(Welcome):
             ),
         ),
     ] = None
+    farewell: Farewell | None = None
 
 
 class WelcomeDocument(ApiModel):

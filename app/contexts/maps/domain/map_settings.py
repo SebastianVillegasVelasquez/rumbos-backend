@@ -14,7 +14,11 @@ from app.contexts.maps.domain.congratulations import Congratulations
 from app.contexts.maps.domain.journey_texts import JourneyText
 from app.contexts.maps.domain.skin import HexColor
 from app.contexts.maps.domain.theme import LevelTheme
-from app.contexts.maps.domain.welcome.document import ClosingFlow, Welcome
+from app.contexts.maps.domain.welcome.document import (
+    ClosingFlow,
+    Farewell,
+    Welcome,
+)
 from app.shared.api_model import ApiModel
 
 
@@ -169,6 +173,9 @@ class MapSettings(_Strict):
             # No closing flow is no key, so every map stored before it existed
             # keeps its hash.
             del stored["closing"]
+        elif self.closing.farewell is None or self.closing.farewell == Farewell():
+            # Same rule for its last screen, newer than the flow.
+            del stored["closing"]["farewell"]
         if self.welcome.is_default():
             del stored["welcome"]
         elif self.welcome.steps is None:

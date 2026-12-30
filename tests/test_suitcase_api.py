@@ -78,10 +78,19 @@ async def test_only_the_keepsakes_of_the_closing_flow_can_be_kept(
 ) -> None:
     await world(env)
     me = await env["student"]()
-    # The exam and the stamp are results, not keepsakes; the rest do not exist.
-    for step in ("examenfin", "sello01", "nope"):
+    # The exam is a result, never the client's word; the other does not exist.
+    for step in ("examenfin", "nope"):
         assert (await me.put(f"{URL}/{step}")).status_code == 404
     assert keys(await me.get(URL)) == []
+
+
+async def test_a_quiz_and_the_stamp_can_be_kept(env: dict[str, Any]) -> None:
+    quiz = {"type": "quiz", "key": "reto0001", "title": "Reto", "cmid": 102}
+    steps: Any = CLOSING["steps"]
+    await world(env, {**CLOSING, "steps": [*steps, quiz]})
+    me = await env["student"]()
+    await me.put(f"{URL}/sello01")
+    assert keys(await me.put(f"{URL}/reto0001")) == ["sello01", "reto0001"]
 
 
 async def test_a_course_without_a_closing_flow_has_nothing_to_keep(

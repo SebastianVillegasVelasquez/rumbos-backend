@@ -6780,6 +6780,16 @@
             ],
             "title": "Show",
             "default": "first_visit"
+          },
+          "farewell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Farewell"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6910,6 +6920,16 @@
             ],
             "title": "Show",
             "default": "first_visit"
+          },
+          "farewell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Farewell"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -7516,6 +7536,68 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Exemption"
+      },
+      "Farewell": {
+        "properties": {
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "nextCourseId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcourseid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Farewell",
+        "description": "The last screen of a closing flow: it sends the student on to the next level.\n\nEverything is optional; the frontend has its own words for each level.\n`next_course_id` is the Moodle course the button opens. It is a hint of the\nauthor's, never a permission: the plugin checks that the student may enter\nthat course, and builds its address. Null: the plugin's own chain of levels\nsays which course comes next."
       },
       "Features": {
         "properties": {

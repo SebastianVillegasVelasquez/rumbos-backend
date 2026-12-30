@@ -91,6 +91,15 @@ def test_a_closing_flow_is_stored_with_its_steps() -> None:
     assert MapSettings.model_validate(stored).to_stored() == stored
 
 
+@pytest.mark.parametrize("farewell", [None, {}, {"title": "", "message": ""}])
+def test_a_farewell_that_says_nothing_is_not_stored(farewell: Any) -> None:
+    flow = {"steps": [content_step()]}
+    before = MapSettings.model_validate({"closing": flow}).to_stored()
+    assert "farewell" not in before["closing"]
+    settings = MapSettings.model_validate({"closing": {**flow, "farewell": farewell}})
+    assert settings.to_stored() == before
+
+
 async def test_a_map_without_a_closing_flow_reads_and_saves_as_before(
     client: httpx.AsyncClient,
 ) -> None:
@@ -121,6 +130,38 @@ async def test_a_closing_flow_is_saved_and_read_back(
         ("assessment", "examenfin"),
     ]
     assert steps[1]["purpose"] == "final"
+
+
+async def test_the_farewell_is_saved_and_read_back(client: httpx.AsyncClient) -> None:
+    farewell = {
+        "level": "A1",
+        "title": "Terminaste {curso}",
+        "message": "Ahora, A2.",
+        "nextCourseId": 1001,
+    }
+    r = await put_closing(client, {"steps": [content_step()], "farewell": farewell})
+    assert r.status_code == 200, r.text
+    assert r.json()["settings"]["closing"]["farewell"] == farewell
+
+
+@pytest.mark.parametrize(
+    "farewell",
+    [
+        {"level": "C1"},
+        {"title": "x" * 121},
+        {"message": "x" * 301},
+        {"title": "Hola {nombre}"},
+        {"nextCourseId": 0},
+        {"nextCourseId": "1001"},
+        {"nextCourseId": 2**31},
+        {"url": "https://example.test"},
+    ],
+)
+async def test_a_wrong_farewell_is_refused(
+    client: httpx.AsyncClient, farewell: dict[str, Any]
+) -> None:
+    r = await put_closing(client, {"steps": [content_step()], "farewell": farewell})
+    assert r.status_code == 422, r.text
 
 
 async def test_clearing_the_closing_flow_removes_it(
