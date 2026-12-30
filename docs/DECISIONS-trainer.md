@@ -1126,10 +1126,12 @@ exception, and it is only a choice.
 - **Three routes under `/trainer/closing/suitcase`:** `GET` (the keys and when),
   `PUT /{step_key}` (idempotent, answers with the whole bag) and `DELETE` (the
   student empties their own bag). Students and editors in preview.
-- **Only keepsakes can be kept.** A key must be a `video`, `html`, `pdf` or
-  `moodle_activity` step of an enabled closing flow of the course (published for
-  students, draft in preview), else 404. An exam, a quiz or the stamp cannot be
-  put in: whether the student passed stays the exam attempts' word, and whether
+- **Only keepsakes can be kept.** A key must be a `video`, `html`, `pdf`,
+  `moodle_activity`, `quiz` or `stamp` step of an enabled closing flow of the
+  course (published for students, draft in preview), else 404. A kept quiz or stamp
+  says the student went by it, not how it went. The exam cannot be put in; the app
+  shows it in the suitcase once the attempts say it was passed (`GET
+  /trainer/closing`): whether the student passed stays their word, and whether
   they completed a step stays Moodle's. The client cannot declare either by
   keeping something.
 - **It does not unlock anything.** No gate or eligibility rule reads it.

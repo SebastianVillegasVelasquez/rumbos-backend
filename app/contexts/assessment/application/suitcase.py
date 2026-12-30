@@ -1,9 +1,10 @@
 """Which steps of a course's closing flow can go in the suitcase.
 
-A keepsake is a step the student takes home: a video, an HTML page, a PDF or a
-Moodle activity. An exam, a quiz and the stamp are not: their outcome is the
-backend's word (the exam attempts) or Moodle's, so they are never kept on the
-client's say-so. The suitcase therefore holds a choice, not a result (D29).
+A keepsake is a step the student takes home: a video, an HTML page, a PDF, a
+Moodle activity, a quiz or the stamp. The greeting is nothing to keep, and the
+exam is never kept on the client's say-so: the app shows it in the suitcase when
+the exam attempts say it was passed. Keeping a quiz or the stamp says the student
+went by it, not how it went. The suitcase holds a choice, not a result (D29).
 """
 
 from collections.abc import Iterable
@@ -16,6 +17,8 @@ from app.contexts.maps.domain.welcome.document import (
     HtmlStep,
     MoodleActivityStep,
     PdfStep,
+    QuizStep,
+    StampStep,
     VideoStep,
 )
 from app.contexts.maps.infrastructure.course_map_repository import (
@@ -25,7 +28,14 @@ from app.contexts.maps.infrastructure.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
 
-KEEPSAKE_TYPES: tuple[type, ...] = (VideoStep, HtmlStep, PdfStep, MoodleActivityStep)
+KEEPSAKE_TYPES: tuple[type, ...] = (
+    VideoStep,
+    HtmlStep,
+    PdfStep,
+    MoodleActivityStep,
+    QuizStep,
+    StampStep,
+)
 
 
 def keepsake_keys_of(settings: Iterable[MapSettings]) -> set[str]:
