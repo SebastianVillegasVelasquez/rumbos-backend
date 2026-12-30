@@ -34,6 +34,7 @@ dev = [
     "pre-commit>=4.6.2",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.16.10",
 ]
 # Dev-time text-to-speech for `python -m app.scripts.content tts`. Not installed
@@ -72,3 +73,15 @@ ignore_missing_imports = true
 # fontTools ships no type information either.
 module = ["fontTools.*"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+# SQLAlchemy's asyncio bridge runs the queries in greenlets.
+concurrency = ["thread", "greenlet"]
+
+[tool.coverage.report]
+skip_covered = true
+skip_empty = true
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "@overload", "raise NotImplementedError"]
