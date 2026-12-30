@@ -112,7 +112,7 @@ Nothing is written unless the whole appearance is valid.
 The author's markup is **rejected, never sanitized**: a flow is either exactly
 what the author wrote or it is refused with the reason. Scripts are out of scope.
 
-**HTML** (`app/welcome_flow/html.py`) is checked against an allowlist:
+**HTML** (`app/contexts/maps/domain/welcome/html.py`) is checked against an allowlist:
 
 - Tags: headings, paragraphs, lists, tables, `a`, `img`, `figure`, `blockquote`,
   `details`/`summary` and similar text-level elements. No `script`, `style`,
@@ -129,7 +129,7 @@ what the author wrote or it is refused with the reason. Scripts are out of scope
   every `<` backs up the parser, so a form the parser reads differently from a
   browser is still caught.
 
-**CSS** (`app/welcome_flow/css.py`) is parsed with `tinycss2`, which decodes
+**CSS** (`app/contexts/maps/domain/welcome/css.py`) is parsed with `tinycss2`, which decodes
 escapes, so `\69mport` or `expr\65ssion(` cannot hide a forbidden construct:
 
 - No `@import`, no remote `url()` or fonts (`@font-face` accepts only `data:`),
@@ -229,7 +229,7 @@ stored and hashed exactly as before (`to_stored()` leaves the key out).
 
 What it may hold: every content step the welcome flow has (`html`, `pdf`,
 `video`, the Moodle `quiz` step and the `moodle_activity` step, same rules and limits, one shared validator
-table in `app.welcome_flow.flow`) and at most one `assessment` step with
+table in `app.contexts.maps.domain.map_flows`) and at most one `assessment` step with
 `purpose: "final"`. Refused: the `welcome` greeting
 (`step_type_not_allowed`), an assessment step with another purpose
 (`assessment_purpose`, which also refuses `final` in the welcome flow), and a

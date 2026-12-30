@@ -10,8 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.maps.infrastructure.skin_repository import SqlAlchemySkinRepository
 from app.main import app
-from app.repositories.sqlalchemy.skin_repository import SqlAlchemySkinRepository
 from tests import skin_configs
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient

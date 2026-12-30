@@ -9,8 +9,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.maps.domain.view3d import scenes
 from app.main import app
-from app.view3d import scenes
 from tests.api_client import ApiClient
 from tests.fakes import InMemoryMoodleClient
 

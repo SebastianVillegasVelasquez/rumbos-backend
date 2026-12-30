@@ -29,7 +29,7 @@ class CourseMapView3dBinding(BaseORM):
         ForeignKey("course_maps.id", ondelete="CASCADE")
     )
     # Which zones exist depends on the scene, which lives in code (see
-    # `app.view3d.scenes`), so the upper bound is checked by the service.
+    # `maps.domain.view3d.scenes`), so the upper bound is checked by the service.
     zone_id: Mapped[int]
     # Deleting the bubble deletes its binding, in the same transaction.
     bubble_id: Mapped[uuid.UUID] = mapped_column(

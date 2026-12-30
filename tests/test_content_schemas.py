@@ -6,8 +6,7 @@ from typing import Any
 
 import pytest
 
-from app.exceptions import ContentInvalidError, ContentTooLargeError
-from app.schemas.content import (
+from app.contexts.maps.domain.content import (
     MAX_BLOCKS,
     MAX_BLOCKS_BODY_BYTES,
     MAX_WIDGET_HTML_BYTES,
@@ -19,6 +18,7 @@ from app.schemas.content import (
     stored_size,
     to_stored,
 )
+from app.contexts.maps.domain.errors import ContentInvalidError, ContentTooLargeError
 
 ASSET = "0197a2b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b"
 

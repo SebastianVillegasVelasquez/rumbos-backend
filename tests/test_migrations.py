@@ -349,7 +349,7 @@ SKINS = "d5b8a31c7e90"
 def test_skins_migration_seeds_four_valid_builtins_with_exactly_one_default(
     migration_db: str,
 ) -> None:
-    from app.schemas.skin import ProceduralSkin, skin_config_adapter
+    from app.contexts.maps.domain.skin import ProceduralSkin, skin_config_adapter
 
     assert alembic(migration_db, "upgrade", SKINS).returncode == 0
 
@@ -492,7 +492,7 @@ SETTINGS = "e3c7a94d2b18"
 def test_settings_migration_gives_existing_maps_an_empty_object_that_reads_as_defaults(
     migration_db: str,
 ) -> None:
-    from app.schemas.map_settings import MapSettings
+    from app.contexts.maps.domain.map_settings import MapSettings
 
     assert alembic(migration_db, "upgrade", SKINS).returncode == 0
     sql, params = insert_map(8, with_title=True)
@@ -676,7 +676,7 @@ ASSET_ID = "0192f3a0-0000-7000-8000-000000000001"
 def test_api_prefix_migration_rewrites_asset_urls_and_rehashes_publications(
     migration_db: str,
 ) -> None:
-    from app.publishing.snapshot import content_hash
+    from app.contexts.maps.domain.snapshot import content_hash
 
     assert alembic(migration_db, "upgrade", PUBLICATIONS).returncode == 0
     uploaded, external = uuid.uuid4(), uuid.uuid4()
@@ -838,26 +838,26 @@ def test_view3d_migration_leaves_existing_maps_without_a_3d_view_and_downgrades(
 def test_a_map_published_before_3d_views_is_up_to_date_after_the_migration(
     migration_db: str,
 ) -> None:
+    from app.contexts.maps.application.publication_service import PublicationService
+    from app.contexts.maps.domain.map_settings import MapSettings
+    from app.contexts.maps.domain.snapshot import content_hash
+    from app.contexts.maps.domain.view3d.bindings import View3d, View3dBinding
+    from app.contexts.maps.infrastructure.bubble_repository import (
+        SqlAlchemyBubbleRepository,
+    )
+    from app.contexts.maps.infrastructure.course_map_repository import (
+        SqlAlchemyCourseMapRepository,
+    )
+    from app.contexts.maps.infrastructure.publication_repository import (
+        SqlAlchemyPublicationRepository,
+    )
+    from app.contexts.maps.infrastructure.view3d_repository import (
+        SqlAlchemyView3dRepository,
+    )
     from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
     from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.bubble_repository import (
-        SqlAlchemyBubbleRepository,
-    )
-    from app.repositories.sqlalchemy.course_map_repository import (
-        SqlAlchemyCourseMapRepository,
-    )
-    from app.repositories.sqlalchemy.publication_repository import (
-        SqlAlchemyPublicationRepository,
-    )
-    from app.repositories.sqlalchemy.view3d_repository import (
-        SqlAlchemyView3dRepository,
-    )
-    from app.schemas.map_settings import MapSettings
-    from app.schemas.view3d import View3d, View3dBinding
-    from app.services.publication_service import PublicationService
 
     assert alembic(migration_db, "upgrade", API_PREFIX_REVISION).returncode == 0
     map_id, bubble_id = uuid.uuid4(), uuid.uuid4()
@@ -1221,24 +1221,24 @@ def test_audio_migration_refuses_to_downgrade_over_audio_and_downgrades_without(
 def test_a_map_published_before_music_is_up_to_date_after_the_migration(
     migration_db: str,
 ) -> None:
+    from app.contexts.maps.application.publication_service import PublicationService
+    from app.contexts.maps.domain.snapshot import content_hash
+    from app.contexts.maps.infrastructure.bubble_repository import (
+        SqlAlchemyBubbleRepository,
+    )
+    from app.contexts.maps.infrastructure.course_map_repository import (
+        SqlAlchemyCourseMapRepository,
+    )
+    from app.contexts.maps.infrastructure.publication_repository import (
+        SqlAlchemyPublicationRepository,
+    )
+    from app.contexts.maps.infrastructure.view3d_repository import (
+        SqlAlchemyView3dRepository,
+    )
     from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
     from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.bubble_repository import (
-        SqlAlchemyBubbleRepository,
-    )
-    from app.repositories.sqlalchemy.course_map_repository import (
-        SqlAlchemyCourseMapRepository,
-    )
-    from app.repositories.sqlalchemy.publication_repository import (
-        SqlAlchemyPublicationRepository,
-    )
-    from app.repositories.sqlalchemy.view3d_repository import (
-        SqlAlchemyView3dRepository,
-    )
-    from app.services.publication_service import PublicationService
 
     assert alembic(migration_db, "upgrade", BEFORE_AUDIO).returncode == 0
     map_id, bubble_id, track_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
@@ -1590,24 +1590,24 @@ def test_content_migration_refuses_to_downgrade_over_content_bubbles(
 def test_every_existing_publication_is_up_to_date_after_content_bubbles(
     migration_db: str,
 ) -> None:
+    from app.contexts.maps.application.publication_service import PublicationService
+    from app.contexts.maps.domain.snapshot import content_hash
+    from app.contexts.maps.infrastructure.bubble_repository import (
+        SqlAlchemyBubbleRepository,
+    )
+    from app.contexts.maps.infrastructure.course_map_repository import (
+        SqlAlchemyCourseMapRepository,
+    )
+    from app.contexts.maps.infrastructure.publication_repository import (
+        SqlAlchemyPublicationRepository,
+    )
+    from app.contexts.maps.infrastructure.view3d_repository import (
+        SqlAlchemyView3dRepository,
+    )
     from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
     from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.bubble_repository import (
-        SqlAlchemyBubbleRepository,
-    )
-    from app.repositories.sqlalchemy.course_map_repository import (
-        SqlAlchemyCourseMapRepository,
-    )
-    from app.repositories.sqlalchemy.publication_repository import (
-        SqlAlchemyPublicationRepository,
-    )
-    from app.repositories.sqlalchemy.view3d_repository import (
-        SqlAlchemyView3dRepository,
-    )
-    from app.services.publication_service import PublicationService
 
     assert alembic(migration_db, "upgrade", BEFORE_CONTENT).returncode == 0
     map_id, bubble_id = uuid.uuid4(), uuid.uuid4()
@@ -1749,24 +1749,24 @@ def test_every_existing_publication_is_up_to_date_after_the_welcome_curtain(
     """No migration is needed (settings are JSON), and none must be implied:
     a publication written before the curtain existed, with a map whose stored
     settings have no `welcome` key, must still read as up to date."""
+    from app.contexts.maps.application.publication_service import PublicationService
+    from app.contexts.maps.domain.snapshot import content_hash
+    from app.contexts.maps.infrastructure.bubble_repository import (
+        SqlAlchemyBubbleRepository,
+    )
+    from app.contexts.maps.infrastructure.course_map_repository import (
+        SqlAlchemyCourseMapRepository,
+    )
+    from app.contexts.maps.infrastructure.publication_repository import (
+        SqlAlchemyPublicationRepository,
+    )
+    from app.contexts.maps.infrastructure.view3d_repository import (
+        SqlAlchemyView3dRepository,
+    )
     from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
     from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.bubble_repository import (
-        SqlAlchemyBubbleRepository,
-    )
-    from app.repositories.sqlalchemy.course_map_repository import (
-        SqlAlchemyCourseMapRepository,
-    )
-    from app.repositories.sqlalchemy.publication_repository import (
-        SqlAlchemyPublicationRepository,
-    )
-    from app.repositories.sqlalchemy.view3d_repository import (
-        SqlAlchemyView3dRepository,
-    )
-    from app.services.publication_service import PublicationService
 
     assert alembic(migration_db, "upgrade", BEFORE_CONTENT).returncode == 0
     map_id, bubble_id = uuid.uuid4(), uuid.uuid4()

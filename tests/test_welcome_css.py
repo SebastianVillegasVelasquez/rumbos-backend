@@ -5,8 +5,8 @@ import base64
 
 import pytest
 
+from app.contexts.maps.domain.welcome.css import check_css
 from app.core.paths import ASSETS_PATH
-from app.welcome_flow.css import check_css
 
 ASSET = "0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16

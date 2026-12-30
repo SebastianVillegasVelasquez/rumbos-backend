@@ -30,7 +30,7 @@ UUID_RE = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 def _content_hash(snapshot: dict) -> str:
     # Same canonical hash the application computes; imported so the two can
     # never disagree about it.
-    from app.publishing.snapshot import content_hash
+    from app.contexts.maps.domain.snapshot import content_hash
 
     return content_hash(snapshot)
 

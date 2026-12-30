@@ -1,7 +1,7 @@
 from typing import Literal
 
 from app.enums import Role
-from app.schemas.base import ApiModel
+from app.shared.api_model import ApiModel
 
 
 class LaunchResponse(ApiModel):

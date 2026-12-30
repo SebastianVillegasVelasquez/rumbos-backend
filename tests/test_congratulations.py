@@ -8,15 +8,15 @@ from typing import Any
 import httpx
 import pytest
 
-from app.main import app
-from app.schemas.congratulations import (
+from app.contexts.maps.domain.congratulations import (
     BODY_MAX,
     CTA_LABEL_MAX,
     TITLE_MAX,
     Congratulations,
     CongratulationsText,
 )
-from app.schemas.map_settings import MapSettings
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.main import app
 from app.trainer.settings_check import congratulations_problems
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient

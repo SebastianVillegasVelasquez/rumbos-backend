@@ -8,18 +8,18 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.enums import BubbleKind, BubbleStatus
-from app.models.tenant import LEGACY_TENANT_ID
-from app.publishing.snapshot import (
+from app.contexts.maps.domain.bubble import BubbleRead
+from app.contexts.maps.domain.content import parse_content
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.snapshot import (
     DraftInputs,
     build_snapshot,
     collect_asset_ids,
     content_hash,
     diff_snapshots,
 )
-from app.schemas.bubble import BubbleRead
-from app.schemas.content import parse_content
-from app.schemas.map_settings import MapSettings
+from app.enums import BubbleKind, BubbleStatus
+from app.models.tenant import LEGACY_TENANT_ID
 from tests.asset_helpers import png_asset
 from tests.test_content_bubbles_api import (
     add_content,
@@ -345,8 +345,8 @@ async def test_a_published_image_cannot_be_deleted_even_after_the_draft_drops_it
 
 
 async def test_the_published_resolution_skips_content_bubbles() -> None:
-    from app.schemas.published import PublishedRow
-    from app.services.published_service import PublishedMapService
+    from app.contexts.maps.application.published_service import PublishedMapService
+    from app.contexts.maps.domain.published import PublishedRow
 
     class Publications:
         async def get_published(self, course_map_id: uuid.UUID) -> PublishedRow:

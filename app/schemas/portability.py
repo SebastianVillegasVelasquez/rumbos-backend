@@ -6,15 +6,15 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import ConfigDict, Field, model_validator
 
+from app.contexts.maps.domain.content import Line
+from app.contexts.maps.domain.course_map import CourseMapSummary, Modname
 from app.portability.format import (
     INT32_MAX,
     MAX_BUBBLES_PER_MAP,
     MAX_MAPS,
     NAME_MAX,
 )
-from app.schemas.base import ApiModel
-from app.schemas.content import Line
-from app.schemas.course_map import CourseMapSummary, Modname
+from app.shared.api_model import ApiModel
 
 MAX_EXPORT_ACTIVITIES = 2_000
 # Every descriptor of an import has a key in the mapping.

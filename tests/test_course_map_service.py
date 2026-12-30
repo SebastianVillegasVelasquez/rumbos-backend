@@ -4,24 +4,28 @@ import uuid
 
 import pytest
 
-from app.enums import BubbleIcon, BubbleStatus
-from app.exceptions import (
-    ActivityAlreadyPlacedError,
-    BubbleNotFoundError,
-    CourseMapNotFoundError,
-    DuplicateSkinRuleError,
-    OrderMismatchError,
-    SkinReferenceNotFoundError,
+from app.contexts.maps.application.course_map_service import CourseMapService
+from app.contexts.maps.domain.bubble import (
+    BubbleCreate,
+    BubbleOrderUpdate,
+    BubbleUpdate,
 )
-from app.schemas.bubble import BubbleCreate, BubbleOrderUpdate, BubbleUpdate
-from app.schemas.course_map import (
+from app.contexts.maps.domain.course_map import (
     AppearanceUpdate,
     CourseMapCreate,
     CourseMapUpdate,
     SkinRule,
 )
-from app.schemas.map_settings import MapSettings
-from app.services.course_map_service import CourseMapService
+from app.contexts.maps.domain.errors import (
+    ActivityAlreadyPlacedError,
+    BubbleNotFoundError,
+    DuplicateSkinRuleError,
+    OrderMismatchError,
+    SkinReferenceNotFoundError,
+)
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.enums import BubbleIcon, BubbleStatus
+from app.exceptions import CourseMapNotFoundError
 from tests.fakes import (
     InMemoryAssetRepository,
     InMemoryBubbleRepository,

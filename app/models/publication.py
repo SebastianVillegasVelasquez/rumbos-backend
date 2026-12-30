@@ -31,7 +31,7 @@ class Publication(BaseORM):
     )
     # 1, 2, 3... per map. Numbers are never reused (pruning only removes old ones).
     number: Mapped[int]
-    # Content as built by `app.publishing.snapshot` (schemaVersion 1).
+    # Content as built by `maps.domain.snapshot` (schemaVersion 1).
     snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
     # SHA-256 of the snapshot's canonical JSON.
     content_hash: Mapped[str]

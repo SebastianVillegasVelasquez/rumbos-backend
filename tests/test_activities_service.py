@@ -9,20 +9,17 @@ from typing import Any
 
 import pytest
 
+from app.contexts.maps.application.course_map_service import CourseMapService
+from app.contexts.maps.domain.bubble import BubbleCreate
+from app.contexts.maps.domain.course_map import CourseMapCreate
 from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleUnavailableError,
 )
 from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
+from app.contexts.moodle.domain.visibility import is_bubble_candidate, is_hidden
 from app.exceptions import CourseMapNotFoundError
-from app.schemas.bubble import BubbleCreate
-from app.schemas.course_map import CourseMapCreate
-from app.services.course_map_service import (
-    CourseMapService,
-    is_bubble_candidate,
-    is_hidden,
-)
 from tests.fakes import (
     InMemoryAssetRepository,
     InMemoryBubbleRepository,

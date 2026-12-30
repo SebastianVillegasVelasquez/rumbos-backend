@@ -18,6 +18,22 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from app.contexts.maps.domain.content import (
+    MAX_MAP_CONTENT_BYTES,
+    parse_content,
+    stored_size,
+    to_stored,
+)
+from app.contexts.maps.domain.errors import (
+    ContentInvalidError,
+    ContentTooLargeError,
+    View3dInvalidError,
+)
+from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.skin import skin_config_adapter
+from app.contexts.maps.domain.view3d import scenes
+from app.contexts.maps.domain.view3d.bindings import View3d, View3dBinding
+from app.contexts.maps.domain.view3d.rules import check_view3d
 from app.contexts.multimedia.application.asset_service import AssetSettings
 from app.contexts.multimedia.domain.errors import (
     AssetDimensionsTooLargeError,
@@ -30,12 +46,7 @@ from app.contexts.multimedia.domain.references import asset_id_of_image_url
 from app.contexts.multimedia.infrastructure.audio import process_audio
 from app.contexts.multimedia.infrastructure.processing import ImageLimits, process_image
 from app.enums import AssetKind, BubbleKind
-from app.exceptions import (
-    ArchiveInvalidError,
-    ContentInvalidError,
-    ContentTooLargeError,
-    View3dInvalidError,
-)
+from app.exceptions import ArchiveInvalidError
 from app.portability.format import (
     ArchiveAsset,
     ArchiveAudio,
@@ -53,17 +64,6 @@ from app.portability.format import (
 )
 from app.portability.problems import MAX_PROBLEMS, from_validation_error, join, problem
 from app.portability.reader import OpenedArchive
-from app.schemas.content import (
-    MAX_MAP_CONTENT_BYTES,
-    parse_content,
-    stored_size,
-    to_stored,
-)
-from app.schemas.map_settings import MapSettings
-from app.schemas.skin import skin_config_adapter
-from app.schemas.view3d import View3d, View3dBinding
-from app.view3d import scenes
-from app.view3d.validation import check_view3d
 
 _NAMESPACE = uuid.UUID("5d3e2f4a-0c1b-4b6a-9c53-7a1f0e2d9b88")
 _IMAGE_KINDS = (AssetKind.IMAGE, AssetKind.BACKGROUND)

@@ -9,8 +9,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from app.contexts.maps.domain.map_settings import MapSettings
 from app.main import app
-from app.schemas.map_settings import MapSettings
 from app.trainer.catalog import Catalog, load_catalog
 from app.trainer.dependencies import get_catalog
 from tests.editor_client import EditorClient

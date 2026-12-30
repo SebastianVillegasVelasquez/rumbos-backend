@@ -6,7 +6,7 @@ from datetime import datetime
 from pydantic import Field
 
 from app.enums import Role
-from app.schemas.base import ApiModel
+from app.shared.api_model import ApiModel
 
 
 class NewAccessToken(ApiModel):
