@@ -31,6 +31,9 @@ jobs:
       - name: Ruff code check
         run: uv run ruff check .
 
+      - name: Dependency rules
+        run: uv run lint-imports
+
       - name: Type check
         run: uv run mypy app tests
 
