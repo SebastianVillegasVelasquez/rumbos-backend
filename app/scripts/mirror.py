@@ -48,7 +48,6 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from uuid_utils.compat import uuid7
 
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.contexts.assessment.domain.attempt_statement import SCHEMA, attempt_claims
@@ -66,6 +65,7 @@ from app.models import (
     PassbackOutbox,
     Tenant,
 )
+from app.shared.ids import uuid7
 
 Out = Callable[[str], None]
 OK, FAILED = 0, 1

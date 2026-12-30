@@ -9,7 +9,6 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from uuid_utils.compat import uuid7
 
 from app.contexts.maps.domain.bubble import BubbleRead
 from app.contexts.maps.domain.course_map import SkinRule
@@ -32,6 +31,7 @@ from app.contexts.maps.domain.view3d.bindings import (
 )
 from app.contexts.multimedia.domain.audio_info import AudioInfo
 from app.enums import BubbleIcon, BubbleStatus
+from app.shared.ids import uuid7
 from tests import skin_configs
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)

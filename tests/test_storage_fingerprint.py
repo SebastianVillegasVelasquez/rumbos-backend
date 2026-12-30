@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
-from uuid_utils.compat import uuid7
 
 from app.contexts.access.infrastructure.scope import SYSTEM
 from app.contexts.multimedia.domain.records import AssetCreate
@@ -33,6 +32,7 @@ from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetS
 from app.core.config import get_settings
 from app.enums import AssetKind
 from app.main import verify_storage
+from app.shared.ids import uuid7
 from tests.sessions import new_session
 
 

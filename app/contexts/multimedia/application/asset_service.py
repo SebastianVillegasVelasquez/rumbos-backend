@@ -7,8 +7,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import BinaryIO
 
-from uuid_utils.compat import uuid7
-
 from app.contexts.multimedia.application.availability import availability
 from app.contexts.multimedia.application.views import AssetList, AssetListItem
 from app.contexts.multimedia.domain.errors import (
@@ -69,6 +67,7 @@ from app.contexts.multimedia.infrastructure.processing import (
 )
 from app.core.config import Settings
 from app.enums import AssetKind, AssetScope
+from app.shared.ids import uuid7
 
 logger = logging.getLogger(__name__)
 

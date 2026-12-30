@@ -8,7 +8,6 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
-from uuid_utils.compat import uuid7
 
 from app.contexts.access.infrastructure.scope import (
     SYSTEM,
@@ -22,6 +21,7 @@ from app.contexts.multimedia.infrastructure.asset_repository import (
 )
 from app.enums import AssetKind, Role
 from app.models import Asset
+from app.shared.ids import uuid7
 from tests.asset_helpers import library_track, png_asset
 from tests.editor_client import EditorClient
 from tests.tenant_helpers import insert_tenant, insert_token

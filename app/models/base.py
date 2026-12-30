@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy import DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from uuid_utils.compat import uuid7
+
+from app.shared.ids import uuid7
 
 
 class BaseORM(DeclarativeBase):
