@@ -11,13 +11,7 @@ echo "$POSTGRES_USER"
 echo "Running entrypoint.sh"
 echo "Waiting for Postgres to be ready..."
 
-until pg_isready \
-  -h "$POSTGRES_HOST" \
-  -p "$POSTGRES_PORT" \
-  -U "$POSTGRES_USER"; do
-  >&2 echo "Postgres is unavailable - sleeping"
-  sleep 1
-done
+python -m app.scripts.wait_for_database
 
 echo "Postgres available"
 
@@ -28,7 +22,7 @@ echo "Migrations completed."
 echo "Starting the application..."
 
 if [ "$RELOAD" = "true" ]; then
-  exec uv run uvicorn main:app \
+  exec uvicorn main:app \
     --app-dir /app/app/ \
     --host 0.0.0.0 \
     --port 8000 \

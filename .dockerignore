@@ -11,8 +11,8 @@
 !.env.example
 
 # Python artifacts and caches
-__pycache__/
-*.py[cod]
+**/__pycache__/
+**/*.py[cod]
 *.egg-info/
 .mypy_cache/
 .ruff_cache/
@@ -22,8 +22,12 @@ htmlcov/
 
 # Not needed in the runtime image
 tests/
+tools/
+docs/
+contracts/
 .pre-commit-config.yaml
 Dockerfile
 .dockerignore
 compose*.yml
+*.yaml
 *.yml
