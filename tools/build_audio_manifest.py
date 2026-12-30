@@ -17,7 +17,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.trainer.assessment_form import (
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,
     MatchAudioItem,

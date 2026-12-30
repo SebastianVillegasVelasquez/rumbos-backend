@@ -27,7 +27,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.trainer.assessment_form import AssessmentForm
+from app.contexts.lessons.domain.assessment_form import AssessmentForm
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 DEFAULT_OUTPUT = "content/trainer/en/A1/assessments/a1-form-a.json"
