@@ -75,9 +75,10 @@ def test_a_step_key_may_not_repeat_the_other_flows(flow: str) -> None:
 
 def test_maps_saved_before_load_unchanged() -> None:
     old = {"steps": [STEPS["html"], STEPS["video"]]}
-    assert ClosingFlow.model_validate(old).model_dump(
-        by_alias=True, mode="json"
-    ) == Welcome.model_validate(old).model_dump(by_alias=True, mode="json")
+    closing = ClosingFlow.model_validate(old).model_dump(by_alias=True, mode="json")
+    # The last screen is the one thing only a closing has.
+    assert closing.pop("farewell") is None
+    assert closing == Welcome.model_validate(old).model_dump(by_alias=True, mode="json")
 
 
 def test_openapi_says_what_the_closing_flow_may_hold() -> None:
