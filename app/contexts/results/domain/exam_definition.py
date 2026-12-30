@@ -2,7 +2,7 @@
 
 It is the only place where the correct answers of a form leave the form's own
 shape, and it is only ever put inside a signed server-to-plugin statement
-(`app.mirror.statements`), never in a response a student can read.
+(`definition_statement`), never in a response a student can read.
 
 Every scorable unit of the form is one *question* of the mirror: a choice item
 is one, a matching item is one per pair (`<item_id>:<clip index>`), a written

@@ -17,11 +17,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.results.domain.port import FakeMoodleResultPort, Outcome, SendResult
+from app.contexts.results.infrastructure.outbox import sync_reconcile, sync_run
 from app.core.config import Settings, get_settings
 from app.models import AssessmentAttempt, CompletionAudit, PassbackOutbox
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.port import FakeMoodleResultPort, Outcome, SendResult
-from app.passback.worker import sync_reconcile, sync_run
 from app.scripts import passback as cli
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401

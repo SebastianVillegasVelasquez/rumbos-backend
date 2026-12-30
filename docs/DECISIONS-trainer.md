@@ -858,7 +858,7 @@ Judgment calls:
 
 ## D65. The passed-outcome statement needed no new claim
 
-Audit of the signed result passback (`app/passback/statement.py`, the outbox, the
+Audit of the signed result passback (`app/contexts/results/domain/result_statement.py`, the outbox, the
 schema 2 mirror statement): every closed, non-preview attempt already produces a
 statement signed ES256 with `purpose`, `passed`, `completes_course` and `jti` (the
 attempt id, which Moodle must accept once), plus `sub`, `tenant` and `course_id`.

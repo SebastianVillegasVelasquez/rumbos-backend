@@ -23,10 +23,13 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 from app.assessment.engine import ScoredAttempt, score_form
 from app.assessment.scoring import decimal_string, passes
-from app.mirror.attempt import attempt_claims
-from app.mirror.definition import build_definition, definition_hash
-from app.mirror.statements import definition_claims
-from app.passback.statement import claims_for, sign
+from app.contexts.results.domain.attempt_statement import attempt_claims
+from app.contexts.results.domain.definition_statement import definition_claims
+from app.contexts.results.domain.exam_definition import (
+    build_definition,
+    definition_hash,
+)
+from app.contexts.results.domain.result_statement import claims_for, sign
 from app.trainer.assessment_form import AssessmentForm
 from app.trainer.language import ENGLISH
 from tests.test_mirror_attempt import synthetic, synthetic_responses

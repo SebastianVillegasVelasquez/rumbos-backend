@@ -29,9 +29,13 @@ from app.contexts.access.api.dependencies import (
 )
 from app.contexts.moodle.api.dependencies import get_contents_provider
 from app.contexts.moodle.domain.client import CourseContentsProvider
+from app.contexts.results.application.deliver_now import (
+    PortOpener,
+    deliver_now,
+    open_port,
+)
 from app.core.config import Settings, get_settings
 from app.core.paths import API_PREFIX
-from app.passback.immediate import PortOpener, deliver_now, open_port
 from app.repositories.sqlalchemy.assessment_repository import (
     SqlAlchemyAssessmentRepository,
 )

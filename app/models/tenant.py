@@ -60,7 +60,7 @@ class Tenant(BaseORM):
     # with `mirror_export`, exam definitions and attempt records. Null: nothing
     # is sent for the tenant. An operator sets it by CLI.
     mirror_endpoint: Mapped[str | None] = mapped_column(String(500), default=None)
-    # The exam mirror (see `app.mirror`). Off: statements are plain results and
+    # The exam mirror (see `app.contexts.results`). Off: statements are plain results and
     # no definition is queued or sent. It needs an endpoint.
     mirror_export: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()

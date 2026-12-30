@@ -12,9 +12,13 @@ import pytest
 from pydantic import SecretStr
 
 from app.api.routes.assessments import get_port_opener
+from app.contexts.results.domain.port import (
+    FakeMoodleResultPort,
+    MoodleResultPort,
+    SendResult,
+)
 from app.core.config import Settings, get_settings
 from app.main import app
-from app.passback.port import FakeMoodleResultPort, MoodleResultPort, SendResult
 from tests.test_assessment_api import (  # noqa: F401
     clock,
     draft_content_is_served,

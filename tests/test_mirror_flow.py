@@ -18,13 +18,16 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.assessment.scoring import decimal_string
 from app.contexts.access.infrastructure.scope import SYSTEM
-from app.mirror.definition import build_definition, definition_hash
+from app.contexts.results.domain.exam_definition import (
+    build_definition,
+    definition_hash,
+)
+from app.contexts.results.domain.port import Outcome, SendResult
+from app.contexts.results.domain.result_statement import verify
+from app.contexts.results.infrastructure.http_port import HttpMirrorPort, classify
+from app.contexts.results.infrastructure.outbox import sync_reconcile, sync_run
 from app.models import MirrorDefinition, PassbackOutbox, Tenant
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.http import HttpMirrorPort, classify
-from app.passback.port import Outcome, SendResult
-from app.passback.statement import verify
-from app.passback.worker import sync_reconcile, sync_run
 from app.repositories.sqlalchemy.assessment_repository import (
     SqlAlchemyAssessmentRepository,
 )

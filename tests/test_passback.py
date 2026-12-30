@@ -13,11 +13,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.results.domain.port import FakeMoodleResultPort
+from app.contexts.results.domain.result_statement import verify
+from app.contexts.results.infrastructure.outbox import backoff, sync_reconcile, sync_run
 from app.models import CompletionAudit, PassbackOutbox
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.port import FakeMoodleResultPort
-from app.passback.statement import verify
-from app.passback.worker import backoff, sync_reconcile, sync_run
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401
     FakeClock,

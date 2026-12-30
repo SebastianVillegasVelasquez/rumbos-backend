@@ -22,15 +22,15 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
-from app.core.config import Settings
-from app.passback.http import HttpMirrorPort
-from app.passback.port import (
+from app.contexts.results.domain.port import (
     FakeMoodleResultPort,
     MoodleResultPort,
     Outcome,
     SendResult,
 )
-from app.passback.worker import mirror_endpoints, send_one
+from app.contexts.results.infrastructure.http_port import HttpMirrorPort
+from app.contexts.results.infrastructure.outbox import mirror_endpoints, send_one
+from app.core.config import Settings
 
 log = logging.getLogger(__name__)
 

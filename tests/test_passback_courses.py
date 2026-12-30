@@ -8,8 +8,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.results.infrastructure.outbox import sync_run
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.worker import sync_run
 from app.scripts import passback as cli
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401

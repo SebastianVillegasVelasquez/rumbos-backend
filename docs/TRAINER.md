@@ -80,7 +80,7 @@ removing it makes the excluded results eligible again). Transient failures retry
 a refusal parks the row as `failed_permanent`, and `completion_audit` records
 every step. `Result.sync.state` is `not_required` (preview), `pending`, `synced`
 or `failed`. `PASSBACK_SENDER=http` posts to each tenant's endpoint
-(`app.passback.http`). Key rotation: add the new public key to Moodle,
+(`app.contexts.results.infrastructure.http_port`). Key rotation: add the new public key to Moodle,
 change `PASSBACK_KEY_ID` and the key, restart; pending rows are signed at send
 time with the new key.
 

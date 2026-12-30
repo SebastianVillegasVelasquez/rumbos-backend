@@ -353,7 +353,7 @@ right after the failed attempt:
 
 The only thing that may cause a write to a student's Moodle completion is a
 **verified signed statement** from this backend, never anything the browser says.
-The statement of every closed attempt (`app/passback/statement.py`, ES256, through
+The statement of every closed attempt (`app/contexts/results/domain/result_statement.py`, ES256, through
 the existing outbox) already carries what the plugin needs to decide "mark all
 the content complete":
 
