@@ -14,19 +14,19 @@ from typing import Annotated
 from fastapi import Depends, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.principal import Principal
-from app.auth.tokens import hash_token
-from app.core.config import Settings, get_settings
-from app.core.database import get_session
-from app.enums import Role
-from app.exceptions import (
+from app.contexts.access.domain.errors import (
     ForbiddenError,
     MoodleSourceNotProvidedError,
     UnauthorizedError,
 )
+from app.contexts.access.domain.principal import Principal
+from app.contexts.access.domain.tokens import hash_token
+from app.contexts.access.infrastructure.auth_repository import SqlAlchemyAuthRepository
+from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
+from app.core.config import Settings, get_settings
+from app.core.database import get_session
+from app.enums import Role
 from app.models.tenant import LEGACY_TENANT_ID
-from app.repositories.sqlalchemy.auth_repository import SqlAlchemyAuthRepository
-from app.tenancy.scope import SYSTEM, Scope, bind_scope
 
 # What `new_token` produces: URL-safe base64, 43 characters. Anything else
 # cannot be one of ours, so it is refused before touching the database.

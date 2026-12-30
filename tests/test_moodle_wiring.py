@@ -4,10 +4,13 @@ import httpx
 from fastapi import FastAPI
 from starlette.requests import Request
 
+from app.contexts.moodle.api.dependencies import (
+    get_contents_provider,
+    get_moodle_client,
+)
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.core.config import get_settings
 from app.main import app
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.dependencies import get_contents_provider, get_moodle_client
 
 
 async def test_lifespan_creates_and_closes_the_http_client() -> None:

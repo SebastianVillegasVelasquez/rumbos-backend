@@ -10,7 +10,7 @@ from typing import Any
 
 import jwt
 
-from app.schemas.tenant import NewTenantKey
+from app.contexts.access.domain.tenant import NewTenantKey
 from tests.rsa_keys import keypair
 
 ISSUER = "https://moodle.example.com"

@@ -32,8 +32,8 @@ from typing import Protocol
 from fastapi import Request
 
 from app.closing.eligibility import CompletionSnapshot
-from app.moodle.exceptions import MoodleError
-from app.moodle.schemas import MoodleCompletionStatuses
+from app.contexts.moodle.domain.errors import MoodleError
+from app.contexts.moodle.domain.records import MoodleCompletionStatuses
 
 log = logging.getLogger("rumbos.closing")
 

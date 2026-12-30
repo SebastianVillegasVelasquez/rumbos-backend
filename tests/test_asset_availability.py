@@ -8,9 +8,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.contexts.multimedia.domain.storage import AssetStorage, content_key, thumb_key
 from app.models import Publication
-from app.tenancy.scope import SYSTEM
 from tests.asset_helpers import png_asset
 from tests.sessions import new_session
 from tests.test_map_audio_api import (

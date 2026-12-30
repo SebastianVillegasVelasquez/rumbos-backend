@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.preconditions import IfMatch, set_etag
-from app.auth.dependencies import ScopedSession, editor_route
+from app.contexts.access.api.dependencies import ScopedSession, editor_route
 from app.contexts.multimedia.api.routes import get_asset_storage
 from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.asset_repository import (

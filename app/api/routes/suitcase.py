@@ -8,8 +8,8 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Path
 
 from app.assessment.access import CallerDep, rate_limited
-from app.auth.dependencies import ScopedSession, student_route
 from app.closing.suitcase import course_keepsake_keys
+from app.contexts.access.api.dependencies import ScopedSession, student_route
 from app.exceptions import TrainerNotFoundError
 from app.repositories.sqlalchemy.suitcase_repository import (
     SqlAlchemySuitcaseRepository,

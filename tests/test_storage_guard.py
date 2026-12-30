@@ -7,6 +7,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.app_meta_repository import (
     SqlAlchemyAppMetaRepository,
@@ -22,7 +23,6 @@ from app.contexts.multimedia.infrastructure.fingerprint import (
 from app.core.config import get_settings
 from app.main import app
 from app.scripts import gc_assets
-from app.tenancy.scope import SYSTEM
 from tests import audio_files as af
 from tests import images
 from tests.asset_helpers import png_asset

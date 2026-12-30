@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.auth.dependencies import public_route
+from app.contexts.access.api.dependencies import public_route
 from app.contexts.multimedia.infrastructure.fingerprint import storage_state_of
 
 logger = logging.getLogger(__name__)

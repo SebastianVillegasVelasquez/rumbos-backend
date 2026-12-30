@@ -10130,7 +10130,7 @@
           "student"
         ],
         "title": "Role",
-        "description": "What a bearer token may do (see `app.auth.principal`)."
+        "description": "What a bearer token may do."
       },
       "RouteStep-Input": {
         "properties": {

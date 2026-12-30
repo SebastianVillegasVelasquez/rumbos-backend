@@ -5,10 +5,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.domain.errors import LaunchReplayedError
+from app.contexts.access.domain.grants import NewAccessToken, TokenGrant
 from app.enums import TenantStatus
-from app.exceptions import LaunchReplayedError
 from app.models import AccessToken, Tenant, UsedJti
-from app.schemas.auth import NewAccessToken, TokenGrant
 from app.shared.database_errors import constraint_name
 
 

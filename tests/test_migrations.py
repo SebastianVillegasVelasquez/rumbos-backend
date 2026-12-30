@@ -20,8 +20,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from app.contexts.access.infrastructure.scope import Scope, bind_scope
 from app.models.tenant import LEGACY_TENANT_ID
-from app.tenancy.scope import Scope, bind_scope
 from tests.conftest import _test_database_url, recreate_database
 
 INITIAL = "ffbafbaf2f65"  # course_maps + bubbles, before titles

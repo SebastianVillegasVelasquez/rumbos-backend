@@ -14,7 +14,11 @@ from app.assessment.access import (
     CourseSettingsDep,
     rate_limited,
 )
-from app.auth.dependencies import ScopedSession, editor_route, student_route
+from app.contexts.access.api.dependencies import (
+    ScopedSession,
+    editor_route,
+    student_route,
+)
 from app.core.config import Settings, get_settings
 from app.repositories.sqlalchemy.practice_repository import (
     SqlAlchemyPracticeRepository,

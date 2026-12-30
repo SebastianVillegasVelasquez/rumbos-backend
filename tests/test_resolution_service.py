@@ -9,15 +9,15 @@ from typing import Any
 
 import pytest
 
-from app.enums import Availability, MoodleStatus
-from app.exceptions import CourseMapNotFoundError
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
+from app.enums import Availability, MoodleStatus
+from app.exceptions import CourseMapNotFoundError
 from app.schemas.bubble import BubbleCreate
 from app.schemas.course_map import CourseMapCreate
 from app.schemas.resolved import ResolvedMap

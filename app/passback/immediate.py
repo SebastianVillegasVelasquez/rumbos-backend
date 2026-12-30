@@ -21,6 +21,7 @@ from datetime import datetime
 import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.core.config import Settings
 from app.passback.http import HttpMirrorPort
 from app.passback.port import (
@@ -30,7 +31,6 @@ from app.passback.port import (
     SendResult,
 )
 from app.passback.worker import mirror_endpoints, send_one
-from app.tenancy.scope import SYSTEM, bind_scope
 
 log = logging.getLogger(__name__)
 

@@ -7,6 +7,20 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.closing.gate import REASON_MESSAGES
+from app.contexts.access.domain.errors import (
+    ForbiddenError,
+    LaunchInvalidError,
+    LaunchRateLimitedError,
+    MoodleSourceNotProvidedError,
+    TenantDisabledError,
+    UnauthorizedError,
+)
+from app.contexts.moodle.domain.errors import (
+    MoodleAuthError,
+    MoodleCourseNotFoundError,
+    MoodleError,
+    MoodleUnavailableError,
+)
 from app.contexts.multimedia.domain.errors import (
     AssetDimensionsTooLargeError,
     AssetInUseError,
@@ -50,11 +64,7 @@ from app.exceptions import (
     CourseMapNotFoundError,
     DraftChangedSinceReviewError,
     DuplicateSkinRuleError,
-    ForbiddenError,
     InvalidIfMatchError,
-    LaunchInvalidError,
-    LaunchRateLimitedError,
-    MoodleSourceNotProvidedError,
     NeverPublishedError,
     NoChangesToPublishError,
     NotPublishedError,
@@ -70,22 +80,14 @@ from app.exceptions import (
     SkinIsBuiltinError,
     SkinNotFoundError,
     SkinReferenceNotFoundError,
-    TenantDisabledError,
     ThemeFontUnavailableError,
     TrainerNotFoundError,
     TrainerRateLimitedError,
     TrainerSettingsInvalidError,
-    UnauthorizedError,
     VersionConflictError,
     View3dInvalidError,
     WelcomeInvalidError,
     WidgetsDisabledError,
-)
-from app.moodle.exceptions import (
-    MoodleAuthError,
-    MoodleCourseNotFoundError,
-    MoodleError,
-    MoodleUnavailableError,
 )
 from app.trainer.grading import InvalidResponseError
 from app.trainer.settings_check import error_entry

@@ -9,12 +9,15 @@ from app.closing.providers import (
     MoodleCompletionProvider,
     UnavailableCompletionProvider,
 )
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleError,
     MoodleUnavailableError,
 )
-from app.moodle.schemas import MoodleActivityCompletion, MoodleCompletionStatuses
+from app.contexts.moodle.domain.records import (
+    MoodleActivityCompletion,
+    MoodleCompletionStatuses,
+)
 
 COURSE, USER = 8, 55
 

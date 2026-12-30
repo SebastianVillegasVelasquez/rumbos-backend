@@ -8,9 +8,9 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.assessment.service import Caller, Clock
-from app.auth.dependencies import PrincipalDep, ScopedSession
-from app.auth.rate_limit import FixedWindowLimiter
 from app.closing.service import CourseContext, choose_context, context_of_snapshot
+from app.contexts.access.api.dependencies import PrincipalDep, ScopedSession
+from app.contexts.access.application.rate_limit import FixedWindowLimiter
 from app.core.config import Settings, get_settings
 from app.enums import Role
 from app.exceptions import TrainerNotFoundError, TrainerRateLimitedError
@@ -93,7 +93,7 @@ def rate_limited(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
     """429 when one user sends too many requests in a minute. Counts live in
-    this process (see `app.auth.rate_limit`)."""
+    this process (see `access.application.rate_limit`)."""
     limiter = getattr(request.app.state, "trainer_limiter", None)
     if limiter is None:
         limiter = FixedWindowLimiter(settings.trainer_rate_per_minute)

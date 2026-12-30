@@ -2,6 +2,9 @@ import uuid
 from collections import Counter
 from typing import Any
 
+from app.contexts.access.domain.repositories import TenantRepository
+from app.contexts.moodle.domain.client import MoodleClient
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 from app.contexts.multimedia.application.availability import availability
 from app.contexts.multimedia.domain.references import (
     asset_id_of_image_url,
@@ -28,14 +31,11 @@ from app.exceptions import (
     WelcomeInvalidError,
     WidgetsDisabledError,
 )
-from app.moodle.protocols import MoodleClient
-from app.moodle.schemas import MoodleModule, MoodleSection
 from app.repositories.protocols import (
     BubbleRepository,
     CourseMapRepository,
     PublicationRepository,
     SkinRepository,
-    TenantRepository,
     View3dRepository,
 )
 from app.schemas.activity import ActivityRead

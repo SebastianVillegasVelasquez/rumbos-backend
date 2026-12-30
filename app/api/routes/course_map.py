@@ -5,20 +5,26 @@ from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response, 
 from fastapi.exceptions import RequestValidationError
 
 from app.api.preconditions import IfMatch, parse_if_match, set_etag
-from app.auth.dependencies import (
+from app.contexts.access.api.dependencies import (
     PrincipalDep,
     ScopedSession,
     editor_route,
     moodle_source_route,
 )
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
+from app.contexts.moodle.api.dependencies import (
+    get_contents_provider,
+    get_moodle_client,
+)
+from app.contexts.moodle.domain.client import CourseContentsProvider, MoodleClient
 from app.contexts.multimedia.api.routes import get_asset_storage
 from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
 from app.exceptions import CourseMapNotFoundError, TrainerSettingsInvalidError
-from app.moodle.dependencies import get_contents_provider, get_moodle_client
-from app.moodle.protocols import CourseContentsProvider, MoodleClient
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,
@@ -27,7 +33,6 @@ from app.repositories.sqlalchemy.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
 from app.repositories.sqlalchemy.skin_repository import SqlAlchemySkinRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from app.repositories.sqlalchemy.view3d_repository import SqlAlchemyView3dRepository
 from app.schemas.activity import ActivityRead
 from app.schemas.bubble import (

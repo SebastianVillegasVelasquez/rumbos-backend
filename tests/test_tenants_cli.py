@@ -8,11 +8,13 @@ import jwt
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.launch import LaunchSettings
+from app.contexts.access.application.launch import LaunchSettings
+from app.contexts.access.domain.tenant_input import load_public_key
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
 from app.enums import KeyStatus, TenantStatus
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from app.scripts import tenants as cli
-from app.tenancy.validation import load_public_key
 from tests.rsa_keys import keypair
 
 ISSUER = "https://moodle.uni.edu"

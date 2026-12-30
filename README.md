@@ -153,7 +153,7 @@ effective limit is up to n times higher. Behind nginx, run uvicorn with
 | `GET /assets/{id}`, `/thumb` | public by id | | |
 
 Foreign resources (another course or another tenant) are **404, never 403**.
-Scoping is enforced below the repositories (`app/tenancy/scope.py`): a session
+Scoping is enforced below the repositories (`app/contexts/access/infrastructure/scope.py`): a session
 carries the caller's tenant and course and every query is rewritten with it, new
 rows are stamped with it, and a session without a scope that touches tenant data
 raises instead of leaking. Custom skins and the asset library belong to the

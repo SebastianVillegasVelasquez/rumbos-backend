@@ -60,6 +60,11 @@ from typing import BinaryIO
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.domain.repositories import TenantRepository
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
 from app.contexts.multimedia.application.asset_service import (
     AssetService,
     AssetSettings,
@@ -99,9 +104,6 @@ from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetS
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.enums import AssetKind
-from app.repositories.protocols import TenantRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.tenancy.scope import SYSTEM, bind_scope
 
 OK = 0
 FAILED = 1

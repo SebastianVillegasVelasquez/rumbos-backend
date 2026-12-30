@@ -99,7 +99,7 @@ class KeyStatus(StrEnum):
 
 
 class Role(StrEnum):
-    """What a bearer token may do (see `app.auth.principal`)."""
+    """What a bearer token may do."""
 
     EDITOR = "editor"
     STUDENT = "student"

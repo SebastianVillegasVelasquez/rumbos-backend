@@ -22,6 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.contexts.access.infrastructure.scope import TENANT_WIDE
 from app.contexts.multimedia.domain.errors import (
     AssetAlreadyExistsError,
     AssetInUseError,
@@ -43,7 +44,6 @@ from app.enums import AssetKind, AssetScope
 from app.models import Asset, AssetAuditEvent, Bubble, CourseMap, Publication, Skin
 from app.models.asset import UQ_ASSET_CONTENT, UQ_LIBRARY_CONTENT
 from app.shared.database_errors import constraint_name
-from app.tenancy.scope import TENANT_WIDE
 
 
 def _id_text(asset_id: SQLColumnExpression[Any]) -> ColumnElement[str]:

@@ -24,6 +24,7 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.contexts.multimedia.application.asset_service import (
     AssetService,
     AssetSettings,
@@ -44,7 +45,6 @@ from app.contexts.multimedia.infrastructure.fingerprint import (
 from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.core.config import get_settings
 from app.core.database import create_engine
-from app.tenancy.scope import SYSTEM, bind_scope
 
 DEFAULT_DAYS = 7
 _USAGE_BATCH = 500

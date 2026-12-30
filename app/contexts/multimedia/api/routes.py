@@ -19,12 +19,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from starlette.datastructures import UploadFile
 from starlette.types import Message
 
-from app.auth.dependencies import (
+from app.contexts.access.api.dependencies import (
     PrincipalDep,
     ScopedSession,
     SystemSession,
     editor_route,
     public_route,
+)
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
 )
 from app.contexts.multimedia.application.asset_service import (
     AssetContent,
@@ -55,7 +58,6 @@ from app.contexts.multimedia.infrastructure.fingerprint import (
 from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.core.config import Settings, get_settings
 from app.enums import AssetKind, AssetScope
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 

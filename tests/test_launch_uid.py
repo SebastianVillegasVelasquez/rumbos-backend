@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.assessment.service import Caller
-from app.auth.principal import Principal
+from app.contexts.access.domain.principal import Principal
 from app.enums import Role
 from app.models import AccessToken
 from app.models.tenant import LEGACY_TENANT_ID

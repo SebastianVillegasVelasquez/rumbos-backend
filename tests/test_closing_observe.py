@@ -12,10 +12,10 @@ import httpx
 import pytest
 
 from app.closing.providers import CompletionUnavailableError
+from app.contexts.moodle.domain.errors import MoodleUnavailableError
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.core.config import get_settings
 from app.main import app
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import MoodleUnavailableError
 from tests import test_closing_api as api
 from tests.fakes import FakeCompletionProvider, InMemoryMoodleClient
 from tests.test_assessment_api import exams, start

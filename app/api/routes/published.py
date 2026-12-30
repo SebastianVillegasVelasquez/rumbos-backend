@@ -10,14 +10,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.auth.dependencies import ScopedSession, moodle_source_route, student_route
+from app.contexts.access.api.dependencies import (
+    ScopedSession,
+    moodle_source_route,
+    student_route,
+)
+from app.contexts.moodle.api.dependencies import get_contents_provider
+from app.contexts.moodle.domain.client import CourseContentsProvider
 from app.contexts.multimedia.api.routes import get_asset_storage
 from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
-from app.moodle.dependencies import get_contents_provider
-from app.moodle.protocols import CourseContentsProvider
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,

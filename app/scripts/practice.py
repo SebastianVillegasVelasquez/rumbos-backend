@@ -26,10 +26,10 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.models import PracticeReport, PracticeSession, SavedWord
-from app.tenancy.scope import SYSTEM, bind_scope
 
 Out = Callable[[str], None]
 

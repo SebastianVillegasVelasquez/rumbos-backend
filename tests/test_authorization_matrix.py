@@ -22,7 +22,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.auth.dependencies import (
+from app.contexts.access.api.dependencies import (
     GUARDS,
     bearer_route,
     editor_route,
@@ -30,7 +30,7 @@ from app.auth.dependencies import (
     public_route,
     student_route,
 )
-from app.auth.tokens import hash_token
+from app.contexts.access.domain.tokens import hash_token
 from app.core.config import Settings, get_settings
 from app.core.paths import API_PREFIX
 from app.enums import Role, TenantStatus

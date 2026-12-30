@@ -19,14 +19,18 @@ from app.assessment.access import (
     rate_limited,
 )
 from app.assessment.service import AssessmentService
-from app.auth.dependencies import ScopedSession, editor_route, student_route
 from app.closing.eligibility_service import EligibilityService
 from app.closing.providers import CompletionProvider, get_completion_provider
 from app.closing.service import ClosingService, has_final_step
+from app.contexts.access.api.dependencies import (
+    ScopedSession,
+    editor_route,
+    student_route,
+)
+from app.contexts.moodle.api.dependencies import get_contents_provider
+from app.contexts.moodle.domain.client import CourseContentsProvider
 from app.core.config import Settings, get_settings
 from app.core.paths import API_PREFIX
-from app.moodle.dependencies import get_contents_provider
-from app.moodle.protocols import CourseContentsProvider
 from app.passback.immediate import PortOpener, deliver_now, open_port
 from app.repositories.sqlalchemy.assessment_repository import (
     SqlAlchemyAssessmentRepository,

@@ -20,11 +20,11 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.mirror.schemas import SCHEMAS
 from app.passback.port import Outcome, SendResult
 from app.passback.statement import sign
 from app.passback.worker import sync_run
-from app.tenancy.scope import SYSTEM
 from tests import signing_vectors
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401

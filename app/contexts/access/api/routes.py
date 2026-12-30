@@ -6,16 +6,22 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.dependencies import bearer_route, public_route
-from app.auth.launch import MAX_ASSERTION_BYTES, LaunchService, LaunchSettings
-from app.auth.principal import Principal
-from app.auth.rate_limit import FixedWindowLimiter, client_key
+from app.contexts.access.api.dependencies import bearer_route, public_route
+from app.contexts.access.application.launch import (
+    MAX_ASSERTION_BYTES,
+    LaunchService,
+    LaunchSettings,
+)
+from app.contexts.access.application.rate_limit import FixedWindowLimiter, client_key
+from app.contexts.access.application.views import Features, LaunchResponse, MeResponse
+from app.contexts.access.domain.errors import LaunchInvalidError
+from app.contexts.access.domain.principal import Principal
+from app.contexts.access.infrastructure.auth_repository import SqlAlchemyAuthRepository
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
-from app.exceptions import LaunchInvalidError
-from app.repositories.sqlalchemy.auth_repository import SqlAlchemyAuthRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.auth import Features, LaunchResponse, MeResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

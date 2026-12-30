@@ -11,12 +11,12 @@ import pytest
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.enums import Role
 from app.main import app
 from app.models import Asset, Publication
 from app.models.tenant import LEGACY_TENANT_ID
 from app.scripts.gc_assets import find_garbage
-from app.tenancy.scope import SYSTEM
 from tests import audio_files as af
 from tests.asset_helpers import (
     library_track,

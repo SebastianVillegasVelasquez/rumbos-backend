@@ -10,8 +10,8 @@ import os
 import httpx
 import pytest
 
+from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
 from app.core.config import get_settings
-from app.moodle.client import HttpMoodleClient
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("RUN_MOODLE_SMOKE") != "1",

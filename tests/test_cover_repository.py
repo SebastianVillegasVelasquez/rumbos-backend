@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.contexts.multimedia.domain.errors import AssetInUseError
 from app.contexts.multimedia.domain.records import AssetCreate, AssetRecord
 from app.contexts.multimedia.infrastructure.asset_repository import (
@@ -18,7 +19,6 @@ from app.contexts.multimedia.infrastructure.asset_repository import (
 from app.enums import AssetKind
 from app.models import Asset
 from app.scripts.gc_assets import find_garbage
-from app.tenancy.scope import SYSTEM, bind_scope
 
 
 def new_cover(**fields: object) -> AssetCreate:

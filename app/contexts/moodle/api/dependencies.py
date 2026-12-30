@@ -1,6 +1,6 @@
 from fastapi import Request
 
-from app.moodle.protocols import CourseContentsProvider, MoodleClient
+from app.contexts.moodle.domain.client import CourseContentsProvider, MoodleClient
 
 
 def get_moodle_client(request: Request) -> MoodleClient:
