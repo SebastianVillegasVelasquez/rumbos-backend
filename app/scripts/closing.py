@@ -56,7 +56,14 @@ import httpx
 from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.closing.eligibility import (
+from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
+from app.contexts.assessment.application.eligibility_service import (
+    activity_facts,
+    closing_cmids,
+    closing_step_count,
+    final_in_flow,
+)
+from app.contexts.assessment.domain.closing_eligibility import (
     ClosingCourseConfig,
     ClosingProgress,
     CompletionSnapshot,
@@ -64,20 +71,17 @@ from app.closing.eligibility import (
     Eligibility,
     evaluate_closing_eligibility,
 )
-from app.closing.eligibility_service import (
-    activity_facts,
-    closing_cmids,
-    closing_step_count,
-    final_in_flow,
-)
-from app.closing.gate import (
+from app.contexts.assessment.domain.closing_gate import (
     REQUIRED_MODNAMES,
     required_scorm_cmids,
     restriction_kinds,
 )
-from app.closing.providers import snapshot_of
-from app.closing.service import CourseContext, choose_context, context_of_snapshot
-from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
+from app.contexts.assessment.infrastructure.completion import snapshot_of
+from app.contexts.maps.domain.course_context import (
+    CourseContext,
+    choose_context,
+    context_of_snapshot,
+)
 from app.contexts.maps.domain.map_settings import MapSettings
 from app.contexts.maps.infrastructure.publication_repository import (
     SqlAlchemyPublicationRepository,

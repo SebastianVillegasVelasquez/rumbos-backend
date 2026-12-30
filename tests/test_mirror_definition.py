@@ -7,14 +7,14 @@ from typing import Any
 
 import pytest
 
+from app.contexts.lessons.domain.assessment_form import AssessmentForm
+from app.contexts.lessons.domain.pack import load_pack
 from app.contexts.results.domain.exam_definition import (
     build_definition,
     canonical,
     definition_hash,
     units,
 )
-from app.trainer.assessment_form import AssessmentForm
-from app.trainer.pack import load_pack
 
 ROOT = Path(__file__).resolve().parent.parent / "content/trainer/en"
 FORMS = [("A1", "a1-form-a"), ("A2", "a2-form-a"), ("B2", "b2-form-a")]

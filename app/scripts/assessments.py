@@ -37,15 +37,18 @@ from pathlib import Path
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assessment.service import AssessmentService, Caller
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.assessment.application.assessment_service import (
+    AssessmentService,
+    Caller,
+)
+from app.contexts.assessment.infrastructure.assessment_repository import (
+    SqlAlchemyAssessmentRepository,
+)
+from app.contexts.lessons.domain.catalog import load_catalog
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.models import AssessmentAnswer, AssessmentAttempt
-from app.repositories.sqlalchemy.assessment_repository import (
-    SqlAlchemyAssessmentRepository,
-)
-from app.trainer.catalog import load_catalog
 
 Out = Callable[[str], None]
 PRODUCTIVE_PREFIXES = ("writing.", "speaking.")

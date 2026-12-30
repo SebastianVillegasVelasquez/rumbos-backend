@@ -73,7 +73,7 @@ final reported to Moodle in this mode counts like any other. Use `observe` to le
 the journeys work and be tested until the completion provider exists; it is not a
 substitute for `enforce`.
 
-## The rule (`app/closing/gate.py`, the only place)
+## The rule (`app/contexts/assessment/domain/closing_gate.py`, the only place)
 
 `decide(...)` answers for both calls. In order:
 
@@ -458,7 +458,7 @@ its own failure meaning (`unknown`). `/closing` is unchanged, byte for byte.
 | Moodle completion or contents unreadable | `enforce`: `progress_unavailable`; `observe`: not asked | `unknown`, `remaining_count: null` |
 | Launch without a Moodle user id | `enforce`: `user_unlinked` | `unknown` |
 
-### The decision table (`app/closing/eligibility.py`)
+### The decision table (`app/contexts/assessment/domain/closing_eligibility.py`)
 
 `evaluate_closing_eligibility(course_config, completion_snapshot, closing_progress)`
 is pure. The first row that applies wins.
@@ -484,7 +484,7 @@ Moodle state of 1 or 2 is complete; 3 (complete, failed) is not.
 **`unknown`** is "do not prompt, ask again later". It is neither "not eligible"
 nor "eligible". The app should retry after about 5 s, then back off to 15 s, and
 stop after a few tries; the next time the student opens the map it asks again.
-Each answer is counted per process (`app.closing.eligibility_service.METRICS`,
+Each answer is counted per process (`assessment.application.eligibility_service.METRICS`,
 `state.<state>` and `unknown.<cause>`) and logged.
 
 **What the backend cannot know.** Which non-exam steps of the closing flow the
@@ -531,7 +531,7 @@ passed check-in in the course.
 ## Before the real provider (built, not yet run against a real Moodle)
 
 `CompletionProvider.completed_cmids(course_id, sub)` is the port
-(`app/closing/providers.py`). The real implementation needs two things that do
+(`app/contexts/assessment/infrastructure/completion.py`). The real implementation needs two things that do
 not exist yet:
 
 1. **A Moodle user id.** `sub` is a pseudonymous 32-hex id; Moodle cannot be

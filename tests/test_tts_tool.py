@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
+from app.contexts.lessons.domain.pack import AudioEntry, Pack, load_pack
 from app.scripts import tts
 from app.scripts.content import main as content_main
-from app.trainer.pack import AudioEntry, Pack, load_pack
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAM_ITEM_AUDIO = "a2fa-"

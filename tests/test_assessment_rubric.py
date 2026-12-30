@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.assessment.rubric import (
+from app.contexts.assessment.domain.rubric import (
     Response,
     Rubric,
     blank_ids,
@@ -13,9 +13,9 @@ from app.assessment.rubric import (
     rubric_from,
     score,
 )
-from app.assessment.vocabulary import course_vocabulary
-from app.trainer.assessment_form import AssessmentForm, ProductiveItem
-from app.trainer.language import ENGLISH
+from app.contexts.assessment.domain.vocabulary import course_vocabulary
+from app.contexts.lessons.domain.assessment_form import AssessmentForm, ProductiveItem
+from app.contexts.lessons.domain.language import ENGLISH
 
 PACK = Path(__file__).resolve().parent.parent / "content/trainer/en/A1"
 FORM = AssessmentForm.model_validate_json(

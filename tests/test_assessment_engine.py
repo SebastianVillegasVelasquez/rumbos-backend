@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from app.assessment.engine import (
+from app.contexts.assessment.domain.engine import (
     FormRuntime,
     clean_response,
     option_id,
@@ -13,15 +13,15 @@ from app.assessment.engine import (
     score_form,
     section_view,
 )
-from app.assessment.scoring import passes
-from app.trainer.assessment_form import (
+from app.contexts.assessment.domain.scoring import passes
+from app.contexts.lessons.domain.assessment_form import (
     ChoiceAssessmentItem,
     MatchAudioItem,
     ProductiveItem,
 )
-from app.trainer.grading import InvalidResponseError
-from app.trainer.language import ENGLISH
-from app.trainer.pack import load_pack
+from app.contexts.lessons.domain.grading import InvalidResponseError
+from app.contexts.lessons.domain.language import ENGLISH
+from app.contexts.lessons.domain.pack import load_pack
 
 PACK = load_pack(Path(__file__).resolve().parent.parent / "content/trainer/en/A1")
 RT: FormRuntime = runtime_for(PACK, "a1-form-a", ENGLISH)

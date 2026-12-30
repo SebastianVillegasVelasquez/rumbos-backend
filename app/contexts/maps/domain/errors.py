@@ -246,3 +246,12 @@ class ContentTooLargeError(DomainError):
 
 class WidgetsDisabledError(DomainError):
     """The tenant has not been allowed to use widgets."""
+
+
+class TrainerSettingsInvalidError(DomainError):
+    """The trainer or assessment settings name content that is not deployed,
+    or an assessment step without an exam. `problems` as `WelcomeInvalidError`."""
+
+    def __init__(self, problems: list[dict[str, str]]) -> None:
+        super().__init__("trainer settings invalid")
+        self.problems = problems

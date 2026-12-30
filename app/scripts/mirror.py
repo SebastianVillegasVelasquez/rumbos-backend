@@ -50,9 +50,11 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from uuid_utils.compat import uuid7
 
-from app.assessment.engine import runtime_for, score_form
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
-from app.contexts.results.domain.attempt_statement import SCHEMA, attempt_claims
+from app.contexts.assessment.domain.attempt_statement import SCHEMA, attempt_claims
+from app.contexts.assessment.domain.engine import runtime_for, score_form
+from app.contexts.lessons.domain.catalog import Catalog, load_catalog
+from app.contexts.lessons.domain.language import ENGLISH
 from app.contexts.results.domain.definition_statement import definition_claims
 from app.contexts.results.domain.exam_definition import definition_of
 from app.core.config import get_settings
@@ -64,8 +66,6 @@ from app.models import (
     PassbackOutbox,
     Tenant,
 )
-from app.trainer.catalog import Catalog, load_catalog
-from app.trainer.language import ENGLISH
 
 Out = Callable[[str], None]
 OK, FAILED = 0, 1

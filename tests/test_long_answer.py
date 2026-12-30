@@ -4,10 +4,10 @@ characters; without the setting nothing changes."""
 import pytest
 from pydantic import ValidationError
 
-from app.assessment.engine import _item_view, clean_response
-from app.assessment.rubric import Response, Rubric, rubric_from, score
-from app.trainer.assessment_form import ProductiveItem
-from app.trainer.language import ENGLISH, MAX_FREE_TEXT_CHARS
+from app.contexts.assessment.domain.engine import _item_view, clean_response
+from app.contexts.assessment.domain.rubric import Response, Rubric, rubric_from, score
+from app.contexts.lessons.domain.assessment_form import ProductiveItem
+from app.contexts.lessons.domain.language import ENGLISH, MAX_FREE_TEXT_CHARS
 
 LETTER = " ".join(["Dear Sir or Madam, we have been waiting for an answer."] * 13)
 

@@ -8,12 +8,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.api import health
 from app.api.errors import register_exception_handlers
-from app.api.routes import assessments, health, practice, suitcase, trainer_audio
 from app.api.security_headers import NoStoreForAuth
-from app.closing.providers import MoodleCompletionProvider
 from app.contexts.access.api import routes as access_routes
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.assessment.api import routes as assessment_routes
+from app.contexts.assessment.api import suitcase
+from app.contexts.assessment.infrastructure.completion import MoodleCompletionProvider
+from app.contexts.lessons.domain.catalog import load_catalog
 from app.contexts.maps.api import course_map, publications, published, skins, view3d
 from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
@@ -30,10 +33,11 @@ from app.contexts.multimedia.infrastructure.fingerprint import (
     StorageUnwritableError,
     check_storage,
 )
+from app.contexts.practice.api import audio
+from app.contexts.practice.api import routes as practice_routes
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
 from app.core.paths import API_PREFIX
-from app.trainer.catalog import load_catalog
 
 logger = logging.getLogger(__name__)
 
@@ -169,11 +173,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(multimedia_routes.router, prefix=API_PREFIX)
     application.include_router(skins.router, prefix=API_PREFIX)
     application.include_router(view3d.router, prefix=API_PREFIX)
-    application.include_router(assessments.router, prefix=API_PREFIX)
-    application.include_router(assessments.editor_router, prefix=API_PREFIX)
-    application.include_router(trainer_audio.router, prefix=API_PREFIX)
-    application.include_router(practice.router, prefix=API_PREFIX)
-    application.include_router(practice.editor_router, prefix=API_PREFIX)
+    application.include_router(assessment_routes.router, prefix=API_PREFIX)
+    application.include_router(assessment_routes.editor_router, prefix=API_PREFIX)
+    application.include_router(audio.router, prefix=API_PREFIX)
+    application.include_router(practice_routes.router, prefix=API_PREFIX)
+    application.include_router(practice_routes.editor_router, prefix=API_PREFIX)
     application.include_router(suitcase.router, prefix=API_PREFIX)
     return application
 

@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from pydantic import SecretStr
 
-from app.api.routes.assessments import get_port_opener
+from app.contexts.assessment.api.routes import get_port_opener
 from app.contexts.results.domain.port import (
     FakeMoodleResultPort,
     MoodleResultPort,

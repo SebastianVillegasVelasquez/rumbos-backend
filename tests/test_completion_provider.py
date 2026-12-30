@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from app.closing.providers import (
+from app.contexts.assessment.infrastructure.completion import (
     CompletionUnavailableError,
     MoodleCompletionProvider,
     UnavailableCompletionProvider,

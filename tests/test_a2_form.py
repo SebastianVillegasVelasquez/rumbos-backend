@@ -10,17 +10,22 @@ from typing import Any
 
 import pytest
 
-from app.assessment.engine import FormRuntime, runtime_for, score_form, section_view
-from app.assessment.scoring import SectionScore, passes, total_of
-from app.trainer.assessment_form import (
+from app.contexts.assessment.domain.engine import (
+    FormRuntime,
+    runtime_for,
+    score_form,
+    section_view,
+)
+from app.contexts.assessment.domain.scoring import SectionScore, passes, total_of
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,
     MatchAudioItem,
     ProductiveItem,
 )
-from app.trainer.language import ENGLISH
-from app.trainer.lint import lint
-from app.trainer.pack import Pack, load_pack
+from app.contexts.lessons.domain.language import ENGLISH
+from app.contexts.lessons.domain.lint import lint
+from app.contexts.lessons.domain.pack import Pack, load_pack
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "content/trainer/en/A2"
@@ -170,7 +175,7 @@ def test_the_committed_form_is_what_the_importer_builds() -> None:
 
 
 def _right_answers(form: AssessmentForm) -> dict[str, dict[str, Any]]:
-    from app.assessment.engine import _token, option_id
+    from app.contexts.assessment.domain.engine import _token, option_id
 
     answers: dict[str, dict[str, Any]] = {}
     for section in form.sections:
@@ -300,7 +305,7 @@ def test_the_pack_lints_without_errors() -> None:
 
 def _points(item_id: str, values: dict[str, str]) -> Fraction:
     items = {i.item_id: i for s in FORM.sections for i in s.items()}
-    from app.assessment.engine import _productive_points
+    from app.contexts.assessment.domain.engine import _productive_points
 
     item = items[item_id]
     assert isinstance(item, ProductiveItem)

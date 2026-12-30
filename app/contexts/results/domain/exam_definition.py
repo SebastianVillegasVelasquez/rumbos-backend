@@ -26,7 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import Any
 
-from app.trainer.assessment_form import (
+from app.contexts.lessons.domain.assessment_form import (
     AssessmentForm,
     AssessmentItemDef,
     ChoiceAssessmentItem,

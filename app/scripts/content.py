@@ -35,8 +35,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.trainer.lint import lint
-from app.trainer.pack import Pack, PackError, load_pack
+from app.contexts.lessons.domain.lint import lint
+from app.contexts.lessons.domain.pack import Pack, PackError, load_pack
 
 Out = Callable[[str], None]
 AUDIT_FILE = "publication-audit.jsonl"

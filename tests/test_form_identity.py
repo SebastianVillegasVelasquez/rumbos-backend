@@ -5,7 +5,7 @@ by level."""
 from pathlib import Path
 from typing import Any
 
-from app.trainer.catalog import load_catalog
+from app.contexts.lessons.domain.catalog import load_catalog
 from tests.test_assessment_api import FakeClock, clock, env  # noqa: F401
 
 CONTENT = "content/trainer"

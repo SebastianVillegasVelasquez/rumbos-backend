@@ -10,9 +10,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.lessons.domain.catalog import load_catalog
 from app.models.tenant import LEGACY_TENANT_ID
 from app.scripts.mirror import MirrorCommandError, backfill
-from app.trainer.catalog import load_catalog
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401
     clock,

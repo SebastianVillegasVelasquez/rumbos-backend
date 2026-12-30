@@ -4,8 +4,8 @@ from fractions import Fraction
 
 import pytest
 
-from app.assessment.rubric import Response, Rubric, rubric_from, score
-from app.trainer.language import ENGLISH
+from app.contexts.assessment.domain.rubric import Response, Rubric, rubric_from, score
+from app.contexts.lessons.domain.language import ENGLISH
 
 IRREGULAR = ["went", "saw", "ate", "had"]
 

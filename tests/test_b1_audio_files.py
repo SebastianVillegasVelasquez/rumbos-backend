@@ -4,8 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from app.contexts.lessons.domain.pack import load_pack
 from app.scripts import tts
-from app.trainer.pack import load_pack
 
 ROOT = Path(__file__).resolve().parent.parent / "content/trainer/en/B1"
 PACK = load_pack(ROOT)

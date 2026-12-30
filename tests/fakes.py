@@ -12,7 +12,6 @@ from typing import Any, Never
 
 from uuid_utils.compat import uuid7
 
-from app.closing.eligibility import CompletionSnapshot
 from app.contexts.access.domain.errors import (
     LaunchReplayedError,
     TenantIssuerTakenError,
@@ -25,6 +24,7 @@ from app.contexts.access.domain.tenant import (
     TenantKeyRecord,
     TenantRecord,
 )
+from app.contexts.assessment.domain.closing_eligibility import CompletionSnapshot
 from app.contexts.maps.domain.bubble import BubbleCreate, BubbleRead, BubbleUpdate
 from app.contexts.maps.domain.course_map import (
     CourseMapBase,

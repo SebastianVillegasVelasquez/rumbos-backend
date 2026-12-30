@@ -13,7 +13,7 @@ copy. A text is cleaned like every other text of the settings (normalised,
 control characters dropped, ends trimmed) and one that ends up empty is null.
 
 This module holds the shape only. The limits and what a text may not contain are
-checked at write time by `app.trainer.settings_check` (so a refusal is reported
+checked at write time by `maps.application.settings_check` (so a refusal is reported
 with the same `errors[{path, rule, message_key}]` as the other settings), and a
 read never re-runs them: a stored text always loads.
 """

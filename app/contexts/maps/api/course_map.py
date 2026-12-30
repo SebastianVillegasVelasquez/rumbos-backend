@@ -13,9 +13,15 @@ from app.contexts.access.api.dependencies import (
 from app.contexts.access.infrastructure.tenant_repository import (
     SqlAlchemyTenantRepository,
 )
+from app.contexts.lessons.api.dependencies import CatalogDep
+from app.contexts.lessons.domain.catalog import Catalog
 from app.contexts.maps.api.preconditions import IfMatch, parse_if_match, set_etag
 from app.contexts.maps.application.course_map_service import CourseMapService
 from app.contexts.maps.application.resolution_service import MapResolutionService
+from app.contexts.maps.application.settings_check import (
+    error_entry,
+    trainer_settings_check,
+)
 from app.contexts.maps.domain.activity import ActivityRead
 from app.contexts.maps.domain.bubble import (
     BubbleCreate,
@@ -35,6 +41,7 @@ from app.contexts.maps.domain.course_map import (
     CourseMapUpdate,
     SettingsWarning,
 )
+from app.contexts.maps.domain.errors import TrainerSettingsInvalidError
 from app.contexts.maps.domain.map_settings import MapSettings
 from app.contexts.maps.domain.resolved import ResolvedMap
 from app.contexts.maps.domain.view3d.bindings import View3dUpdate
@@ -61,10 +68,7 @@ from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
-from app.exceptions import CourseMapNotFoundError, TrainerSettingsInvalidError
-from app.trainer.catalog import Catalog
-from app.trainer.dependencies import CatalogDep
-from app.trainer.settings_check import error_entry, trainer_settings_check
+from app.exceptions import CourseMapNotFoundError
 
 router = APIRouter(
     prefix="/course-maps",
