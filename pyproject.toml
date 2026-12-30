@@ -29,6 +29,7 @@ packages = ["app"]
 
 [dependency-groups]
 dev = [
+    "import-linter>=2.18",
     "mutagen>=1.48.1",
     "mypy>=2.4.0",
     "pre-commit>=4.6.2",
@@ -85,3 +86,67 @@ skip_covered = true
 skip_empty = true
 show_missing = true
 exclude_also = ["if TYPE_CHECKING:", "@overload", "raise NotImplementedError"]
+
+# Which package may import which. The `ignored_imports` lists are what already
+# broke a rule when the rules arrived: tolerated, never added to.
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+id = "no-cycles"
+name = "The packages of the app do not need each other in circles"
+type = "acyclic_siblings"
+ancestors = ["app"]
+ignored_imports = [
+    "app.assessment.access -> app.repositories.sqlalchemy.bubble_repository",
+    "app.assessment.access -> app.repositories.sqlalchemy.course_map_repository",
+    "app.assessment.access -> app.repositories.sqlalchemy.publication_repository",
+    "app.assessment.service -> app.repositories.sqlalchemy.assessment_repository",
+    "app.assets.fingerprint -> app.repositories.protocols",
+    "app.auth.dependencies -> app.repositories.sqlalchemy.auth_repository",
+    "app.auth.launch -> app.repositories.protocols",
+    "app.closing.eligibility_service -> app.assessment.service",
+    "app.closing.eligibility_service -> app.services.course_map_service",
+    "app.closing.gate -> app.services.course_map_service",
+    "app.closing.service -> app.assessment.service",
+    "app.closing.suitcase -> app.assessment.service",
+    "app.closing.suitcase -> app.repositories.sqlalchemy.course_map_repository",
+    "app.closing.suitcase -> app.repositories.sqlalchemy.publication_repository",
+    "app.mirror.attempt -> app.assessment.engine",
+    "app.portability.validation -> app.services.asset_service",
+    "app.schemas.content -> app.exceptions",
+    "app.schemas.portability -> app.portability.format",
+    "app.trainer.practice_service -> app.repositories.sqlalchemy.practice_repository",
+    "app.welcome_flow.documents -> app.assets.availability",
+    "app.welcome_flow.documents -> app.assets.storage",
+    "app.welcome_flow.documents -> app.repositories.protocols",
+]
+
+[[tool.importlinter.contracts]]
+id = "api-on-top"
+name = "Nothing below the HTTP layer imports it"
+type = "forbidden"
+source_modules = [
+    "app.assessment", "app.assets", "app.auth", "app.closing", "app.core",
+    "app.mirror", "app.models", "app.moodle", "app.passback", "app.portability",
+    "app.publishing", "app.repositories", "app.schemas", "app.services",
+    "app.tenancy", "app.trainer", "app.view3d", "app.welcome_flow",
+]
+forbidden_modules = ["app.api", "app.main"]
+
+[[tool.importlinter.contracts]]
+id = "pure-rules"
+name = "The business rules know no framework and no database"
+type = "forbidden"
+source_modules = [
+    "app.assessment.engine", "app.assessment.rubric", "app.assessment.scoring",
+    "app.assessment.vocabulary", "app.closing.eligibility", "app.closing.gate",
+    "app.mirror", "app.publishing", "app.trainer.grading", "app.trainer.pack",
+    "app.trainer.views", "app.welcome_flow",
+]
+forbidden_modules = ["fastapi", "sqlalchemy", "httpx", "app.repositories", "app.models"]
+ignored_imports = [
+    "app.closing.gate -> app.services.course_map_service",
+    "app.welcome_flow.documents -> app.repositories.protocols",
+]

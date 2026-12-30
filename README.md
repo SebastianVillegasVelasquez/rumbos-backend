@@ -14,6 +14,7 @@ uv run uvicorn app.main:app --reload
 ```
 
 Checks (all must stay green): `uv run pytest`, `uv run ruff check .`,
+`uv run lint-imports` (which package may import which, see `pyproject.toml`),
 `uv run mypy .`. Tests need the PostgreSQL server from the `POSTGRES_*` settings; they use
 separate `<name>_test` and `<name>_migration_test` databases and never touch
 the configured one. `RUN_MOODLE_SMOKE=1 uv run pytest tests/test_moodle_smoke.py`
