@@ -5,18 +5,20 @@ from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response, 
 from fastapi.exceptions import RequestValidationError
 
 from app.api.preconditions import IfMatch, parse_if_match, set_etag
-from app.api.routes.assets import get_asset_storage
-from app.assets.storage import AssetStorage
 from app.auth.dependencies import (
     PrincipalDep,
     ScopedSession,
     editor_route,
     moodle_source_route,
 )
+from app.contexts.multimedia.api.routes import get_asset_storage
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.exceptions import CourseMapNotFoundError, TrainerSettingsInvalidError
 from app.moodle.dependencies import get_contents_provider, get_moodle_client
 from app.moodle.protocols import CourseContentsProvider, MoodleClient
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,

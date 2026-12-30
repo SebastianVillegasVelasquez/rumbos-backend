@@ -10,10 +10,12 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
+from app.contexts.multimedia.domain.records import AssetCreate
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import AssetKind, Role
 from app.models import Asset
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetCreate
 from app.tenancy.scope import SYSTEM, Scope, ScopeMissingError, bind_scope
 from tests.asset_helpers import library_track, png_asset
 from tests.editor_client import EditorClient
@@ -145,7 +147,7 @@ async def test_library_tracks_are_outside_every_quota_and_the_collector(
 async def test_the_same_bytes_in_the_library_are_stored_once(
     engine: AsyncEngine,
 ) -> None:
-    from app.exceptions import AssetAlreadyExistsError
+    from app.contexts.multimedia.domain.errors import AssetAlreadyExistsError
 
     await library_track(engine, sha256="a" * 64)
 
@@ -169,7 +171,7 @@ async def test_a_tenants_own_copy_wins_over_the_librarys(
 async def test_a_library_track_is_visible_but_not_writable_in_a_tenant_session(
     engine: AsyncEngine, session: AsyncSession
 ) -> None:
-    from app.schemas.asset import AssetUpdate
+    from app.contexts.multimedia.domain.records import AssetUpdate
 
     track = await library_track(engine)
     repo = SqlAlchemyAssetRepository(session)

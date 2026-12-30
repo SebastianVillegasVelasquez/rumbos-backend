@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.domain.storage import AssetStorage
 from app.models.tenant import LEGACY_TENANT_ID
 from app.scripts import gc_assets
 from tests.asset_helpers import png_asset

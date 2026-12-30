@@ -9,27 +9,9 @@ from typing import BinaryIO
 
 from uuid_utils.compat import uuid7
 
-from app.assets.artwork import find_artwork
-from app.assets.audio import process_audio
-from app.assets.availability import availability
-from app.assets.document import inspect_pdf
-from app.assets.font import inspect_font
-from app.assets.metadata import clean_credit, clean_filename, default_title, fits_credit
-from app.assets.processing import (
-    ImageLimits,
-    ProcessedCover,
-    process_cover,
-    process_image,
-)
-from app.assets.storage import (
-    AssetFileMissingError,
-    AssetStorage,
-    content_key,
-    thumb_key,
-)
-from app.core.config import Settings
-from app.enums import AssetKind, AssetScope
-from app.exceptions import (
+from app.contexts.multimedia.application.availability import availability
+from app.contexts.multimedia.application.views import AssetList, AssetListItem
+from app.contexts.multimedia.domain.errors import (
     AssetAlreadyExistsError,
     AssetInUseError,
     AssetInvalidImageError,
@@ -53,18 +35,40 @@ from app.exceptions import (
     InvalidUploadError,
     UploadsDisabledError,
 )
-from app.repositories.protocols import AssetRepository
-from app.schemas.asset import (
+from app.contexts.multimedia.domain.metadata import (
+    clean_credit,
+    clean_filename,
+    default_title,
+    fits_credit,
+)
+from app.contexts.multimedia.domain.records import (
     CREDIT_MAX_LENGTH,
     DOCUMENT_TITLE_MAX_LENGTH,
     LICENSE_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     AssetCreate,
-    AssetList,
-    AssetListItem,
     AssetRecord,
     AssetUpdate,
 )
+from app.contexts.multimedia.domain.repositories import AssetRepository
+from app.contexts.multimedia.domain.storage import (
+    AssetFileMissingError,
+    AssetStorage,
+    content_key,
+    thumb_key,
+)
+from app.contexts.multimedia.infrastructure.artwork import find_artwork
+from app.contexts.multimedia.infrastructure.audio import process_audio
+from app.contexts.multimedia.infrastructure.document import inspect_pdf
+from app.contexts.multimedia.infrastructure.font import inspect_font
+from app.contexts.multimedia.infrastructure.processing import (
+    ImageLimits,
+    ProcessedCover,
+    process_cover,
+    process_image,
+)
+from app.core.config import Settings
+from app.enums import AssetKind, AssetScope
 
 logger = logging.getLogger(__name__)
 
@@ -319,8 +323,8 @@ class AssetService:
         """A PDF for the welcome flows of this tenant.
 
         It must come with a title and with the declaration that the uploader
-        may share it. The file is inspected (`app.assets.document`) in a worker
-        thread under a timeout and, if accepted, stored EXACTLY as uploaded:
+        may share it. The file is inspected (`multimedia.infrastructure.document`)
+        in a worker thread under a timeout and, if accepted, stored EXACTLY as uploaded:
         its metadata is not stripped. Only the title, the page count, the
         size and the pseudonymous `uploaded_by_sub` are kept about it; the
         name the client gave the file is dropped. An identical document
@@ -411,8 +415,8 @@ class AssetService:
         """A WOFF2 for the themes of this tenant's levels.
 
         It must come with the declaration that the uploader holds a web licence
-        for it. The file is checked (`app.assets.font`) and stored as uploaded;
-        the client's file name is dropped. Who uploaded it and when the licence
+        for it. The file is checked (`multimedia.infrastructure.font`) and stored
+        as uploaded; the client's file name is dropped. Who uploaded it and when the licence
         was declared are recorded. An identical font already there is returned
         untouched."""
         self.ensure_uploads_enabled(AssetKind.FONT)

@@ -27,7 +27,11 @@ from dataclasses import dataclass
 from itertools import pairwise
 from typing import BinaryIO
 
-from app.exceptions import AudioHasVideoError, AudioInvalidError, AudioTooLongError
+from app.contexts.multimedia.domain.errors import (
+    AudioHasVideoError,
+    AudioInvalidError,
+    AudioTooLongError,
+)
 
 MP3_MIME = "audio/mpeg"
 M4A_MIME = "audio/mp4"

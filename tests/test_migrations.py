@@ -838,11 +838,11 @@ def test_view3d_migration_leaves_existing_maps_without_a_3d_view_and_downgrades(
 def test_a_map_published_before_3d_views_is_up_to_date_after_the_migration(
     migration_db: str,
 ) -> None:
-    from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.asset_repository import (
+    from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
+    from app.enums import PublicationStatus
+    from app.publishing.snapshot import content_hash
     from app.repositories.sqlalchemy.bubble_repository import (
         SqlAlchemyBubbleRepository,
     )
@@ -1221,11 +1221,11 @@ def test_audio_migration_refuses_to_downgrade_over_audio_and_downgrades_without(
 def test_a_map_published_before_music_is_up_to_date_after_the_migration(
     migration_db: str,
 ) -> None:
-    from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.asset_repository import (
+    from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
+    from app.enums import PublicationStatus
+    from app.publishing.snapshot import content_hash
     from app.repositories.sqlalchemy.bubble_repository import (
         SqlAlchemyBubbleRepository,
     )
@@ -1590,11 +1590,11 @@ def test_content_migration_refuses_to_downgrade_over_content_bubbles(
 def test_every_existing_publication_is_up_to_date_after_content_bubbles(
     migration_db: str,
 ) -> None:
-    from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.asset_repository import (
+    from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
+    from app.enums import PublicationStatus
+    from app.publishing.snapshot import content_hash
     from app.repositories.sqlalchemy.bubble_repository import (
         SqlAlchemyBubbleRepository,
     )
@@ -1749,11 +1749,11 @@ def test_every_existing_publication_is_up_to_date_after_the_welcome_curtain(
     """No migration is needed (settings are JSON), and none must be implied:
     a publication written before the curtain existed, with a map whose stored
     settings have no `welcome` key, must still read as up to date."""
-    from app.enums import PublicationStatus
-    from app.publishing.snapshot import content_hash
-    from app.repositories.sqlalchemy.asset_repository import (
+    from app.contexts.multimedia.infrastructure.asset_repository import (
         SqlAlchemyAssetRepository,
     )
+    from app.enums import PublicationStatus
+    from app.publishing.snapshot import content_hash
     from app.repositories.sqlalchemy.bubble_repository import (
         SqlAlchemyBubbleRepository,
     )

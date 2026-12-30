@@ -9,10 +9,12 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
+from app.contexts.multimedia.domain.records import AssetCreate, AssetRecord
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import AssetKind
 from app.models import Asset
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetCreate, AssetRecord
 from app.tenancy.scope import SYSTEM, bind_scope
 from tests import images
 

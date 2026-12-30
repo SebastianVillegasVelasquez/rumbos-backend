@@ -146,8 +146,8 @@ def test_cover_limits_must_be_positive(field: str) -> None:
 
 
 def test_a_cover_follows_the_audio_switch_and_has_its_own_size_limit() -> None:
+    from app.contexts.multimedia.application.asset_service import AssetSettings
     from app.enums import AssetKind
-    from app.services.asset_service import AssetSettings
 
     base = AssetSettings.from_app_settings(make(audio_uploads_enabled=True))
     audio_off = AssetSettings.from_app_settings(

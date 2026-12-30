@@ -23,8 +23,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from app.assets.storage import LocalDiskAssetStorage, keys_of
-from app.repositories.protocols import AppMetaRepository, AssetRepository
+from app.contexts.multimedia.domain.repositories import (
+    AppMetaRepository,
+    AssetRepository,
+)
+from app.contexts.multimedia.domain.storage import keys_of
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 
 logger = logging.getLogger(__name__)
 

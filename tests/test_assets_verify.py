@@ -10,17 +10,21 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.assets.fingerprint import (
+from app.contexts.multimedia.domain.storage import AssetStorage, content_key, thumb_key
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
     MARKER_NAME,
     StorageState,
     adopt_storage,
     inspect_storage,
     read_marker,
 )
-from app.assets.storage import AssetStorage, content_key, thumb_key
 from app.models import Asset
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from app.scripts import assets as cli
 from app.tenancy.scope import SYSTEM, bind_scope

@@ -161,7 +161,7 @@ POST /assets   multipart: file, kind=document, title, rightsDeclared=true
 - Size: at most `DOCUMENT_MAX_BYTES` (default 10 MB), else `413
   asset_too_large`. Documents count against the tenant's quota (`507`) and
   follow `ASSETS_UPLOADS_ENABLED`.
-- Inspection (`app/assets/document.py`) never renders the PDF. It must start
+- Inspection (`app/contexts/multimedia/infrastructure/document.py`) never renders the PDF. It must start
   with `%PDF-`, parse strictly, not be encrypted, have at most 200 pages and
   contain no active content. Otherwise `422 document_invalid` with
   `detail.reason`:

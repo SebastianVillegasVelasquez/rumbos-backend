@@ -39,7 +39,7 @@ from pypdf.generic import (
     NameObject,
 )
 
-from app.exceptions import DocumentInvalidError
+from app.contexts.multimedia.domain.errors import DocumentInvalidError
 
 MAX_PAGES = 200
 # A 10 MB file cannot honestly hold more objects than this.

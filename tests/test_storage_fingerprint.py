@@ -10,7 +10,15 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
-from app.assets.fingerprint import (
+from app.contexts.multimedia.domain.records import AssetCreate
+from app.contexts.multimedia.domain.storage import content_key
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
     MARKER_NAME,
     STORAGE_ID_KEY,
     StorageDegradedError,
@@ -20,13 +28,10 @@ from app.assets.fingerprint import (
     check_storage,
     read_marker,
 )
-from app.assets.storage import LocalDiskAssetStorage, content_key
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.core.config import get_settings
 from app.enums import AssetKind
 from app.main import verify_storage
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
-from app.schemas.asset import AssetCreate
 from app.tenancy.scope import SYSTEM
 from tests.sessions import new_session
 

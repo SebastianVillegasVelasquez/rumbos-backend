@@ -103,7 +103,7 @@ ignored_imports = [
     "app.assessment.access -> app.repositories.sqlalchemy.course_map_repository",
     "app.assessment.access -> app.repositories.sqlalchemy.publication_repository",
     "app.assessment.service -> app.repositories.sqlalchemy.assessment_repository",
-    "app.assets.fingerprint -> app.repositories.protocols",
+    "app.contexts.multimedia.api.routes -> app.repositories.sqlalchemy.tenant_repository",
     "app.auth.dependencies -> app.repositories.sqlalchemy.auth_repository",
     "app.auth.launch -> app.repositories.protocols",
     "app.closing.eligibility_service -> app.assessment.service",
@@ -114,13 +114,13 @@ ignored_imports = [
     "app.closing.suitcase -> app.repositories.sqlalchemy.course_map_repository",
     "app.closing.suitcase -> app.repositories.sqlalchemy.publication_repository",
     "app.mirror.attempt -> app.assessment.engine",
-    "app.portability.validation -> app.services.asset_service",
+    "app.portability.validation -> app.contexts.multimedia.application.asset_service",
     "app.schemas.content -> app.exceptions",
     "app.schemas.portability -> app.portability.format",
     "app.trainer.practice_service -> app.repositories.sqlalchemy.practice_repository",
-    "app.welcome_flow.documents -> app.assets.availability",
-    "app.welcome_flow.documents -> app.assets.storage",
-    "app.welcome_flow.documents -> app.repositories.protocols",
+    "app.welcome_flow.documents -> app.contexts.multimedia.application.availability",
+    "app.welcome_flow.documents -> app.contexts.multimedia.domain.storage",
+    "app.welcome_flow.documents -> app.contexts.multimedia.domain.repositories",
 ]
 
 [[tool.importlinter.contracts]]
@@ -128,10 +128,10 @@ id = "api-on-top"
 name = "Nothing below the HTTP layer imports it"
 type = "forbidden"
 source_modules = [
-    "app.assessment", "app.assets", "app.auth", "app.closing", "app.core",
+    "app.assessment", "app.auth", "app.closing", "app.contexts", "app.core",
     "app.mirror", "app.models", "app.moodle", "app.passback", "app.portability",
     "app.publishing", "app.repositories", "app.schemas", "app.services",
-    "app.tenancy", "app.trainer", "app.view3d", "app.welcome_flow",
+    "app.shared", "app.tenancy", "app.trainer", "app.view3d", "app.welcome_flow",
 ]
 forbidden_modules = ["app.api", "app.main"]
 
@@ -148,5 +148,19 @@ source_modules = [
 forbidden_modules = ["fastapi", "sqlalchemy", "httpx", "app.repositories", "app.models"]
 ignored_imports = [
     "app.closing.gate -> app.services.course_map_service",
-    "app.welcome_flow.documents -> app.repositories.protocols",
+    "app.welcome_flow.documents -> app.contexts.multimedia.domain.repositories",
 ]
+
+[[tool.importlinter.contracts]]
+id = "context-layers"
+name = "Inside a context, the layers point inwards"
+type = "layers"
+layers = ["api", "application", "infrastructure", "domain"]
+containers = ["app.contexts.multimedia"]
+
+[[tool.importlinter.contracts]]
+id = "pure-domain"
+name = "The domain of a context knows no framework, no database and no file format"
+type = "forbidden"
+source_modules = ["app.contexts.multimedia.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "httpx", "PIL", "app.repositories", "app.models"]

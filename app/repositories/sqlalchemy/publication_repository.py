@@ -7,7 +7,12 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assets.references import audio_info_of, skin_asset_ids, stored_asset_id
+from app.contexts.multimedia.domain.records import AssetRecord
+from app.contexts.multimedia.domain.references import (
+    audio_info_of,
+    skin_asset_ids,
+    stored_asset_id,
+)
 from app.enums import BubbleIcon, BubbleKind, BubbleStatus
 from app.exceptions import (
     CourseMapNotFoundError,
@@ -37,10 +42,8 @@ from app.publishing.snapshot import (
     snapshot_audio_id,
     snapshot_skin_ids,
 )
-from app.repositories.sqlalchemy._errors import constraint_name, sqlstate
 from app.repositories.sqlalchemy.skin_repository import to_skin_read
 from app.repositories.sqlalchemy.view3d_repository import to_binding
-from app.schemas.asset import AssetRecord
 from app.schemas.bubble import BubbleRead
 from app.schemas.content import image_asset_ids
 from app.schemas.course_map import SkinRule
@@ -54,6 +57,7 @@ from app.schemas.publication import (
 from app.schemas.published import PublishedRow
 from app.schemas.skin import SkinRead
 from app.schemas.view3d import View3d
+from app.shared.database_errors import constraint_name, sqlstate
 from app.view3d import scenes
 
 SERIALIZATION_FAILURE = "40001"  # PostgreSQL SQLSTATE

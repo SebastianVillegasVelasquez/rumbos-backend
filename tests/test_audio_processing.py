@@ -9,8 +9,16 @@ import pytest
 from mutagen.mp3 import MP3
 from mutagen.mp4 import MP4
 
-from app.assets.audio import M4A_MIME, MP3_MIME, process_audio
-from app.exceptions import AudioHasVideoError, AudioInvalidError, AudioTooLongError
+from app.contexts.multimedia.domain.errors import (
+    AudioHasVideoError,
+    AudioInvalidError,
+    AudioTooLongError,
+)
+from app.contexts.multimedia.infrastructure.audio import (
+    M4A_MIME,
+    MP3_MIME,
+    process_audio,
+)
 from tests import audio_files as af
 from tests import images
 

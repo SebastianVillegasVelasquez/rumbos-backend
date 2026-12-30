@@ -306,8 +306,8 @@ async def test_audio_over_the_size_limit_answers_413(
 
 
 async def test_the_default_audio_limit_is_eight_megabytes() -> None:
+    from app.contexts.multimedia.application.asset_service import AssetSettings
     from app.core.config import Settings
-    from app.services.asset_service import AssetSettings
 
     settings = Settings.model_validate(
         {

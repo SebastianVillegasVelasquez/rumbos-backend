@@ -6,9 +6,9 @@ import random
 
 import pytest
 
-from app.assets.artwork import find_artwork
-from app.assets.audio import process_audio
-from app.exceptions import AudioInvalidError, AudioTooLongError
+from app.contexts.multimedia.domain.errors import AudioInvalidError, AudioTooLongError
+from app.contexts.multimedia.infrastructure.artwork import find_artwork
+from app.contexts.multimedia.infrastructure.audio import process_audio
 from tests import audio_files as af
 
 SEEDS = {

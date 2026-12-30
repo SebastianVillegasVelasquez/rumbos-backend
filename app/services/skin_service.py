@@ -1,5 +1,6 @@
 import uuid
 
+from app.contexts.multimedia.domain.repositories import AssetRepository
 from app.enums import AssetKind
 from app.exceptions import (
     SkinAssetNotFoundError,
@@ -8,7 +9,7 @@ from app.exceptions import (
     SkinIsBuiltinError,
     SkinNotFoundError,
 )
-from app.repositories.protocols import AssetRepository, SkinRepository
+from app.repositories.protocols import SkinRepository
 from app.schemas.skin import (
     MAX_SKINS_LISTED,
     ImageSkin,

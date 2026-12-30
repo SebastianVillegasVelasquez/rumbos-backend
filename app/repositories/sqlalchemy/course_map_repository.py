@@ -14,11 +14,6 @@ from app.exceptions import (
 )
 from app.models import Bubble, CourseMap, CourseMapSkinRule
 from app.models.course_map import UQ_COURSE_MAP_SECTION
-from app.repositories.sqlalchemy._errors import (
-    FOREIGN_KEY_VIOLATION,
-    constraint_name,
-    sqlstate,
-)
 from app.schemas.course_map import (
     CourseMapBase,
     CourseMapCore,
@@ -28,6 +23,7 @@ from app.schemas.course_map import (
     SkinRule,
 )
 from app.schemas.map_settings import MapSettings
+from app.shared.database_errors import FOREIGN_KEY_VIOLATION, constraint_name, sqlstate
 
 
 class SqlAlchemyCourseMapRepository:

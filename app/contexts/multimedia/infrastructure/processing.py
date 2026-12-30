@@ -17,13 +17,13 @@ from typing import BinaryIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.enums import AssetKind
-from app.exceptions import (
+from app.contexts.multimedia.domain.errors import (
     AssetDimensionsTooLargeError,
     AssetInvalidImageError,
     AssetTypeNotAllowedError,
     CoverInvalidError,
 )
+from app.enums import AssetKind
 
 THUMBNAIL_MAX_WIDTH = 640
 # A cover is a square no bigger than this (it is shown on a small disc).

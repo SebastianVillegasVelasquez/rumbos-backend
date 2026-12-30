@@ -14,13 +14,15 @@ from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.application.asset_service import AssetService
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import Role
 from app.models import Asset
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from app.scripts import assets as cli
-from app.services.asset_service import AssetService
 from app.tenancy.scope import SYSTEM, bind_scope
 from tests import audio_files as af
 from tests import images

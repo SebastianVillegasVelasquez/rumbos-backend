@@ -11,11 +11,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.preconditions import IfMatch, set_etag
-from app.api.routes.assets import get_asset_storage
-from app.assets.storage import AssetStorage
 from app.auth.dependencies import ScopedSession, editor_route
+from app.contexts.multimedia.api.routes import get_asset_storage
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.core.config import Settings, get_settings
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,

@@ -580,7 +580,7 @@ pseudonymous user id (nothing for the anonymous legacy editor), and
 `rights_declared_at`, with the licence text. The uploaded file name is not
 stored. Neither appears in the API; the operator sees them with `assets list`.
 
-**Parsing and cleaning** (`app/assets/audio.py`, no extra runtime dependency).
+**Parsing and cleaning** (`app/contexts/multimedia/infrastructure/audio.py`, no extra runtime dependency).
 Nothing the client says is trusted: the container is decided from the bytes and
 parsed strictly, and what is stored is **rebuilt from the audio alone**.
 

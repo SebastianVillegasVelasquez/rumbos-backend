@@ -8,12 +8,12 @@ control characters and path noise out of what the UI shows.
 import unicodedata
 from pathlib import PurePosixPath
 
-from app.enums import AssetKind
-from app.schemas.asset import (
+from app.contexts.multimedia.domain.records import (
     CREDIT_MAX_LENGTH,
     FILENAME_MAX_LENGTH,
     TITLE_MAX_LENGTH,
 )
+from app.enums import AssetKind
 
 _DEFAULT_TITLES = {
     AssetKind.BACKGROUND: "Fondo",

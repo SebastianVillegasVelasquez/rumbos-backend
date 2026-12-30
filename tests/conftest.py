@@ -12,16 +12,17 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.api.routes.assets import get_asset_settings, get_asset_storage
-from app.assets.fingerprint import StorageState
-from app.assets.storage import AssetStorage, LocalDiskAssetStorage
+from app.contexts.multimedia.api.routes import get_asset_settings, get_asset_storage
+from app.contexts.multimedia.application.asset_service import AssetSettings
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.fingerprint import StorageState
+from app.contexts.multimedia.infrastructure.local_storage import LocalDiskAssetStorage
 from app.core.config import Settings, get_settings
 from app.enums import TenantStatus
 from app.main import app as fastapi_app
 from app.models import Tenant
 from app.models.base import BaseORM
 from app.models.tenant import LEGACY_TENANT_ID, LEGACY_TENANT_ISSUER
-from app.services.asset_service import AssetSettings
 from app.tenancy.scope import Scope, bind_scope
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient

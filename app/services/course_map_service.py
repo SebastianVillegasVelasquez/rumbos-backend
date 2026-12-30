@@ -2,13 +2,14 @@ import uuid
 from collections import Counter
 from typing import Any
 
-from app.assets.availability import availability
-from app.assets.references import (
+from app.contexts.multimedia.application.availability import availability
+from app.contexts.multimedia.domain.references import (
     asset_id_of_image_url,
     audio_info_of,
     is_canonical_asset_url,
 )
-from app.assets.storage import AssetStorage
+from app.contexts.multimedia.domain.repositories import AssetRepository
+from app.contexts.multimedia.domain.storage import AssetStorage
 from app.enums import AssetKind, BubbleKind
 from app.exceptions import (
     AudioAssetNotFoundError,
@@ -30,7 +31,6 @@ from app.exceptions import (
 from app.moodle.protocols import MoodleClient
 from app.moodle.schemas import MoodleModule, MoodleSection
 from app.repositories.protocols import (
-    AssetRepository,
     BubbleRepository,
     CourseMapRepository,
     PublicationRepository,

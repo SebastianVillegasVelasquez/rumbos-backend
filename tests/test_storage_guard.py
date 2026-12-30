@@ -7,16 +7,20 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.assets.fingerprint import (
+from app.contexts.multimedia.domain.storage import AssetStorage
+from app.contexts.multimedia.infrastructure.app_meta_repository import (
+    SqlAlchemyAppMetaRepository,
+)
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
+from app.contexts.multimedia.infrastructure.fingerprint import (
     StorageState,
     adopt_storage,
     inspect_storage,
 )
-from app.assets.storage import AssetStorage
 from app.core.config import get_settings
 from app.main import app
-from app.repositories.sqlalchemy.app_meta_repository import SqlAlchemyAppMetaRepository
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.scripts import gc_assets
 from app.tenancy.scope import SYSTEM
 from tests import audio_files as af

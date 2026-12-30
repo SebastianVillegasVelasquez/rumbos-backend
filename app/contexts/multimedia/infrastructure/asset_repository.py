@@ -22,13 +22,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.core.paths import ASSETS_PATH
-from app.enums import AssetKind, AssetScope
-from app.exceptions import AssetAlreadyExistsError, AssetInUseError
-from app.models import Asset, AssetAuditEvent, Bubble, CourseMap, Publication, Skin
-from app.models.asset import UQ_ASSET_CONTENT, UQ_LIBRARY_CONTENT
-from app.repositories.sqlalchemy._errors import constraint_name
-from app.schemas.asset import (
+from app.contexts.multimedia.domain.errors import (
+    AssetAlreadyExistsError,
+    AssetInUseError,
+)
+from app.contexts.multimedia.domain.records import (
     AssetAuditEntry,
     AssetCreate,
     AssetRecord,
@@ -40,6 +38,11 @@ from app.schemas.asset import (
     ReferencingSkin,
     ReferencingTrack,
 )
+from app.core.paths import ASSETS_PATH
+from app.enums import AssetKind, AssetScope
+from app.models import Asset, AssetAuditEvent, Bubble, CourseMap, Publication, Skin
+from app.models.asset import UQ_ASSET_CONTENT, UQ_LIBRARY_CONTENT
+from app.shared.database_errors import constraint_name
 from app.tenancy.scope import TENANT_WIDE
 
 

@@ -13,6 +13,9 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.contexts.multimedia.infrastructure.asset_repository import (
+    SqlAlchemyAssetRepository,
+)
 from app.enums import BubbleIcon, BubbleStatus
 from app.exceptions import (
     ActivityAlreadyPlacedError,
@@ -20,7 +23,6 @@ from app.exceptions import (
     SectionAlreadyMappedError,
 )
 from app.models import Bubble, CourseMap
-from app.repositories.sqlalchemy.asset_repository import SqlAlchemyAssetRepository
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,

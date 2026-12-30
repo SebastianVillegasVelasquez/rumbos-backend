@@ -4,8 +4,8 @@ import struct
 
 import pytest
 
-from app.assets.font import MAX_EXPANDED_BYTES, inspect_font
-from app.exceptions import FontInvalidError
+from app.contexts.multimedia.domain.errors import FontInvalidError
+from app.contexts.multimedia.infrastructure.font import MAX_EXPANDED_BYTES, inspect_font
 from tests import fonts
 
 FONT = fonts.woff2()
