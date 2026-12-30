@@ -18,8 +18,15 @@ from app.assessment.engine import (
 )
 from app.assessment.rubric import blank_ids
 from app.assessment.scoring import passes
-from app.mirror.attempt import MAX_STATEMENT_BYTES, attempt_claims
-from app.mirror.definition import build_definition, canonical, definition_hash
+from app.contexts.results.domain.attempt_statement import (
+    MAX_STATEMENT_BYTES,
+    attempt_claims,
+)
+from app.contexts.results.domain.exam_definition import (
+    build_definition,
+    canonical,
+    definition_hash,
+)
 from app.trainer.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,

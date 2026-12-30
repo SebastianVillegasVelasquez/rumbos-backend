@@ -1,6 +1,6 @@
 """Sends the outbox to Moodle and reconciles it. Run from cron (`sync-run`
 every minute or so, `sync-reconcile` daily) through `app.scripts.passback`.
-A submitted exam also sends its own result at once (`app.passback.immediate`);
+A submitted exam also sends its own result at once (`deliver_now`);
 the cron then only picks up what that did not deliver.
 
 A transient answer retries later with exponential backoff (1 min doubling to
@@ -32,6 +32,8 @@ from sqlalchemy import ColumnElement, exists, func, not_, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
+from app.contexts.results.domain.port import MoodleResultPort, Outcome
+from app.contexts.results.domain.result_statement import sign
 from app.models import (
     CompletionAudit,
     MirrorDefinition,
@@ -39,8 +41,6 @@ from app.models import (
     PassbackOutbox,
     Tenant,
 )
-from app.passback.port import MoodleResultPort, Outcome
-from app.passback.statement import sign
 
 MAX_BACKOFF = timedelta(hours=6)
 

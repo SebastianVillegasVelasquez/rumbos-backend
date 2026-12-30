@@ -11,11 +11,18 @@ from typing import Any
 
 from app.assessment.engine import score_form
 from app.assessment.rubric import blank_ids
-from app.mirror.attempt import MAX_STATEMENT_BYTES, attempt_claims
-from app.mirror.definition import build_definition, canonical, definition_hash
-from app.mirror.schemas import SCHEMAS
-from app.mirror.statements import definition_claims
-from app.passback.statement import claims_for
+from app.contexts.results.domain.attempt_statement import (
+    MAX_STATEMENT_BYTES,
+    attempt_claims,
+)
+from app.contexts.results.domain.definition_statement import definition_claims
+from app.contexts.results.domain.exam_definition import (
+    build_definition,
+    canonical,
+    definition_hash,
+)
+from app.contexts.results.domain.result_statement import claims_for
+from app.contexts.results.domain.statement_shapes import SCHEMAS
 from app.trainer.assessment_form import ProductiveItem
 from app.trainer.language import ENGLISH, MAX_FREE_TEXT_CHARS
 from tests.signing_vectors import FINISHED, IAT, ISSUER, POLICY, TENANT

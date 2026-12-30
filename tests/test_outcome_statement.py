@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from app.passback.port import FakeMoodleResultPort
-from app.passback.statement import verify
+from app.contexts.results.domain.port import FakeMoodleResultPort
+from app.contexts.results.domain.result_statement import verify
 from tests.test_assessment_api import (  # noqa: F401
     FakeClock,
     clock,

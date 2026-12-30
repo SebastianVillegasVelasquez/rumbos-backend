@@ -9,7 +9,7 @@ statement of the outbox):
     kind           "definition"
     schema         1
     tenant, form_id, content_version, definition_hash
-    definition     the exam (`app.mirror.definition.build_definition`)
+    definition     the exam (`exam_definition.build_definition`)
 
 There is no `exp`: a row may wait in the outbox for as long as the plugin is
 down, and is re-signed with the key current at the time it is sent. `iat` is
@@ -20,7 +20,7 @@ statement for being old.
 import uuid
 from typing import Any
 
-from app.passback.statement import AUDIENCE
+from app.contexts.results.domain.result_statement import AUDIENCE
 
 # Namespace of the ids of definition statements; never changes.
 DEFINITION_NAMESPACE = uuid.UUID("3b1d1b0e-6a5e-4d2f-9a53-6f3a2f7a8c11")

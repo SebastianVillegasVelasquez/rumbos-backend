@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from app.mirror.attempt import MAX_STATEMENT_BYTES
-from app.mirror.definition import canonical, definition_hash
-from app.mirror.schemas import (
+from app.contexts.results.domain.attempt_statement import MAX_STATEMENT_BYTES
+from app.contexts.results.domain.exam_definition import canonical, definition_hash
+from app.contexts.results.domain.statement_shapes import (
     AttemptStatement,
     DefinitionStatement,
     ResultStatement,

@@ -58,12 +58,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
-from app.core.config import Settings, get_settings
-from app.core.database import create_engine
-from app.models import MirrorDefinition, PassbackCourse, PassbackOutbox, Tenant
-from app.passback.http import HttpMirrorPort
-from app.passback.port import FakeMoodleResultPort, MoodleResultPort
-from app.passback.worker import (
+from app.contexts.results.domain.port import FakeMoodleResultPort, MoodleResultPort
+from app.contexts.results.infrastructure.http_port import HttpMirrorPort
+from app.contexts.results.infrastructure.outbox import (
     breakdown,
     held_definitions,
     mirror_endpoints,
@@ -72,6 +69,9 @@ from app.passback.worker import (
     sync_reconcile,
     sync_run,
 )
+from app.core.config import Settings, get_settings
+from app.core.database import create_engine
+from app.models import MirrorDefinition, PassbackCourse, PassbackOutbox, Tenant
 from app.scripts.mirror import MirrorCommandError, find_tenant
 
 log = logging.getLogger("rumbos.passback")

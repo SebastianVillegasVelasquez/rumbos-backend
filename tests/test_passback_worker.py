@@ -10,10 +10,10 @@ from pydantic import SecretStr
 from sqlalchemy import select
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.results.infrastructure.outbox import requeue
 from app.core.config import Settings, get_settings
 from app.models import PassbackOutbox
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.worker import requeue
 from app.scripts import passback as cli
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401

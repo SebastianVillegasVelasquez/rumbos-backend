@@ -13,10 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.results.domain.port import SendResult
+from app.contexts.results.infrastructure.outbox import (
+    breakdown,
+    sync_reconcile,
+    sync_run,
+)
 from app.models import MirrorDefinition, PassbackOutbox, Tenant
 from app.models.tenant import LEGACY_TENANT_ID
-from app.passback.port import SendResult
-from app.passback.worker import breakdown, sync_reconcile, sync_run
 from app.scripts import mirror as mirror_cli
 from app.scripts import passback as cli
 from app.scripts.mirror import MirrorCommandError, configure

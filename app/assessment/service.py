@@ -26,11 +26,11 @@ from app.assessment.engine import (
 )
 from app.assessment.metrics import METRICS
 from app.assessment.scoring import decimal_string, passes
+from app.contexts.results.domain.attempt_statement import attempt_claims
+from app.contexts.results.domain.definition_statement import definition_claims
+from app.contexts.results.domain.exam_definition import definition_of
+from app.contexts.results.domain.result_statement import claims_for
 from app.exceptions import AssessmentConflictError, TrainerNotFoundError
-from app.mirror.attempt import attempt_claims
-from app.mirror.definition import definition_of
-from app.mirror.statements import definition_claims
-from app.passback.statement import claims_for
 from app.repositories.sqlalchemy.assessment_repository import (
     AttemptRecord,
     SqlAlchemyAssessmentRepository,

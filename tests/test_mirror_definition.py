@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from app.mirror.definition import (
+from app.contexts.results.domain.exam_definition import (
     build_definition,
     canonical,
     definition_hash,

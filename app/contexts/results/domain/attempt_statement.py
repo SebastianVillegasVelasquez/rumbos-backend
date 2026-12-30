@@ -1,7 +1,7 @@
 """The attempt record the Moodle mirror stores, built when an attempt closes.
 Pure.
 
-It extends the result statement (`app.passback.statement`) with schema 2
+It extends the result statement (`result_statement`) with schema 2
 claims: per question the student's answer, whether it was right and the points
 awarded; the subtotal of each section; the exact percentage; and, for the
 written tasks, the points the rubric gave and (only if the tenant allows it)
@@ -22,11 +22,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from app.assessment.engine import ScoredAttempt, clip_id, option_id
-from app.mirror.definition import (
-    Unit,
-    canonical,
-    units,
-)
+from app.contexts.results.domain.exam_definition import Unit, canonical, units
 from app.trainer.assessment_form import (
     AssessmentForm,
     ChoiceAssessmentItem,

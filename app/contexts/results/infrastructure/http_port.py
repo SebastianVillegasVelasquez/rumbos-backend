@@ -29,7 +29,7 @@ from typing import Any
 
 import httpx
 
-from app.passback.port import Outcome, SendResult
+from app.contexts.results.domain.port import Outcome, SendResult
 
 CONTENT_TYPE = "application/jwt"
 TRANSIENT_STATUS = frozenset({408, 425, 429})

@@ -123,7 +123,7 @@ class Settings(BaseSettings):
     passback_sender: Literal["none", "fake", "http"] = "none"
     passback_http_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     # How long a submission waits for Moodle when it sends its result at once
-    # (see `app.passback.immediate`). 0: leave every result to `sync-run`.
+    # (see `results.application.deliver_now`). 0: leave every result to `sync-run`.
     passback_inline_timeout_seconds: float = Field(default=5.0, ge=0, le=30)
     passback_issuer: str = "rumbos-backend"
     passback_key_id: str = "passback-1"

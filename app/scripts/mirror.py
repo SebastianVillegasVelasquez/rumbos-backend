@@ -52,11 +52,11 @@ from uuid_utils.compat import uuid7
 
 from app.assessment.engine import runtime_for, score_form
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.results.domain.attempt_statement import SCHEMA, attempt_claims
+from app.contexts.results.domain.definition_statement import definition_claims
+from app.contexts.results.domain.exam_definition import definition_of
 from app.core.config import get_settings
 from app.core.database import create_engine
-from app.mirror.attempt import SCHEMA, attempt_claims
-from app.mirror.definition import definition_of
-from app.mirror.statements import definition_claims
 from app.models import (
     AssessmentAnswer,
     AssessmentAttempt,
