@@ -126,7 +126,7 @@ name = "Nothing below the HTTP layer imports it"
 type = "forbidden"
 source_modules = [
     "app.assessment", "app.closing", "app.contexts", "app.core",
-    "app.mirror", "app.models", "app.moodle", "app.passback", "app.portability",
+    "app.mirror", "app.models", "app.passback", "app.portability",
     "app.publishing", "app.repositories", "app.schemas", "app.services",
     "app.shared", "app.trainer", "app.view3d", "app.welcome_flow",
 ]
@@ -152,18 +152,21 @@ ignored_imports = [
 id = "context-layers"
 name = "Inside a context, the layers point inwards"
 type = "layers"
-layers = ["api", "application", "infrastructure", "domain"]
-containers = ["app.contexts.access", "app.contexts.multimedia"]
+layers = ["(api)", "(application)", "(infrastructure)", "domain"]
+containers = ["app.contexts.access", "app.contexts.moodle", "app.contexts.multimedia"]
 
 [[tool.importlinter.contracts]]
 id = "context-order"
 name = "A context imports only the ones below it"
 type = "layers"
-layers = ["app.contexts.multimedia", "app.contexts.access"]
+layers = ["app.contexts.multimedia", "app.contexts.access | app.contexts.moodle"]
 
 [[tool.importlinter.contracts]]
 id = "pure-domain"
 name = "The domain of a context knows no framework, no database and no file format"
 type = "forbidden"
-source_modules = ["app.contexts.access.domain", "app.contexts.multimedia.domain"]
+source_modules = [
+    "app.contexts.access.domain", "app.contexts.moodle.domain",
+    "app.contexts.multimedia.domain",
+]
 forbidden_modules = ["fastapi", "sqlalchemy", "httpx", "PIL", "app.repositories", "app.models"]

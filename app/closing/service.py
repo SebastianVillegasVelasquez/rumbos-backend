@@ -35,9 +35,9 @@ from app.closing.gate import (
     scorm_gate,
 )
 from app.closing.providers import CompletionProvider, CompletionUnavailableError
+from app.contexts.moodle.domain.client import CourseContentsProvider
+from app.contexts.moodle.domain.errors import MoodleError
 from app.exceptions import AssessmentConflictError, ClosingNotAvailableError
-from app.moodle.exceptions import MoodleError
-from app.moodle.protocols import CourseContentsProvider
 from app.schemas.map_settings import MapSettings
 from app.schemas.welcome import AssessmentStep
 

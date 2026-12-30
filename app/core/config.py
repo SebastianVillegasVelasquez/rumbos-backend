@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     # Seconds. Moodle calls fail fast: there are no automatic retries.
     moodle_connect_timeout: float = 5.0
     moodle_read_timeout: float = 15.0
-    # In-process cache of Moodle course contents (see `app.moodle.cache`).
+    # In-process cache of Moodle course contents (`moodle.infrastructure.cache`).
     # A cached copy is served as-is for this long...
     moodle_contents_ttl_seconds: float = Field(default=60.0, ge=0)
     # ...and, when Moodle fails, a copy up to this old is served as "stale".
@@ -41,8 +41,8 @@ class Settings(BaseSettings):
     assets_dir: str = "data/assets"
     # Refuse to start when the storage directory does not match the database
     # (an unmounted or replaced volume; see
-    # `multimedia.infrastructure.fingerprint`). Off: the app starts anyway, logs an error, refuses uploads and reports
-    # `storage: "degraded"` on `/health/ready`.
+    # `multimedia.infrastructure.fingerprint`). Off: the app starts anyway, logs an
+    # error, refuses uploads and reports `storage: "degraded"` on `/health/ready`.
     storage_fail_fast: bool = False
     # Upload limits: per-file bytes and longest side, by kind, and the sum of
     # every stored file.
@@ -66,8 +66,8 @@ class Settings(BaseSettings):
     assets_max_cover_bytes: int = Field(default=2 * 1024 * 1024, ge=1)
     assets_max_cover_side: int = Field(default=2048, ge=1, le=16384)
     # PDF documents for welcome-flow steps (see
-    # `multimedia.infrastructure.document`): the largest accepted file, and how long inspecting one may take before it is
-    # refused as corrupt. They count against the same storage quota.
+    # `multimedia.infrastructure.document`): the largest accepted file, and
+    # how long inspecting one may take before it is refused as corrupt. They count against the same storage quota.
     # A WOFF2 for a level's theme (see
     # `multimedia.infrastructure.font`); same storage quota.
     assets_max_font_bytes: int = Field(default=300 * 1024, ge=1)

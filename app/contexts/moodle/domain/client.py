@@ -3,13 +3,13 @@
 Structural `Protocol`, like the repositories: implementations need no
 inheritance, and callers never see httpx or Moodle's JSON.
 
-Failures are reported with the exceptions in `app.moodle.exceptions`.
+Failures are reported with the exceptions in `errors`.
 """
 
 from dataclasses import dataclass
 from typing import Protocol
 
-from app.moodle.schemas import MoodleSection, MoodleSiteInfo
+from app.contexts.moodle.domain.records import MoodleSection, MoodleSiteInfo
 
 
 @dataclass(frozen=True, slots=True)

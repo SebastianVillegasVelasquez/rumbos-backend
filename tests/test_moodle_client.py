@@ -8,13 +8,13 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from app.moodle.client import HttpMoodleClient
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
+from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
 
 TOKEN = "s3cr3t-token-value"
 BASE_URL = "https://moodle.test"

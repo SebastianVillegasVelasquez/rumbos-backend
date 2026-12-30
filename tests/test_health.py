@@ -6,8 +6,8 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from app.contexts.moodle.domain.errors import MoodleUnavailableError
 from app.main import app
-from app.moodle.exceptions import MoodleUnavailableError
 from tests.api_client import ApiClient
 from tests.fakes import InMemoryMoodleClient
 

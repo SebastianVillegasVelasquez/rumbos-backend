@@ -31,9 +31,9 @@ from app.closing.eligibility import (
 from app.closing.gate import restriction_kinds
 from app.closing.providers import CompletionProvider, CompletionUnavailableError
 from app.closing.service import CourseContext, has_final_step
-from app.moodle.exceptions import MoodleError
-from app.moodle.protocols import CourseContentsProvider
-from app.moodle.schemas import MoodleSection
+from app.contexts.moodle.domain.client import CourseContentsProvider
+from app.contexts.moodle.domain.errors import MoodleError
+from app.contexts.moodle.domain.records import MoodleSection
 from app.schemas.map_settings import MapSettings
 from app.schemas.welcome import MoodleActivityStep, QuizStep
 from app.services.course_map_service import is_bubble_candidate, is_hidden

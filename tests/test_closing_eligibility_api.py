@@ -18,10 +18,10 @@ from app.closing.eligibility import required_activities
 from app.closing.eligibility_service import activity_facts
 from app.closing.gate import required_scorm_cmids
 from app.closing.providers import CompletionUnavailableError
+from app.contexts.moodle.domain.errors import MoodleUnavailableError
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.main import app
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import MoodleUnavailableError
-from app.moodle.schemas import MoodleModule, MoodleSection
 from tests import test_closing_api as api
 from tests.fakes import FakeCompletionProvider, InMemoryMoodleClient
 from tests.test_assessment_api import COURSE

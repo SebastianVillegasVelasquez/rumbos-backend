@@ -14,9 +14,9 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.moodle.domain.errors import MoodleAuthError, MoodleUnavailableError
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.main import app
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import MoodleAuthError, MoodleUnavailableError
 from tests.api_client import ApiClient
 from tests.fakes import FakeClock, InMemoryMoodleClient
 from tests.moodle_fixtures import course8, parse, raw_course8

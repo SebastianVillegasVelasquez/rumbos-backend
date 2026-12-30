@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from app.closing.gate import Decision, Progress, decide, required_scorm_cmids
-from app.moodle.schemas import MoodleModule, MoodleSection
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 
 
 def module(cmid: int, modname: str = "scorm", **over: Any) -> MoodleModule:

@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.moodle.schemas import MoodleModule, MoodleSection
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 from tests.moodle_fixtures import COURSE8_MODULE_ORDER, course8, parse, raw_course8
 
 

@@ -5,13 +5,13 @@ import logging
 
 import pytest
 
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from tests.fakes import FakeClock, InMemoryMoodleClient
 from tests.moodle_fixtures import course8
 
@@ -299,7 +299,9 @@ async def test_unavailable_logs_a_warning_without_message_text(
     clock.advance(TTL + 1)
     upstream.error = MoodleUnavailableError("token=SECRET123 body={internal}")
 
-    with caplog.at_level(logging.DEBUG, logger="app.moodle.cache"):
+    with caplog.at_level(
+        logging.DEBUG, logger="app.contexts.moodle.infrastructure.cache"
+    ):
         await cache.fetch_course_contents(8)
 
     [record] = caplog.records
@@ -321,7 +323,9 @@ async def test_auth_error_logs_at_error_level_and_failed_outcome(
     upstream.error = MoodleAuthError("token=SECRET123")
 
     with (
-        caplog.at_level(logging.DEBUG, logger="app.moodle.cache"),
+        caplog.at_level(
+            logging.DEBUG, logger="app.contexts.moodle.infrastructure.cache"
+        ),
         pytest.raises(MoodleAuthError),
     ):
         await cache.fetch_course_contents(8)
@@ -344,7 +348,9 @@ async def test_auth_error_is_error_level_even_when_stale_is_served(
     clock.advance(TTL + 1)
     upstream.error = MoodleAuthError("x")
 
-    with caplog.at_level(logging.DEBUG, logger="app.moodle.cache"):
+    with caplog.at_level(
+        logging.DEBUG, logger="app.contexts.moodle.infrastructure.cache"
+    ):
         await cache.fetch_course_contents(8)
 
     [record] = caplog.records
@@ -364,7 +370,9 @@ async def test_elapsed_is_measured_with_the_clock(
     await _let_tasks_run()
     clock.advance(12.5)
     with (
-        caplog.at_level(logging.DEBUG, logger="app.moodle.cache"),
+        caplog.at_level(
+            logging.DEBUG, logger="app.contexts.moodle.infrastructure.cache"
+        ),
         pytest.raises(MoodleUnavailableError),
     ):
         upstream.gate.set()

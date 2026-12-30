@@ -4,13 +4,13 @@ from typing import Any
 import httpx
 from pydantic import SecretStr, TypeAdapter, ValidationError
 
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
-from app.moodle.schemas import (
+from app.contexts.moodle.domain.records import (
     MoodleCompletionStatuses,
     MoodleEnrolledUser,
     MoodleSection,

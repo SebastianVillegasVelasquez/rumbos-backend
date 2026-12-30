@@ -15,6 +15,12 @@ from app.contexts.access.domain.errors import (
     TenantDisabledError,
     UnauthorizedError,
 )
+from app.contexts.moodle.domain.errors import (
+    MoodleAuthError,
+    MoodleCourseNotFoundError,
+    MoodleError,
+    MoodleUnavailableError,
+)
 from app.contexts.multimedia.domain.errors import (
     AssetDimensionsTooLargeError,
     AssetInUseError,
@@ -82,12 +88,6 @@ from app.exceptions import (
     View3dInvalidError,
     WelcomeInvalidError,
     WidgetsDisabledError,
-)
-from app.moodle.exceptions import (
-    MoodleAuthError,
-    MoodleCourseNotFoundError,
-    MoodleError,
-    MoodleUnavailableError,
 )
 from app.trainer.grading import InvalidResponseError
 from app.trainer.settings_check import error_entry

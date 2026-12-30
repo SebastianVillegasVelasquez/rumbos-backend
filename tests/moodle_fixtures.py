@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from app.moodle.schemas import MoodleSection
+from app.contexts.moodle.domain.records import MoodleSection
 
 FIXTURE = Path(__file__).parent / "fixtures" / "moodle_course_contents_course8.json"
 

@@ -25,6 +25,8 @@ from app.api.security_headers import NoStoreForAuth
 from app.closing.providers import MoodleCompletionProvider
 from app.contexts.access.api import routes as access_routes
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
+from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
 from app.contexts.multimedia.api import routes as multimedia_routes
 from app.contexts.multimedia.infrastructure.app_meta_repository import (
     SqlAlchemyAppMetaRepository,
@@ -41,8 +43,6 @@ from app.contexts.multimedia.infrastructure.fingerprint import (
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
 from app.core.paths import API_PREFIX
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.client import HttpMoodleClient
 from app.trainer.catalog import load_catalog
 
 logger = logging.getLogger(__name__)

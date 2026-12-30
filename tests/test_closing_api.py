@@ -18,12 +18,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.closing.providers import CompletionUnavailableError
 from app.contexts.access.infrastructure.scope import SYSTEM
+from app.contexts.moodle.domain.errors import MoodleUnavailableError
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.core.config import get_settings
 from app.main import app
 from app.models import AssessmentAttempt, PassbackOutbox
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.exceptions import MoodleUnavailableError
-from app.moodle.schemas import MoodleModule, MoodleSection
 from app.scripts.assessments import purge_preview
 from tests import test_assessment_api as base
 from tests.fakes import FakeCompletionProvider, InMemoryMoodleClient

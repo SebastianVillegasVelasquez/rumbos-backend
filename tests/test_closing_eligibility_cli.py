@@ -12,8 +12,8 @@ import httpx
 from pydantic import SecretStr
 
 from app.contexts.access.infrastructure.scope import Scope
+from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
 from app.models.tenant import LEGACY_TENANT_ID, LEGACY_TENANT_ISSUER
-from app.moodle.client import HttpMoodleClient
 from app.scripts import closing as cli
 from tests import test_closing_api as api
 from tests.sessions import new_session

@@ -14,14 +14,17 @@ from app.contexts.access.api.dependencies import (
 from app.contexts.access.infrastructure.tenant_repository import (
     SqlAlchemyTenantRepository,
 )
+from app.contexts.moodle.api.dependencies import (
+    get_contents_provider,
+    get_moodle_client,
+)
+from app.contexts.moodle.domain.client import CourseContentsProvider, MoodleClient
 from app.contexts.multimedia.api.routes import get_asset_storage
 from app.contexts.multimedia.domain.storage import AssetStorage
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
 from app.exceptions import CourseMapNotFoundError, TrainerSettingsInvalidError
-from app.moodle.dependencies import get_contents_provider, get_moodle_client
-from app.moodle.protocols import CourseContentsProvider, MoodleClient
 from app.repositories.sqlalchemy.bubble_repository import SqlAlchemyBubbleRepository
 from app.repositories.sqlalchemy.course_map_repository import (
     SqlAlchemyCourseMapRepository,

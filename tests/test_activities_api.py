@@ -7,14 +7,14 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.main import app
-from app.moodle.dependencies import get_moodle_client
-from app.moodle.exceptions import (
+from app.contexts.moodle.api.dependencies import get_moodle_client
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
+from app.main import app
 from tests.api_client import ApiClient
 from tests.fakes import InMemoryMoodleClient
 from tests.moodle_fixtures import COURSE8_MODULE_ORDER, course8, parse, raw_course8

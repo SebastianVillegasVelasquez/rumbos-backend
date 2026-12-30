@@ -17,13 +17,13 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.client import CourseContents, MoodleClient
+from app.contexts.moodle.domain.errors import (
     MoodleCourseNotFoundError,
     MoodleError,
     MoodleUnavailableError,
 )
-from app.moodle.protocols import CourseContents, MoodleClient
-from app.moodle.schemas import MoodleSection, MoodleSiteInfo
+from app.contexts.moodle.domain.records import MoodleSection, MoodleSiteInfo
 
 logger = logging.getLogger(__name__)
 

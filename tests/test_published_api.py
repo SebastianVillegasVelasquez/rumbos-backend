@@ -8,8 +8,8 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
 from app.main import app
-from app.moodle.cache import CachedMoodleClient
 from tests import skin_configs
 from tests.editor_client import EditorClient
 from tests.fakes import FakeClock, InMemoryMoodleClient
@@ -404,7 +404,7 @@ async def test_resolved_shares_the_moodle_cache_with_the_editor(
 async def test_resolved_degrades_when_moodle_is_down(
     client: httpx.AsyncClient, moodle: InMemoryMoodleClient
 ) -> None:
-    from app.moodle.exceptions import MoodleUnavailableError
+    from app.contexts.moodle.domain.errors import MoodleUnavailableError
 
     created, _ = await published_map(client, activities=(28,))
     moodle.error = MoodleUnavailableError("down")

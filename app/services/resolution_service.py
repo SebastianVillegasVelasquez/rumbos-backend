@@ -2,11 +2,11 @@ import logging
 import uuid
 from dataclasses import dataclass
 
+from app.contexts.moodle.domain.client import CourseContentsProvider
+from app.contexts.moodle.domain.errors import MoodleCourseNotFoundError, MoodleError
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
 from app.enums import Availability, MoodleStatus
 from app.exceptions import CourseMapNotFoundError
-from app.moodle.exceptions import MoodleCourseNotFoundError, MoodleError
-from app.moodle.protocols import CourseContentsProvider
-from app.moodle.schemas import MoodleModule, MoodleSection
 from app.repositories.protocols import BubbleRepository, CourseMapRepository
 from app.schemas.resolved import ResolvedActivity, ResolvedBubble, ResolvedMap
 from app.services.course_map_service import (

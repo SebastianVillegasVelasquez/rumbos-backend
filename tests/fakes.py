@@ -25,6 +25,8 @@ from app.contexts.access.domain.tenant import (
     TenantKeyRecord,
     TenantRecord,
 )
+from app.contexts.moodle.domain.errors import MoodleCourseNotFoundError
+from app.contexts.moodle.domain.records import MoodleSection, MoodleSiteInfo
 from app.contexts.multimedia.domain.records import (
     AssetAuditEntry,
     AssetRecord,
@@ -39,8 +41,6 @@ from app.exceptions import (
     SectionAlreadyMappedError,
     VersionConflictError,
 )
-from app.moodle.exceptions import MoodleCourseNotFoundError
-from app.moodle.schemas import MoodleSection, MoodleSiteInfo
 from app.publishing.snapshot import DraftInputs
 from app.schemas.bubble import BubbleCreate, BubbleRead, BubbleUpdate
 from app.schemas.course_map import (

@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from app.exceptions import CourseMapNotFoundError
-from app.moodle.exceptions import (
+from app.contexts.moodle.domain.errors import (
     MoodleAuthError,
     MoodleCourseNotFoundError,
     MoodleUnavailableError,
 )
-from app.moodle.schemas import MoodleModule, MoodleSection
+from app.contexts.moodle.domain.records import MoodleModule, MoodleSection
+from app.exceptions import CourseMapNotFoundError
 from app.schemas.bubble import BubbleCreate
 from app.schemas.course_map import CourseMapCreate
 from app.services.course_map_service import (

@@ -78,19 +78,19 @@ from app.closing.gate import (
 from app.closing.providers import snapshot_of
 from app.closing.service import CourseContext, choose_context, context_of_snapshot
 from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
-from app.core.config import get_settings
-from app.core.database import create_engine
-from app.models import AssessmentAttempt, Tenant
-from app.moodle.cache import CachedMoodleClient
-from app.moodle.client import HttpMoodleClient
-from app.moodle.exceptions import MoodleError
-from app.moodle.protocols import CourseContentsProvider
-from app.moodle.schemas import (
+from app.contexts.moodle.domain.client import CourseContentsProvider
+from app.contexts.moodle.domain.errors import MoodleError
+from app.contexts.moodle.domain.records import (
     MoodleCompletionStatuses,
     MoodleEnrolledUser,
     MoodleModule,
     MoodleSection,
 )
+from app.contexts.moodle.infrastructure.cache import CachedMoodleClient
+from app.contexts.moodle.infrastructure.http_client import HttpMoodleClient
+from app.core.config import get_settings
+from app.core.database import create_engine
+from app.models import AssessmentAttempt, Tenant
 from app.repositories.sqlalchemy.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
