@@ -7,16 +7,16 @@ from typing import Any
 
 import pytest
 
-from app.auth.launch import LaunchService, LaunchSettings
-from app.auth.rate_limit import FixedWindowLimiter
-from app.auth.tokens import hash_token
-from app.enums import Role, TenantStatus
-from app.exceptions import (
+from app.contexts.access.application.launch import LaunchService, LaunchSettings
+from app.contexts.access.application.rate_limit import FixedWindowLimiter
+from app.contexts.access.domain.errors import (
     LaunchInvalidError,
     LaunchRateLimitedError,
     TenantDisabledError,
 )
-from app.schemas.tenant import NewTenantKey, TenantRecord
+from app.contexts.access.domain.tenant import NewTenantKey, TenantRecord
+from app.contexts.access.domain.tokens import hash_token
+from app.enums import Role, TenantStatus
 from tests.auth_helpers import (
     HOST_ORIGIN,
     ISSUER,

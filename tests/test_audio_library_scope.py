@@ -10,13 +10,18 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from uuid_utils.compat import uuid7
 
+from app.contexts.access.infrastructure.scope import (
+    SYSTEM,
+    Scope,
+    ScopeMissingError,
+    bind_scope,
+)
 from app.contexts.multimedia.domain.records import AssetCreate
 from app.contexts.multimedia.infrastructure.asset_repository import (
     SqlAlchemyAssetRepository,
 )
 from app.enums import AssetKind, Role
 from app.models import Asset
-from app.tenancy.scope import SYSTEM, Scope, ScopeMissingError, bind_scope
 from tests.asset_helpers import library_track, png_asset
 from tests.editor_client import EditorClient
 from tests.tenant_helpers import insert_tenant, insert_token

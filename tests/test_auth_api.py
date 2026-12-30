@@ -8,12 +8,14 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.auth.tokens import hash_token
+from app.contexts.access.domain.tokens import hash_token
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
 from app.core.config import Settings, get_settings
 from app.enums import TenantStatus
 from app.main import app as fastapi_app
 from app.models import AccessToken, Tenant, UsedJti
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from tests.api_client import ApiClient
 from tests.auth_helpers import (
     HOST_ORIGIN,

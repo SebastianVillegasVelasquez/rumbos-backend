@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from app.api.errors import register_exception_handlers
 from app.api.routes import (
     assessments,
-    auth,
     course_map,
     health,
     practice,
@@ -24,6 +23,8 @@ from app.api.routes import (
 )
 from app.api.security_headers import NoStoreForAuth
 from app.closing.providers import MoodleCompletionProvider
+from app.contexts.access.api import routes as access_routes
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.contexts.multimedia.api import routes as multimedia_routes
 from app.contexts.multimedia.infrastructure.app_meta_repository import (
     SqlAlchemyAppMetaRepository,
@@ -42,7 +43,6 @@ from app.core.database import create_engine
 from app.core.paths import API_PREFIX
 from app.moodle.cache import CachedMoodleClient
 from app.moodle.client import HttpMoodleClient
-from app.tenancy.scope import SYSTEM, bind_scope
 from app.trainer.catalog import load_catalog
 
 logger = logging.getLogger(__name__)
@@ -172,7 +172,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(NoStoreForAuth)
     register_exception_handlers(application)
     application.include_router(health.router, prefix=API_PREFIX)
-    application.include_router(auth.router, prefix=API_PREFIX)
+    application.include_router(access_routes.router, prefix=API_PREFIX)
     application.include_router(course_map.router, prefix=API_PREFIX)
     application.include_router(publications.router, prefix=API_PREFIX)
     application.include_router(published.router, prefix=API_PREFIX)

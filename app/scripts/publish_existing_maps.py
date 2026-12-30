@@ -20,6 +20,7 @@ from typing import NamedTuple
 from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.exceptions import (
@@ -32,7 +33,6 @@ from app.models import Bubble, CourseMap, Publication
 from app.repositories.sqlalchemy.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
-from app.tenancy.scope import SYSTEM, bind_scope
 
 NOTE = "Publicación inicial (migración)"
 

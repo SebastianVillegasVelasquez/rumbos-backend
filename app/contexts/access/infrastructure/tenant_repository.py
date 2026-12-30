@@ -5,15 +5,19 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.enums import KeyStatus, TenantStatus
-from app.exceptions import (
+from app.contexts.access.domain.errors import (
     TenantIssuerTakenError,
     TenantKeyTakenError,
     TenantNotFoundError,
 )
+from app.contexts.access.domain.tenant import (
+    NewTenantKey,
+    TenantKeyRecord,
+    TenantRecord,
+)
+from app.enums import KeyStatus, TenantStatus
 from app.models import Tenant, TenantKey
 from app.models.tenant import LEGACY_TENANT_ID, UQ_TENANT_KEY_KID
-from app.schemas.tenant import NewTenantKey, TenantKeyRecord, TenantRecord
 from app.shared.database_errors import FOREIGN_KEY_VIOLATION, constraint_name, sqlstate
 
 

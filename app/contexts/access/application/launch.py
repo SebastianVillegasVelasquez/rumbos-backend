@@ -24,18 +24,19 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from app.auth.rate_limit import FixedWindowLimiter
-from app.auth.tokens import hash_token, new_token
-from app.enums import Role, TenantStatus
-from app.exceptions import (
+from app.contexts.access.application.rate_limit import FixedWindowLimiter
+from app.contexts.access.application.views import LaunchResponse
+from app.contexts.access.domain.errors import (
     LaunchInvalidError,
     LaunchRateLimitedError,
     LaunchReplayedError,
     TenantDisabledError,
 )
-from app.repositories.protocols import AuthRepository, TenantRepository
-from app.schemas.auth import LaunchResponse, NewAccessToken
-from app.schemas.tenant import TenantRecord
+from app.contexts.access.domain.grants import NewAccessToken
+from app.contexts.access.domain.repositories import AuthRepository, TenantRepository
+from app.contexts.access.domain.tenant import TenantRecord
+from app.contexts.access.domain.tokens import hash_token, new_token
+from app.enums import Role, TenantStatus
 
 audit = logging.getLogger("rumbos.audit")
 

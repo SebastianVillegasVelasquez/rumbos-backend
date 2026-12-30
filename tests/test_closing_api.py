@@ -17,6 +17,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.closing.providers import CompletionUnavailableError
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.core.config import get_settings
 from app.main import app
 from app.models import AssessmentAttempt, PassbackOutbox
@@ -24,7 +25,6 @@ from app.moodle.cache import CachedMoodleClient
 from app.moodle.exceptions import MoodleUnavailableError
 from app.moodle.schemas import MoodleModule, MoodleSection
 from app.scripts.assessments import purge_preview
-from app.tenancy.scope import SYSTEM
 from tests import test_assessment_api as base
 from tests.fakes import FakeCompletionProvider, InMemoryMoodleClient
 from tests.sessions import new_session

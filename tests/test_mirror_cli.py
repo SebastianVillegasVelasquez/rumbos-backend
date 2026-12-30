@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.models import MirrorDefinition, Tenant
 from app.models.tenant import LEGACY_TENANT_ID, LEGACY_TENANT_ISSUER
 from app.scripts.mirror import (
@@ -16,7 +17,6 @@ from app.scripts.mirror import (
     configure,
     resync,
 )
-from app.tenancy.scope import SYSTEM
 from app.trainer.catalog import load_catalog
 from tests.sessions import new_session
 

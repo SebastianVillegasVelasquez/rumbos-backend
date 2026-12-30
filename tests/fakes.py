@@ -13,6 +13,18 @@ from typing import Any, Never
 from uuid_utils.compat import uuid7
 
 from app.closing.eligibility import CompletionSnapshot
+from app.contexts.access.domain.errors import (
+    LaunchReplayedError,
+    TenantIssuerTakenError,
+    TenantKeyTakenError,
+    TenantNotFoundError,
+)
+from app.contexts.access.domain.grants import NewAccessToken, TokenGrant
+from app.contexts.access.domain.tenant import (
+    NewTenantKey,
+    TenantKeyRecord,
+    TenantRecord,
+)
 from app.contexts.multimedia.domain.records import (
     AssetAuditEntry,
     AssetRecord,
@@ -24,17 +36,12 @@ from app.enums import AssetKind, AssetScope, BubbleStatus, KeyStatus, TenantStat
 from app.exceptions import (
     ActivityAlreadyPlacedError,
     CourseMapNotFoundError,
-    LaunchReplayedError,
     SectionAlreadyMappedError,
-    TenantIssuerTakenError,
-    TenantKeyTakenError,
-    TenantNotFoundError,
     VersionConflictError,
 )
 from app.moodle.exceptions import MoodleCourseNotFoundError
 from app.moodle.schemas import MoodleSection, MoodleSiteInfo
 from app.publishing.snapshot import DraftInputs
-from app.schemas.auth import NewAccessToken, TokenGrant
 from app.schemas.bubble import BubbleCreate, BubbleRead, BubbleUpdate
 from app.schemas.course_map import (
     CourseMapBase,
@@ -53,7 +60,6 @@ from app.schemas.publication import (
 )
 from app.schemas.published import PublishedRow
 from app.schemas.skin import ImageSkin, ProceduralSkin, SkinRead
-from app.schemas.tenant import NewTenantKey, TenantKeyRecord, TenantRecord
 from app.schemas.view3d import View3d
 
 

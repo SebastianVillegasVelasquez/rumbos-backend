@@ -4,8 +4,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.contexts.access.infrastructure.scope import Scope, bind_scope
 from app.models.tenant import LEGACY_TENANT_ID
-from app.tenancy.scope import Scope, bind_scope
 
 
 def new_session(

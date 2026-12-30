@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.assessment.access import get_clock
 from app.assessment.metrics import METRICS
-from app.auth.tokens import hash_token, new_token
+from app.contexts.access.domain.tokens import hash_token, new_token
 from app.core.config import get_settings
 from app.enums import Role
 from app.main import app

@@ -14,10 +14,10 @@ from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.contexts.access.domain.repositories import AuthRepository
+from app.contexts.access.infrastructure.auth_repository import SqlAlchemyAuthRepository
 from app.core.config import get_settings
 from app.core.database import create_engine
-from app.repositories.protocols import AuthRepository
-from app.repositories.sqlalchemy.auth_repository import SqlAlchemyAuthRepository
 
 
 async def run(

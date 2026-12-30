@@ -57,6 +57,7 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.core.config import Settings, get_settings
 from app.core.database import create_engine
 from app.models import MirrorDefinition, PassbackCourse, PassbackOutbox, Tenant
@@ -72,7 +73,6 @@ from app.passback.worker import (
     sync_run,
 )
 from app.scripts.mirror import MirrorCommandError, find_tenant
-from app.tenancy.scope import SYSTEM, bind_scope
 
 log = logging.getLogger("rumbos.passback")
 

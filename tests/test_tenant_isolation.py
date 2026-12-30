@@ -315,8 +315,8 @@ async def test_quotas_are_per_tenant(
 async def test_custom_skins_are_private_and_builtins_are_shared(
     engine: AsyncEngine, sites: tuple[Site, Site]
 ) -> None:
+    from app.contexts.access.infrastructure.scope import SYSTEM
     from app.models import Skin
-    from app.tenancy.scope import SYSTEM
     from tests.sessions import new_session
 
     async with new_session(engine, SYSTEM) as session:

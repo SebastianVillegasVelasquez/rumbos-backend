@@ -39,7 +39,7 @@ class CourseMap(BaseORM):
 
     title: Mapped[str] = mapped_column(String(120))
     # The Moodle site this map belongs to. Filled in from the session's scope
-    # when the map is created (see `app.tenancy.scope`); never changes.
+    # when the map is created (see `access.infrastructure.scope`); never changes.
     tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tenants.id"), index=True)
     # A course has several maps ("levels"); this index serves the lookups.
     # Never changes after creation: no update path exists, and bubbles pin it.

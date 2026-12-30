@@ -5,11 +5,14 @@ from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response, 
 from fastapi.exceptions import RequestValidationError
 
 from app.api.preconditions import IfMatch, parse_if_match, set_etag
-from app.auth.dependencies import (
+from app.contexts.access.api.dependencies import (
     PrincipalDep,
     ScopedSession,
     editor_route,
     moodle_source_route,
+)
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
 )
 from app.contexts.multimedia.api.routes import get_asset_storage
 from app.contexts.multimedia.domain.storage import AssetStorage
@@ -27,7 +30,6 @@ from app.repositories.sqlalchemy.publication_repository import (
     SqlAlchemyPublicationRepository,
 )
 from app.repositories.sqlalchemy.skin_repository import SqlAlchemySkinRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
 from app.repositories.sqlalchemy.view3d_repository import SqlAlchemyView3dRepository
 from app.schemas.activity import ActivityRead
 from app.schemas.bubble import (

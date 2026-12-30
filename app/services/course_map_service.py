@@ -2,6 +2,7 @@ import uuid
 from collections import Counter
 from typing import Any
 
+from app.contexts.access.domain.repositories import TenantRepository
 from app.contexts.multimedia.application.availability import availability
 from app.contexts.multimedia.domain.references import (
     asset_id_of_image_url,
@@ -35,7 +36,6 @@ from app.repositories.protocols import (
     CourseMapRepository,
     PublicationRepository,
     SkinRepository,
-    TenantRepository,
     View3dRepository,
 )
 from app.schemas.activity import ActivityRead

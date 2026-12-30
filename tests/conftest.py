@@ -12,6 +12,7 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.contexts.access.infrastructure.scope import Scope, bind_scope
 from app.contexts.multimedia.api.routes import get_asset_settings, get_asset_storage
 from app.contexts.multimedia.application.asset_service import AssetSettings
 from app.contexts.multimedia.domain.storage import AssetStorage
@@ -23,7 +24,6 @@ from app.main import app as fastapi_app
 from app.models import Tenant
 from app.models.base import BaseORM
 from app.models.tenant import LEGACY_TENANT_ID, LEGACY_TENANT_ISSUER
-from app.tenancy.scope import Scope, bind_scope
 from tests.editor_client import EditorClient
 from tests.fakes import InMemoryMoodleClient
 from tests.tenant_helpers import make_client  # noqa: F401  (a fixture)

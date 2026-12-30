@@ -7,13 +7,15 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.rate_limit import FixedWindowLimiter, client_key
-from app.auth.tokens import hash_token, new_token
+from app.contexts.access.application.rate_limit import FixedWindowLimiter, client_key
+from app.contexts.access.domain.grants import NewAccessToken
+from app.contexts.access.domain.tokens import hash_token, new_token
+from app.contexts.access.infrastructure.auth_repository import SqlAlchemyAuthRepository
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
 from app.enums import Role
 from app.models import AccessToken, UsedJti
-from app.repositories.sqlalchemy.auth_repository import SqlAlchemyAuthRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.auth import NewAccessToken
 from app.scripts import purge_auth
 from tests.auth_helpers import HOST_ORIGIN, ISSUER, SUB, default_key
 from tests.fakes import InMemoryAuthRepository, InMemoryTenantRepository

@@ -11,9 +11,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.enums import Role
 from app.models import Asset
-from app.tenancy.scope import SYSTEM
 from tests import images
 from tests.asset_helpers import png_asset, quarantine, upload_document
 from tests.conftest import Box

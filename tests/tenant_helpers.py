@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.auth.tokens import hash_token, new_token
+from app.contexts.access.domain.tokens import hash_token, new_token
 from app.enums import Role, TenantStatus
 from app.main import app as fastapi_app
 from app.models import AccessToken, Tenant

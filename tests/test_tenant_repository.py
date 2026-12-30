@@ -5,14 +5,16 @@ import uuid
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.enums import KeyStatus, TenantStatus
-from app.exceptions import (
+from app.contexts.access.domain.errors import (
     TenantIssuerTakenError,
     TenantKeyTakenError,
     TenantNotFoundError,
 )
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.tenant import NewTenantKey, TenantRecord
+from app.contexts.access.domain.tenant import NewTenantKey, TenantRecord
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
+from app.enums import KeyStatus, TenantStatus
 
 KEY = NewTenantKey(kid="k1", public_key_pem="pem-1")
 

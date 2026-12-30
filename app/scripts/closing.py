@@ -77,6 +77,7 @@ from app.closing.gate import (
 )
 from app.closing.providers import snapshot_of
 from app.closing.service import CourseContext, choose_context, context_of_snapshot
+from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.models import AssessmentAttempt, Tenant
@@ -95,7 +96,6 @@ from app.repositories.sqlalchemy.publication_repository import (
 )
 from app.schemas.map_settings import MapSettings
 from app.services.course_map_service import is_bubble_candidate, is_hidden
-from app.tenancy.scope import SYSTEM, Scope, bind_scope
 
 Out = Callable[[str], None]
 

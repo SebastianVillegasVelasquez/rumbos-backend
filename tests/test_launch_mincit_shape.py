@@ -9,13 +9,17 @@ from typing import Any
 import jwt
 import pytest
 
-from app.auth.launch import MAX_ASSERTION_BYTES, LaunchService, LaunchSettings
-from app.auth.rate_limit import FixedWindowLimiter
+from app.contexts.access.application.launch import (
+    MAX_ASSERTION_BYTES,
+    LaunchService,
+    LaunchSettings,
+)
+from app.contexts.access.application.rate_limit import FixedWindowLimiter
+from app.contexts.access.domain.errors import LaunchInvalidError
+from app.contexts.access.domain.tenant import NewTenantKey
+from app.contexts.access.domain.tenant_input import load_public_key, normalize_issuer
 from app.core.config import Settings
 from app.enums import Role
-from app.exceptions import LaunchInvalidError
-from app.schemas.tenant import NewTenantKey
-from app.tenancy.validation import load_public_key, normalize_issuer
 from tests.fakes import InMemoryAuthRepository, InMemoryTenantRepository
 from tests.rsa_keys import keypair
 

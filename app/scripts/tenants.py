@@ -26,25 +26,27 @@ from typing import NoReturn, cast
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.launch import LaunchService, LaunchSettings
-from app.auth.rate_limit import FixedWindowLimiter
-from app.core.config import get_settings
-from app.core.database import create_engine
-from app.enums import KeyStatus, TenantStatus
-from app.exceptions import (
+from app.contexts.access.application.launch import LaunchService, LaunchSettings
+from app.contexts.access.application.rate_limit import FixedWindowLimiter
+from app.contexts.access.domain.errors import (
     TenantIssuerTakenError,
     TenantKeyTakenError,
 )
-from app.repositories.protocols import AuthRepository, TenantRepository
-from app.repositories.sqlalchemy.tenant_repository import SqlAlchemyTenantRepository
-from app.schemas.tenant import NewTenantKey, TenantRecord
-from app.tenancy.validation import (
+from app.contexts.access.domain.repositories import AuthRepository, TenantRepository
+from app.contexts.access.domain.tenant import NewTenantKey, TenantRecord
+from app.contexts.access.domain.tenant_input import (
     TenantInputError,
     load_public_key,
     normalize_issuer,
     normalize_origin,
     validate_kid,
 )
+from app.contexts.access.infrastructure.tenant_repository import (
+    SqlAlchemyTenantRepository,
+)
+from app.core.config import get_settings
+from app.core.database import create_engine
+from app.enums import KeyStatus, TenantStatus
 
 logger = logging.getLogger("rumbos.tenants")
 

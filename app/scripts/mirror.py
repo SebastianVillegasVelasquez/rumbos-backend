@@ -51,6 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from uuid_utils.compat import uuid7
 
 from app.assessment.engine import runtime_for, score_form
+from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.core.config import get_settings
 from app.core.database import create_engine
 from app.mirror.attempt import SCHEMA, attempt_claims
@@ -63,7 +64,6 @@ from app.models import (
     PassbackOutbox,
     Tenant,
 )
-from app.tenancy.scope import SYSTEM, bind_scope
 from app.trainer.catalog import Catalog, load_catalog
 from app.trainer.language import ENGLISH
 

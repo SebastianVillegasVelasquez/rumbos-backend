@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, Header, Response, status
 from fastapi.responses import FileResponse
 
 from app.assessment.access import CallerDep, CourseSettingsDep, rate_limited
-from app.auth.dependencies import student_route
+from app.contexts.access.api.dependencies import student_route
 from app.core.config import Settings, get_settings
 from app.exceptions import TrainerNotFoundError
 from app.trainer.catalog import Catalog

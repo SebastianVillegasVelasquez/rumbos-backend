@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.models import MirrorDefinition, PassbackOutbox, Tenant
 from app.models.tenant import LEGACY_TENANT_ID
 from app.passback.port import SendResult
@@ -19,7 +20,6 @@ from app.passback.worker import breakdown, sync_reconcile, sync_run
 from app.scripts import mirror as mirror_cli
 from app.scripts import passback as cli
 from app.scripts.mirror import MirrorCommandError, configure
-from app.tenancy.scope import SYSTEM
 from tests.sessions import new_session
 from tests.test_assessment_api import (  # noqa: F401
     FakeClock,

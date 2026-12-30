@@ -102,7 +102,7 @@ class Settings(BaseSettings):
     # Clock skew tolerated when checking `iat` / `exp` of an assertion (seconds).
     launch_leeway_seconds: int = Field(default=30, ge=0, le=30)
     # `/auth/launch` limits per minute, kept in process memory (see
-    # `app.auth.rate_limit`): per client address, and per tenant once the
+    # `access.application.rate_limit`): per client address, and per tenant once the
     # assertion's signature has been verified.
     launch_rate_per_ip: int = Field(default=30, ge=1)
     launch_rate_per_tenant: int = Field(default=300, ge=1)

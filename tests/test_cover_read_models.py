@@ -13,11 +13,11 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.main import app
 from app.models import Asset, Publication
 from app.publishing.snapshot import build_snapshot, content_hash
 from app.schemas.map_settings import AudioInfo
-from app.tenancy.scope import SYSTEM
 from tests import audio_files as af
 from tests import images
 from tests.asset_helpers import library_track, quarantine, release

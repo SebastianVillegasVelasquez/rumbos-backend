@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends
 
-from app.auth.dependencies import editor_route
+from app.contexts.access.api.dependencies import editor_route
 from app.schemas.view3d import Scene, SceneList
 from app.view3d import scenes
 

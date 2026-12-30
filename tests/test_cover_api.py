@@ -13,10 +13,10 @@ from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.contexts.multimedia.domain.storage import AssetStorage, content_key
 from app.enums import Role
 from app.models import Asset
-from app.tenancy.scope import SYSTEM
 from tests import audio_files as af
 from tests import images
 from tests.asset_helpers import library_track, png_asset, quarantine, release

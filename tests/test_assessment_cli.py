@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from app.contexts.access.infrastructure.scope import SYSTEM
 from app.models import (
     AssessmentAnswer,
     AssessmentAttempt,
@@ -16,7 +17,6 @@ from app.models import (
 )
 from app.models.tenant import LEGACY_TENANT_ID
 from app.scripts import assessments as cli
-from app.tenancy.scope import SYSTEM
 from tests.sessions import new_session
 
 NOW = datetime(2026, 11, 17, 12, 0, tzinfo=UTC)

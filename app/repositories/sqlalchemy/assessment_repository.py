@@ -1,6 +1,6 @@
 """Storage of assessment attempts and answers.
 
-The session carries the tenant and course scope (see `app.tenancy.scope`), so
+The session carries the tenant and course scope (see `access.infrastructure.scope`), so
 every query here sees only the caller's course; `sub` narrows it to one user.
 Writes commit; failures roll back.
 """
