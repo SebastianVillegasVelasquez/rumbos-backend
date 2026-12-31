@@ -27,6 +27,7 @@ from pydantic.alias_generators import to_camel
 from app.contexts.maps.domain.content import Line
 from app.contexts.maps.domain.course_map import ImageUrl, Modname, Title
 from app.contexts.maps.domain.skin import SkinName
+from app.contexts.maps.domain.stop_card import StopCardField
 from app.contexts.maps.domain.view3d.bindings import (
     LocalizedDescriptionUpdate,
     LocalizedTitleUpdate,
@@ -203,6 +204,7 @@ class ArchiveBubble(_Model):
     # `assetId`. Checked by `parse_content` once the refs are resolved.
     content: dict[str, Any] | None = None
     lesson_text: str | None = Field(default=None, max_length=600)
+    stop: StopCardField = None
 
     @model_validator(mode="after")
     def _kind_decides_the_rest(self) -> Self:

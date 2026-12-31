@@ -132,6 +132,7 @@ class PublishedMapService:
                     skin_id=b["skinId"],
                     sequence=b["sequence"],
                     lesson_text=b.get("lessonText"),
+                    stop=b.get("stop"),
                     status=statuses.get(uuid.UUID(b["id"]), BubbleStatus.NO_COMPLETE),
                 )
                 for b in snap["bubbles"]

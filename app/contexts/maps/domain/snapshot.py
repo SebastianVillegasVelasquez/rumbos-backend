@@ -152,9 +152,11 @@ def _bubble_content(bubble: BubbleRead, rank: int) -> dict[str, Any]:
         entry["content"] = to_stored(bubble.content)
     else:
         entry["activityId"] = bubble.activity_id
-    # Only when written, so maps without lessons hash as before.
+    # Only when written, so maps without lessons or cards hash as before.
     if bubble.lesson_text:
         entry["lessonText"] = bubble.lesson_text
+    if bubble.stop:
+        entry["stop"] = bubble.stop.model_dump(mode="json", exclude_none=True)
     return entry
 
 
@@ -273,7 +275,7 @@ class Changes:
     # The music, its settings or the track's frozen title, credit or duration
     # differ, or it was added or removed. Kept out of `settings_changed`.
     audio_changed: bool = False
-    # A content bubble's title, blocks or widget, or any lesson text, differ.
+    # A content bubble's title, blocks or widget, or any lesson text or stop card, differ.
     content_changed: bool = False
 
 
@@ -307,9 +309,9 @@ def diff_snapshots(old: Mapping[str, Any], new: Mapping[str, Any]) -> Changes:
     )
     # `.get`: activity bubbles have no content at all.
     content_changed = any(
-        (old_bubbles[i].get("content"), old_bubbles[i].get("lessonText"))
-        != (new_bubbles[i].get("content"), new_bubbles[i].get("lessonText"))
+        old_bubbles[i].get(key) != new_bubbles[i].get(key)
         for i in common
+        for key in ("content", "lessonText", "stop")
     )
     old_order = [b["id"] for b in old["bubbles"] if b["id"] in common]
     new_order = [b["id"] for b in new["bubbles"] if b["id"] in common]

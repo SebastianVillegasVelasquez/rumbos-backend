@@ -6,6 +6,7 @@ from typing import Any
 from tests import test_assessment_api as base
 from tests.tenant_helpers import insert_tenant
 from tests.test_assessment_api import COURSE, exams
+from tests.test_publications_api import make_map, publish
 
 env = base.env
 clock = base.clock
@@ -130,3 +131,21 @@ async def test_emptying_removes_only_my_own_items(env: dict[str, Any]) -> None:
     assert (await ana.delete(URL)).json() == {"removed": 1}
     assert keys(await ana.get(URL)) == []
     assert keys(await luis.get(URL)) == ["cierre01"]
+
+
+async def test_the_badge_of_a_stop_is_remembered_as_seen(env: dict[str, Any]) -> None:
+    legacy = env["client"]()
+    created = await make_map(legacy, course=COURSE)
+    added = await legacy.post(
+        f"/course-maps/{created['id']}/bubbles",
+        json={"activityId": 101, "x": 0.5, "y": 0.5},
+    )
+    assert added.status_code == 201, added.text
+    me = await env["student"]()
+    # Not published yet.
+    assert (await me.put(f"{URL}/stop:101")).status_code == 404
+    await publish(legacy, created["id"])
+    assert keys(await me.put(f"{URL}/stop:101")) == ["stop:101"]
+    assert keys(await me.get(URL)) == ["stop:101"]
+    for other in ("stop:999", "stop:", "101"):
+        assert (await me.put(f"{URL}/{other}")).status_code == 404

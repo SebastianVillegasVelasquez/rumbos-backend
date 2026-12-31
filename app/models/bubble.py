@@ -100,6 +100,9 @@ class Bubble(BaseORM):
     # The author's short lesson, shown in the student's suitcase once the stop
     # is completed. Plain text.
     lesson_text: Mapped[str | None] = mapped_column(String(600))
+    # What is read before entering the stop and its badge's name (see
+    # `maps.domain.stop_card`). None when nothing is written.
+    stop: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     # Optimistic concurrency token, like `CourseMap.revision`. Bumped by edits to
     # draft content (position, icon, skin) and NOT by `status`, which is live data.
     version: Mapped[int] = mapped_column(default=1, server_default="1")

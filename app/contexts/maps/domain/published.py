@@ -13,6 +13,7 @@ from pydantic import Field
 from app.contexts.maps.domain.content import BlocksContent, WidgetContent
 from app.contexts.maps.domain.course_map import SkinRule
 from app.contexts.maps.domain.map_settings import MapSettings
+from app.contexts.maps.domain.stop_card import StopCardField
 from app.contexts.maps.domain.theme import LevelTheme
 from app.contexts.maps.domain.view3d.bindings import View3d
 from app.contexts.maps.domain.welcome.document import WelcomeDocument
@@ -77,6 +78,7 @@ class PublishedBubble(ApiModel):
     sequence: int
     status: BubbleStatus
     lesson_text: str | None = None
+    stop: StopCardField = None
 
 
 class PublishedMapRead(ApiModel):
