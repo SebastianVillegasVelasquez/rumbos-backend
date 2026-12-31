@@ -1,6 +1,6 @@
 """The closing suitcase: what a student chose to keep from the closing flow.
 Students and editors (to try it) may call it. It answers 404 for a step that is
-not a keepsake of the course's closing flow, so nothing is revealed about what
+neither a keepsake of the course's closing flow nor a stop of its map, so nothing is revealed about what
 exists, and it never records a result: passing stays the backend's word."""
 
 from typing import Annotated, Any
@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Path
 from app.contexts.access.api.dependencies import ScopedSession, student_route
 from app.contexts.assessment.api.access import CallerDep, rate_limited
 from app.contexts.assessment.api.suitcase_schemas import SuitcaseEmptied, SuitcaseOut
-from app.contexts.assessment.application.suitcase import course_keepsake_keys
+from app.contexts.assessment.application.suitcase import can_keep
 from app.contexts.assessment.domain.errors import TrainerNotFoundError
 from app.contexts.assessment.infrastructure.suitcase_repository import (
     SqlAlchemySuitcaseRepository,
@@ -38,7 +38,7 @@ async def get_suitcase(session: ScopedSession, caller: CallerDep) -> Any:
 @router.put("/{step_key}", response_model=SuitcaseOut)
 async def keep(step_key: StepKey, session: ScopedSession, caller: CallerDep) -> Any:
     """Puts a step in the suitcase (idempotent) and answers with the whole bag."""
-    if step_key not in await course_keepsake_keys(session, caller):
+    if not await can_keep(session, caller, step_key):
         raise TrainerNotFoundError
     await SqlAlchemySuitcaseRepository(session).keep(
         caller.course_id, caller.sub, step_key
