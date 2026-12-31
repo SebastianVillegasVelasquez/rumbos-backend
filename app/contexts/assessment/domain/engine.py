@@ -10,7 +10,7 @@ section and per module, with exact fractions.
 import hashlib
 import random
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Any
 
@@ -26,6 +26,7 @@ from app.contexts.assessment.domain.scoring import (
     SectionScore,
     Total,
     module_percents,
+    reweighted,
     total_of,
 )
 from app.contexts.assessment.domain.vocabulary import course_vocabulary
@@ -80,6 +81,16 @@ class FormRuntime:
 
     def items(self) -> dict[str, AssessmentItemDef]:
         return {i.item_id: i for s in self.form.sections for i in s.items()}
+
+
+def without_listening(runtime: FormRuntime) -> FormRuntime:
+    """The same form for a student who is excused from listening. The section is
+    not there at all: not shown, not answered and not scored."""
+    form = runtime.form
+    rest = [s for s in form.sections if s.key != "listening"]
+    # A copy skips the check that the weights add up to 100: `score_form` shares
+    # out what listening weighed.
+    return replace(runtime, form=form.model_copy(update={"sections": rest}))
 
 
 _RUNTIMES: dict[tuple[str, str], FormRuntime] = {}
@@ -334,6 +345,7 @@ def score_form(
         sections.append(
             SectionScore(section.key, points, section.max_points(), section.weight)
         )
-    return ScoredAttempt(
-        total_of(sections), item_points, module_percents(earned, available)
-    )
+    total = total_of(sections)
+    if sum(s.weight for s in sections) != 100:
+        total = reweighted(total)
+    return ScoredAttempt(total, item_points, module_percents(earned, available))

@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from fractions import Fraction
 from typing import Any
 
+from app.contexts.access.domain.principal import NO_ACCOMMODATIONS, Accommodations
 from app.contexts.assessment.application.metrics import METRICS
 from app.contexts.assessment.domain.attempt_statement import attempt_claims
 from app.contexts.assessment.domain.engine import (
@@ -25,6 +26,7 @@ from app.contexts.assessment.domain.engine import (
     score_form,
     section_summaries,
     section_view,
+    without_listening,
 )
 from app.contexts.assessment.domain.errors import (
     AssessmentConflictError,
@@ -59,6 +61,7 @@ class Caller:
     preview: bool
     # The Moodle user id from the launch, if the plugin signed one. Never logged.
     moodle_user_id: int | None = field(default=None, repr=False)
+    accommodations: Accommodations = field(default=NO_ACCOMMODATIONS, repr=False)
 
 
 @dataclass(frozen=True)
@@ -124,6 +127,30 @@ def _policy_of(settings: AssessmentSettings, purpose: str) -> AssessmentPolicy:
     if purpose not in TITLES or policy is None or not settings.enabled:
         raise TrainerNotFoundError
     return policy
+
+
+def _as_sat(attempt: AttemptRecord, runtime: FormRuntime) -> FormRuntime:
+    """The form as this attempt has it."""
+    if attempt.policy.get("no_listening"):
+        return without_listening(runtime)
+    return runtime
+
+
+def _granted(caller: Caller) -> dict[str, Any]:
+    """What the attempt's frozen policy says of the accommodations. Nothing for a
+    student who has none, whose policy is the same as ever."""
+    granted: dict[str, Any] = {}
+    if caller.accommodations.extra_time_percent:
+        granted["extra_time_percent"] = caller.accommodations.extra_time_percent
+    if caller.accommodations.no_listening:
+        granted["no_listening"] = True
+    return granted
+
+
+def _minutes(policy: AssessmentPolicy, caller: Caller) -> int:
+    """The exam's time for this student, rounded up to a whole minute."""
+    extra = caller.accommodations.extra_time_percent
+    return policy.time_limit_min + -(-policy.time_limit_min * extra // 100)
 
 
 class AssessmentService:
@@ -196,7 +223,7 @@ class AssessmentService:
             "policy": {
                 "pass_percent": settings.pass_percent,
                 "pass_operator": settings.pass_operator,
-                "time_limit_min": shown.time_limit_min,
+                "time_limit_min": _minutes(shown, self._caller),
             },
             "items": items,
         }
@@ -296,6 +323,14 @@ class AssessmentService:
         elif used >= policy.max_attempts and not self._caller.preview:
             state = "exhausted"
         form = runtime[1].form if runtime else self._any_form(policy.form_id)
+        # An attempt keeps what it started with.
+        excused = (
+            bool(open_.policy.get("no_listening"))
+            if open_
+            else self._caller.accommodations.no_listening
+        )
+        if runtime and excused:
+            form = without_listening(runtime[1]).form
         item: dict[str, Any] = {
             "purpose": purpose,
             "title": TITLES[purpose],
@@ -346,6 +381,7 @@ class AssessmentService:
         _, runtime = loaded
         caller = self._caller
         now = self._clock()
+        minutes = _minutes(policy, caller)
 
         existing = await self._attempts.open_attempt(
             caller.sub, purpose, caller.preview
@@ -371,12 +407,13 @@ class AssessmentService:
             policy={
                 "pass_percent": self._settings.pass_percent,
                 "pass_operator": self._settings.pass_operator,
-                "time_limit_min": policy.time_limit_min,
+                "time_limit_min": minutes,
                 "max_attempts": policy.max_attempts,
                 "exemption": self._settings.exemption.enabled,
+                **_granted(caller),
             },
             started_at=now,
-            deadline_at=now + timedelta(minutes=policy.time_limit_min),
+            deadline_at=now + timedelta(minutes=minutes),
             preview=caller.preview,
             max_attempts=None if caller.preview else policy.max_attempts,
         )
@@ -451,7 +488,7 @@ class AssessmentService:
             "started_at": attempt.started_at,
             "deadline_at": attempt.deadline_at,
             "server_now": now,
-            "sections": section_summaries(runtime.form),
+            "sections": section_summaries(_as_sat(attempt, runtime).form),
         }
 
     # --- reading and saving ---------------------------------------------------------
@@ -477,7 +514,7 @@ class AssessmentService:
         if found is None:
             raise TrainerNotFoundError
         pack = found[0]
-        return pack, runtime_for(pack, attempt.form_id, ENGLISH)
+        return pack, _as_sat(attempt, runtime_for(pack, attempt.form_id, ENGLISH))
 
     async def section(self, attempt_id: uuid.UUID, key: str) -> dict[str, Any]:
         attempt = await self._mine(attempt_id)
@@ -537,7 +574,7 @@ class AssessmentService:
     async def _close(self, attempt: AttemptRecord, status: str) -> AttemptRecord:
         """Scores what was saved and closes the attempt, once. A request that
         loses the race reads the winner's result."""
-        _, runtime = self._runtime_of(attempt)
+        pack, runtime = self._runtime_of(attempt)
         saved = await self._attempts.answers(attempt.id)
         scored = score_form(runtime, saved, ENGLISH)
         policy = attempt.policy
@@ -592,7 +629,7 @@ class AssessmentService:
             if plan is not None:
                 statement = attempt_claims(
                     base,
-                    form=runtime.form,
+                    form=pack.forms[attempt.form_id],
                     definition_hash=plan.definition_hash,
                     status=status,
                     responses=saved,

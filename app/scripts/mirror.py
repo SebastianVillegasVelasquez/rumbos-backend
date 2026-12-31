@@ -51,7 +51,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.contexts.access.infrastructure.scope import SYSTEM, bind_scope
 from app.contexts.assessment.domain.attempt_statement import SCHEMA, attempt_claims
-from app.contexts.assessment.domain.engine import runtime_for, score_form
+from app.contexts.assessment.domain.engine import (
+    runtime_for,
+    score_form,
+    without_listening,
+)
 from app.contexts.lessons.domain.catalog import Catalog, load_catalog
 from app.contexts.lessons.domain.language import ENGLISH
 from app.contexts.results.domain.definition_statement import definition_claims
@@ -288,9 +292,10 @@ async def backfill(
             )
         )
         responses = {item: dict(response) for item, response in answers.all()}
-        scored = score_form(
-            runtime_for(pack, form.form_id, ENGLISH), responses, ENGLISH
-        )
+        runtime = runtime_for(pack, form.form_id, ENGLISH)
+        if attempt.policy.get("no_listening"):
+            runtime = without_listening(runtime)
+        scored = score_form(runtime, responses, ENGLISH)
         marks = {k: str(v) for k, v in scored.item_points.items()}
         if marks != attempt.result["items"]:
             skip("the deployed form no longer gives the marks it got")

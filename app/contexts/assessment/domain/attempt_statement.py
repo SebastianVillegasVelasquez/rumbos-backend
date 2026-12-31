@@ -108,7 +108,8 @@ def attempt_claims(
     max_bytes: int = MAX_STATEMENT_BYTES,
 ) -> dict[str, Any]:
     """The claims of a schema 2 attempt statement: `base` (the schema 1 claims,
-    unchanged) plus the record. `include_written_text` is the tenant's switch."""
+    unchanged) plus the record. `form` is the whole form: a student excused from
+    listening has those questions unanswered, and their total does not count them. `include_written_text` is the tenant's switch."""
 
     def build(include_text: bool, truncated: bool) -> dict[str, Any]:
         answers, written = _entries(form, responses, scored, include_text)
