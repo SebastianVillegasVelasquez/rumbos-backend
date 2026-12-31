@@ -5,6 +5,7 @@ from typing import Annotated, Any, Self
 from pydantic import AfterValidator, BeforeValidator, Field, model_validator
 
 from app.contexts.maps.domain.content import BlocksContent, WidgetContent, clean_text
+from app.contexts.maps.domain.stop_card import StopCardField
 from app.enums import BubbleIcon, BubbleKind, BubbleStatus
 from app.shared.api_model import ApiModel
 
@@ -36,6 +37,7 @@ class BubbleCreate(ApiModel):
     icon: BubbleIcon | None = None
     status: BubbleStatus = BubbleStatus.LOCKED
     lesson_text: LessonText = None
+    stop: StopCardField = None
 
     @model_validator(mode="after")
     def _check_kind(self) -> Self:
@@ -72,6 +74,7 @@ class BubbleUpdate(ApiModel):
     content: dict[str, Any] | None = None
     # Nullable: an explicit `null` (or blank) clears it.
     lesson_text: LessonText = None
+    stop: StopCardField = None
 
     @model_validator(mode="after")
     def _check_fields(self) -> Self:
@@ -103,6 +106,7 @@ class BubbleRead(ApiModel):
         default=None, discriminator="type"
     )
     lesson_text: str | None = None
+    stop: StopCardField = None
     # Concurrency token: starts at 1, bumped by edits to x, y, icon or skin.
     version: int = 1
     created_at: datetime

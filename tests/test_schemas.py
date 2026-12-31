@@ -75,6 +75,7 @@ def test_schemas_accept_camel_and_snake_and_serialize_camel() -> None:
         "icon",
         "status",
         "lessonText",
+        "stop",
     }
 
 

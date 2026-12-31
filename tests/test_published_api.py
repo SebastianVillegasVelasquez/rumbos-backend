@@ -235,6 +235,7 @@ async def test_the_published_read_contract(client: httpx.AsyncClient) -> None:
         "sequence",
         "status",
         "lessonText",
+        "stop",
     }
     assert body["bubbles"][0]["id"] == first["id"]
     assert (body["bubbles"][0]["icon"], body["bubbles"][0]["status"]) == (
