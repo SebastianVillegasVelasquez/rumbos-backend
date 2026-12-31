@@ -19,7 +19,7 @@ from app.contexts.access.domain.errors import (
     MoodleSourceNotProvidedError,
     UnauthorizedError,
 )
-from app.contexts.access.domain.principal import Principal
+from app.contexts.access.domain.principal import Accommodations, Principal
 from app.contexts.access.domain.tokens import hash_token
 from app.contexts.access.infrastructure.auth_repository import SqlAlchemyAuthRepository
 from app.contexts.access.infrastructure.scope import SYSTEM, Scope, bind_scope
@@ -58,6 +58,7 @@ async def principal_for_token(session: AsyncSession, token: str) -> Principal:
         grant.role,
         grant.sub,
         grant.moodle_user_id,
+        Accommodations(grant.exam_extra_time, grant.exam_no_listening),
     )
 
 

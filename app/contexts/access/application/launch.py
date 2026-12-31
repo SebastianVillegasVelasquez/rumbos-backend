@@ -42,6 +42,7 @@ audit = logging.getLogger("rumbos.audit")
 
 MAX_ASSERTION_BYTES = 4096
 MAX_LIFETIME_SECONDS = 60
+MAX_EXTRA_TIME_PERCENT = 100
 ALGORITHM = "RS256"  # the only one ever accepted
 
 _HEADER_KEYS = frozenset({"alg", "typ", "kid"})
@@ -183,6 +184,8 @@ class LaunchService:
             role=role,
             sub=claims["sub"],
             moodle_user_id=self._moodle_user_id(claims),
+            exam_extra_time=self._exam_extra_time(claims),
+            exam_no_listening=claims.get("exam_no_listening") is True,
             expires_at=now + timedelta(seconds=self._settings.token_ttl_seconds),
         )
         # Kept until the assertion could no longer pass the time checks.
@@ -249,6 +252,17 @@ class LaunchService:
             return int(uid)
         audit.warning("launch_uid_ignored reason=bad_value")
         return None
+
+    @staticmethod
+    def _exam_extra_time(claims: dict[str, Any]) -> int:
+        """The optional signed `exam_extra_time` claim: percent of more time in
+        the exams. A value of the wrong type or range gives none, and never
+        refuses the launch. It is not logged."""
+        extra = claims.get("exam_extra_time", 0)
+        if _is_int(extra) and 0 <= extra <= MAX_EXTRA_TIME_PERCENT:
+            return int(extra)
+        audit.warning("launch_extra_time_ignored reason=bad_value")
+        return 0
 
     def _check_claims(self, claims: dict[str, Any]) -> tuple[Role, int]:
         """The claims PyJWT does not check. Returns (role, course)."""

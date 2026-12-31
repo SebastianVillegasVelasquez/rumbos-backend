@@ -20,6 +20,9 @@ class NewAccessToken(ApiModel):
     expires_at: datetime
     # The signed `uid` claim when the plugin sent a valid one; never logged.
     moodle_user_id: int | None = Field(default=None, repr=False)
+    # Exam accommodations: see `Accommodations`.
+    exam_extra_time: int = 0
+    exam_no_listening: bool = False
 
 
 class TokenGrant(ApiModel):
@@ -31,3 +34,6 @@ class TokenGrant(ApiModel):
     sub: str
     expires_at: datetime
     moodle_user_id: int | None = Field(default=None, repr=False)
+    # Exam accommodations: see `Accommodations`.
+    exam_extra_time: int = 0
+    exam_no_listening: bool = False
