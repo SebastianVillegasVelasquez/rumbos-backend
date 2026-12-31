@@ -10,7 +10,7 @@ Total = sum over sections of weight x points / max, as a percentage.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from typing import Literal
@@ -56,6 +56,17 @@ class Total:
 def total_of(sections: Sequence[SectionScore]) -> Total:
     percent = sum((s.fraction * s.weight for s in sections), Fraction(0))
     return Total(percent, tuple(sections))
+
+
+def reweighted(total: Total) -> Total:
+    """The total of a form that left a section out: what the others weigh is
+    shared out in proportion, so they are worth 100 again. The total is exact;
+    the weights it shows are rounded."""
+    scale = HUNDRED / sum(s.weight for s in total.sections)
+    return Total(
+        total.percent * scale,
+        tuple(replace(s, weight=round(s.weight * scale)) for s in total.sections),
+    )
 
 
 def band_of(percent: Fraction) -> Band:

@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, String
+from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.enums import Role
@@ -43,6 +43,12 @@ class AccessToken(AuthORM):
     sub: Mapped[str] = mapped_column(String(32))
     # The Moodle user id the plugin signed (`uid`), when it did. Never logged.
     moodle_user_id: Mapped[int | None] = mapped_column(default=None)
+    # What a teacher granted this student for the exams (signed claims of the
+    # launch): more time, in percent, and an exam without the listening section.
+    exam_extra_time: Mapped[int] = mapped_column(default=0, server_default="0")
+    exam_no_listening: Mapped[bool] = mapped_column(
+        default=False, server_default=false()
+    )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)

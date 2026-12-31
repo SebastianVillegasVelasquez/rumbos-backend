@@ -1137,3 +1137,30 @@ exception, and it is only a choice.
 - **It does not unlock anything.** No gate or eligibility rule reads it.
 - **Erasure:** `DELETE /trainer/closing/suitcase` empties the caller's bag. The
   operator command `python -m app.scripts.practice erase` does not touch it yet.
+
+## D78. Exam accommodations are signed by Moodle, one student at a time **(ASK: the academic area confirms the exam without listening)**
+
+WCAG 2.2.1 asks for time that can be extended, and D6 left open what a student who
+cannot hear does. Both are answered with two optional claims of the launch:
+
+- **`exam_extra_time`** (integer, 0 to 100): percent of more time. Minutes are
+  rounded up.
+- **`exam_no_listening`** (`true`): the exam has no listening section. It is not
+  shown, its answers are refused and it is not scored. What it weighed is shared
+  out in proportion among the other sections (25/20/15/15 become 33.3/26.7/20/20)
+  and the total is exact; the weights a result shows are rounded. No transcript is
+  served: that would make Listening another Reading.
+
+Who gets them is decided in Moodle, by a person with permission in the course. The
+backend has no list of students and no route to grant anything.
+
+- **Off by default.** Without the claims the exam, its policy, its score and its
+  statement are what they were. A value of the wrong type or range grants nothing
+  and never refuses the launch.
+- **Frozen when the attempt starts,** like the pass mark, in `policy`. Granting or
+  withdrawing one changes the next attempt, not the one in progress.
+- **Private.** They can reveal a disability: they are not logged, not in a `repr`
+  and not in what is sent to Moodle. The access token that carries them expires.
+- **The mirror quiz** still lists the listening questions of such an attempt, as
+  unanswered, because the definition is one for everybody. Its total is the
+  service's exact percent.
